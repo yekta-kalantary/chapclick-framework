@@ -19,8 +19,9 @@ use Chapclick\Admin\Page;
 use Chapclick\Fields\TextInput;
 use Chapclick\Fields\Toggle;
 
-add_action('chapclick/register', static function (Runtime $runtime): void {
-    if (! $runtime->supportsApi('1.0.0', '2.0.0')) {
+add_action('chapclick/register', static function ($runtime): void {
+    if (! $runtime instanceof Runtime || ! is_callable([$runtime, 'supportsApi'])
+        || ! $runtime->supportsApi('1.0.0', '2.0.0')) {
         return;
     }
     try {

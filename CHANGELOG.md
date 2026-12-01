@@ -6,7 +6,7 @@
 - Resolve the draft getter/setter signature collision (ADR 0007); preserve fluent consumer methods.
 - Add capability-protected placeholder admin menus and owned-screen tracking, without frontend assets.
 - Add independent demo consumers, Composer tooling, unit and guard tests, and ZIP/WordPress smoke scripts.
-- No public release; dependency lock, CI results and review gates must be recorded before merge.
+- No public release; the Composer-generated lock is committed; final CI results and review gates must be recorded before merge.
 
 ## Phase 00 design baseline (2026-12-01)
 

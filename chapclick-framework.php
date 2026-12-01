@@ -22,7 +22,7 @@ if (! defined('ABSPATH')) {
         $error = 'php';
     } elseif (version_compare((string) (isset($GLOBALS['wp_version']) ? $GLOBALS['wp_version'] : '0'), '6.9', '<')) {
         $error = 'wordpress';
-    } elseif (! is_readable(__DIR__ . '/vendor/autoload.php')) {
+    } elseif (! is_file(__DIR__ . '/vendor/autoload.php') || ! is_readable(__DIR__ . '/vendor/autoload.php')) {
         $error = 'autoload';
     }
 

@@ -43,15 +43,15 @@ final class AdminMenu
 
     public function render(RegisteredPage $page): void
     {
-        if (! current_user_can($page->capability) || is_network_admin()) {
-            wp_die(esc_html__('You are not allowed to access this page.', 'chapclick-framework'), '', ['response' => 403]);
+        if (current_user_can($page->capability) && ! is_network_admin()) {
+            echo '<div class="wrap"><h1>' . esc_html($page->title) . '</h1>';
+            echo '<div id="' . esc_attr($page->slug()) . '" data-chapclick-root="" data-module="'
+                . esc_attr($page->module) . '" data-page="' . esc_attr($page->id) . '">';
+            echo '<p>' . esc_html__('ChapClick foundation is active. The interactive interface is not available yet.', 'chapclick-framework') . '</p>';
+            echo '</div></div>';
             return;
         }
 
-        echo '<div class="wrap"><h1>' . esc_html($page->title) . '</h1>';
-        echo '<div id="' . esc_attr($page->slug()) . '" data-chapclick-root="" data-module="'
-            . esc_attr($page->module) . '" data-page="' . esc_attr($page->id) . '">';
-        echo '<p>' . esc_html__('ChapClick foundation is active. The interactive interface is not available yet.', 'chapclick-framework') . '</p>';
-        echo '</div></div>';
+        wp_die(esc_html__('You are not allowed to access this page.', 'chapclick-framework'), '', ['response' => 403]);
     }
 }

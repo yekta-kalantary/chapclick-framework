@@ -43,7 +43,8 @@ final class ModuleRegistry
 
     public function register(string $module, PageDefinition ...$pages): void
     {
-        if (! $this->open || $this->frozen || $this->registering) {
+        $this->requireRegistrationOpen();
+        if ($this->registering) {
             throw new RegistrationException('registration_closed');
         }
         if (! self::validId($module)) {
@@ -59,12 +60,17 @@ final class ModuleRegistry
         $this->registering = true;
         try {
             $staged = $this->validatePages($module, ...$pages);
-            if (! $this->open || $this->frozen) {
-                throw new RegistrationException('registration_closed');
-            }
+            $this->requireRegistrationOpen();
             $this->modules[$module] = $staged;
         } finally {
             $this->registering = false;
+        }
+    }
+
+    private function requireRegistrationOpen(): void
+    {
+        if (! $this->open || $this->frozen) {
+            throw new RegistrationException('registration_closed');
         }
     }
 

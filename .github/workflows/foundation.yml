@@ -49,31 +49,15 @@ jobs:
         run: |
           php -v
           composer --version
-      - name: Resolve development lock or install
+      - name: Install from committed lock
         id: dependencies
         run: |
-          if [ ! -f composer.lock ]; then
-            echo "::warning::Candidate has no committed Composer lock. A generated lock will be uploaded for review; do not merge without committing it."
-            composer update --prefer-dist --no-interaction --no-progress
-          else
-            composer install --prefer-dist --no-interaction --no-progress
-          fi
+          test -f composer.lock
           composer validate --strict
-      - name: Export initial lock for maintainer import
+          composer install --prefer-dist --no-interaction --no-progress
+      - name: Audit locked dependencies
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: |
-          if ! git ls-files --error-unmatch composer.lock >/dev/null 2>&1; then
-            echo "CHAPCLICK_LOCK_BEGIN"
-            base64 -w 120 composer.lock
-            echo "CHAPCLICK_LOCK_END"
-          fi
-      - name: Capture actual resolved lock
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: foundation-composer-lock
-          path: composer.lock
-          if-no-files-found: error
-          retention-days: 7
+        run: composer audit --locked --no-interaction
       - name: PHP syntax and coding standards
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: composer lint

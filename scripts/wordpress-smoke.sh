@@ -18,6 +18,11 @@ wp() {
 wp core download --version=6.9
 wp core verify-checksums --version=6.9
 wp config create --dbname="$WP_DB_NAME" --dbuser="$WP_DB_USER" --dbpass="$WP_DB_PASSWORD" --dbhost="$WP_DB_HOST"
+existing_tables="$(wp db query 'SHOW TABLES;' --skip-column-names)"
+if [[ -n "$existing_tables" ]]; then
+    echo "Refusing to run against a nonempty database." >&2
+    exit 1
+fi
 wp core install --url=http://chapclick.test --title="ChapClick CI" --admin_user=chapclick-admin --admin_password="$(openssl rand -hex 24)" --admin_email=admin@example.test --skip-email
 
 wp plugin install "$root/build/chapclick-framework-foundation.zip" --activate
@@ -33,6 +38,7 @@ cp "$root/tests/Integration/observer.php" "$work/wp-content/mu-plugins/chapclick
 CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
+CHAPCLICK_SMOKE_MODE=incompatible wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 wp plugin deactivate chapclick-demo-plugin chapclick-demo-addon
 wp plugin deactivate chapclick-framework
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin

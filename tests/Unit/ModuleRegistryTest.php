@@ -6,6 +6,7 @@ namespace Chapclick\Tests\Unit;
 
 use Chapclick\Admin\Page;
 use Chapclick\Admin\AdminScreens;
+use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
 use Chapclick\Core\FrameworkRuntime;
 use Chapclick\Core\ModuleRegistry;
@@ -88,6 +89,52 @@ final class ModuleRegistryTest extends TestCase
         self::assertSame([], $this->registry->pages());
         $this->runtime->registerModule('vendor-first', self::page(), self::page('advanced'));
         self::assertCount(2, $this->registry->pages());
+    }
+
+    public function testRegistryCannotPublishIfFrozenDuringDefinitionValidation(): void
+    {
+        $this->registry->open();
+        $definition = new class ($this->registry) implements PageDefinition {
+            public function __construct(private ModuleRegistry $registry)
+            {
+            }
+
+            public function id(): string
+            {
+                return 'settings';
+            }
+
+            public function getCapability(): string
+            {
+                return 'manage_options';
+            }
+
+            public function getSettingsVersion(): int
+            {
+                return 1;
+            }
+
+            public function toSchema(): array
+            {
+                $this->registry->freeze();
+                return [
+                    'schemaVersion' => 1,
+                    'settingsVersion' => 1,
+                    'page' => 'settings',
+                    'title' => 'Frozen during validation',
+                    'nodes' => [],
+                ];
+            }
+        };
+        try {
+            $this->runtime->registerModule('vendor-first', $definition);
+            self::fail('Registration must not publish after freeze.');
+        } catch (RegistrationException $exception) {
+            self::assertSame('registration_closed', $exception->getMessage());
+        }
+
+        self::assertFalse($this->runtime->hasModule('vendor-first'));
+        self::assertSame([], $this->registry->pages());
     }
 
     public function testRegistrationBeforeOpenIsRejected(): void

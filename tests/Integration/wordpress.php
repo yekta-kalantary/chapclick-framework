@@ -10,14 +10,15 @@ function chapclick_test_check(bool $condition, string $message): void
 
 $mode = getenv('CHAPCLICK_SMOKE_MODE') ?: 'active';
 
-if ($mode === 'missing') {
-    chapclick_test_check(did_action('chapclick/register') === 0, 'Inactive framework registered modules.');
-    chapclick_test_check(did_action('chapclick/ready') === 0, 'Inactive framework became ready.');
+if ($mode === 'missing' || $mode === 'incompatible') {
+    $expectedHooks = $mode === 'missing' ? 0 : 1;
+    chapclick_test_check(did_action('chapclick/register') === $expectedHooks, 'Unexpected dependency registration hook count.');
+    chapclick_test_check(did_action('chapclick/ready') === $expectedHooks, 'Unexpected dependency ready hook count.');
     ob_start();
     do_action('admin_notices');
     $notices = ob_get_clean();
     chapclick_test_check(str_contains($notices, 'install and activate a compatible ChapClick'), 'Missing consumer dependency notice.');
-    echo "Missing framework checks passed.\n";
+    echo "Missing or incompatible framework checks passed ($mode).\n";
     return;
 }
 

@@ -22,5 +22,5 @@ archive="$root/build/chapclick-framework-foundation.zip"
 rm -f "$archive"
 (cd "$stage" && zip -q -r "$archive" chapclick-framework)
 unzip -tq "$archive"
-sha256sum "$archive" > "$archive.sha256"
+(cd "$root/build" && sha256sum "$(basename "$archive")" > "$(basename "$archive").sha256")
 echo "Foundation archive (not a public release): $archive"

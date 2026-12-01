@@ -16,8 +16,8 @@ Read `README.md`, `ARCHITECTURE.md`, relevant `docs/contracts/`, ADRs and curren
 
 1. Identify task, relevant contracts and acceptance tests; keep scope to milestone.
 2. Implement smallest coherent change and tests. Do not create empty architectural layers solely because a directory is listed.
-3. Run relevant lint/type/static/unit/integration/E2E checks. Tool commands below are intended targets, not already configured.
+3. Run relevant lint/type/static/unit/integration/E2E checks. PHP commands below are configured in the Foundation candidate; frontend commands are planned for Phase 02.
 4. Report actual commands/results, unrun tests and blockers. Never fabricate results. Update docs/changelog for public changes.
 5. No publish, external repository mutation, release, migration or destructive action without authorization.
 
-Planned commands: `composer validate --strict`, `composer lint`, `composer analyse`, `composer test`, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`. Define scripts during Phase 01; do not claim they exist before then.
+Foundation commands: `composer validate --strict`, `composer audit --locked`, `composer lint`, `composer analyse`, `composer test`, `composer package`. Run `scripts/wordpress-smoke.sh` with an isolated empty test database. See `docs/development.md`. Phase 02+ planned commands: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`. Do not claim these frontend scripts exist before implementation.
