@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased — Phase 00 design baseline (2026-12-01)
+## Unreleased — Phase 01 Foundation candidate
+
+- Add a guarded plugin entry point, explicit lifecycle, versioned runtime and atomic module/page registry.
+- Resolve the draft getter/setter signature collision (ADR 0007); preserve fluent consumer methods.
+- Add capability-protected placeholder admin menus and owned-screen tracking, without frontend assets.
+- Add independent demo consumers, Composer tooling, unit and guard tests, and ZIP/WordPress smoke scripts.
+- No public release; dependency lock, CI results and review gates must be recorded before merge.
+
+## Phase 00 design baseline (2026-12-01)
 
 - Defined plugin-first architecture and approved platform minimums.
 - Drafted public API, schema, REST, storage and frontend contracts.

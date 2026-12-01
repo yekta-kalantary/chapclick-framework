@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="ChapClick">
+    <description>PSR-12 structure with WordPress security and internationalization checks.</description>
+    <file>src</file>
+    <file>chapclick-framework.php</file>
+    <file>examples</file>
+    <arg name="extensions" value="php"/>
+    <rule ref="PSR12">
+        <exclude name="Generic.Files.LineLength"/>
+    </rule>
+    <rule ref="WordPress.Security"/>
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="chapclick-framework"/>
+                <element value="chapclick-demo-plugin"/>
+                <element value="chapclick-demo-addon"/>
+                <element value="chapclick-demo-theme"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
