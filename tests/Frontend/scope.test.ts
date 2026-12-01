@@ -13,6 +13,15 @@ describe("CSS scoping", () => {
     expect(result.css).toContain("[data-chapclick-root] button");
     expect(result.css).toContain("[data-chapclick-root] .demo");
   });
+  it("namespaces Tailwind internal variables and property registrations", async () => {
+    const result = await postcss([scopeAdminCss()]).process(
+      "@property --tw-font-weight { syntax: '*'; inherits: false; } .demo { --tw-font-weight: 600; font-weight: var(--tw-font-weight); }",
+      { from: undefined },
+    );
+    expect(result.css).toContain("@property --cc-tw-font-weight");
+    expect(result.css).toContain("var(--cc-tw-font-weight)");
+    expect(result.css).not.toContain("var(--tw-font-weight)");
+  });
   it("rejects a global property registration", async () => {
     await expect(postcss([scopeAdminCss()]).process(
       "@property --leak { syntax: '<color>'; inherits: false; initial-value: red; }",

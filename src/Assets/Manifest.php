@@ -32,8 +32,8 @@ final readonly class Manifest
         }
         try {
             $manifest = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            throw new RuntimeException('invalid_asset_manifest', 0, $exception);
+        } catch (JsonException) {
+            throw new RuntimeException('invalid_asset_manifest');
         }
         if (! is_array($manifest) || count($manifest) > 512) {
             throw new RuntimeException('invalid_asset_manifest');
@@ -74,10 +74,11 @@ final readonly class Manifest
         foreach ($this->strings($chunk['assets'] ?? []) as $path) {
             $this->asset($base, $path);
         }
-        foreach (array_merge(
+        $dependencies = array_merge(
             $this->strings($chunk['imports'] ?? []),
             $this->strings($chunk['dynamicImports'] ?? [])
-        ) as $dependency) {
+        );
+        foreach ($dependencies as $dependency) {
             $this->validateChunk($manifest, $dependency, $base, $visited);
         }
     }

@@ -10,7 +10,15 @@ export function scopeAdminCss() {
   return {
     postcssPlugin: "chapclick-admin-scope",
     OnceExit(root) {
+      // Tailwind v4 prefixes theme tokens but may retain internal --tw-* names.
+      // Namespace both declarations and all references, including @property and @supports.
+      const namespace = (value) => value.replace(/--tw-[a-zA-Z0-9_-]+/g, (name) => "--cc-" + name.slice(2));
+      root.walkDecls((decl) => {
+        if (decl.prop.startsWith("--tw-")) decl.prop = namespace(decl.prop);
+        decl.value = namespace(decl.value);
+      });
       root.walkAtRules((rule) => {
+        rule.params = namespace(rule.params);
         if (rule.name === "property" && !rule.params.startsWith("--cc-")) {
           throw rule.error("Unscoped CSS property registration: " + rule.params);
         }

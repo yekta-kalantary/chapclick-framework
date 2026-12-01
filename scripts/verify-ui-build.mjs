@@ -18,6 +18,12 @@ for (const name of paths) {
   if (!name.endsWith(".css")) continue;
   css += gzipSync(source).length;
   const ast = postcss.parse(source.toString("utf8"));
+  ast.walkDecls((decl) => {
+    if (/--tw-[a-zA-Z0-9_-]+/.test(decl.prop.replaceAll("--cc-tw-", "--cc-internal-")) ||
+        /--tw-[a-zA-Z0-9_-]+/.test(decl.value.replaceAll("--cc-tw-", "--cc-internal-"))) {
+      throw new Error("Unprefixed Tailwind internals: " + decl.prop);
+    }
+  });
   ast.walkAtRules((rule) => {
     if (rule.name === "property" && !rule.params.startsWith("--cc-"))
       throw new Error("Unscoped CSS property: " + rule.params);
