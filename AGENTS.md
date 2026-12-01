@@ -1,0 +1,23 @@
+# Instructions for coding agents
+
+Read `README.md`, `ARCHITECTURE.md`, relevant `docs/contracts/`, ADRs and current milestone before changing code. Do not invent Chapclick APIs or claim an unimplemented feature works.
+
+## Invariants
+
+- PHP minimum 8.3, WordPress minimum 6.9, root namespace `Chapclick`, GPL-2.0-or-later. Plugin-first shared runtime; no required Composer installation on host.
+- Public contracts are explicit and versioned. Do not change signature, hook, identifier, route, persisted shape or schema silently; propose/update ADR and migration plan.
+- Prefer simple constructor injection/composition and WordPress native APIs. Do not add a generic container, ORM, router or additional dependency without a real use case and tests.
+- All requests untrusted. Check capability on menu/render/REST, validate on server, allowlist fields, sanitize and escape at output; nonce is not authorization. No unsafe dynamic code, remote runtime JS, credentials or sensitive logs.
+- Module ownership is derived from registry; no arbitrary option keys. No destructive deactivation/uninstall. Avoid global state and assets outside owned pages. No global Tailwind Preflight.
+- Keep PHP and TS schema fixtures synchronized. Explicitly document any behavior difference. Do not add renderer SDK until its ADR is accepted.
+- English source/docs, localizable user-facing strings, RTL support. Use `Chapclick` exactly; do not change case to `ChapClick` in namespaces.
+
+## Workflow
+
+1. Identify task, relevant contracts and acceptance tests; keep scope to milestone.
+2. Implement smallest coherent change and tests. Do not create empty architectural layers solely because a directory is listed.
+3. Run relevant lint/type/static/unit/integration/E2E checks. Tool commands below are intended targets, not already configured.
+4. Report actual commands/results, unrun tests and blockers. Never fabricate results. Update docs/changelog for public changes.
+5. No publish, external repository mutation, release, migration or destructive action without authorization.
+
+Planned commands: `composer validate --strict`, `composer lint`, `composer analyse`, `composer test`, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`. Define scripts during Phase 01; do not claim they exist before then.

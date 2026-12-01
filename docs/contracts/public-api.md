@@ -1,0 +1,80 @@
+# Public PHP API contract (draft 1)
+
+All names below are proposed, not available in a released package. API contract version `1.0.0` is separate from product version `0.1.0`. Pre-1.0 product may refine draft contracts; publish changes and consumer migrations.
+
+## Consumer registration
+
+Consumers use composition, never extend the runtime singleton or internal WordPress adapters. Register at file load (plugin entry or theme functions), without resolving Chapclick classes until the registration callback runs. Required framework absence must not break consumer boot. Consumer-specific feature code is loaded only after compatibility is established.
+
+```php
+<?php
+/**
+ * Plugin Name: ChapClick Demo
+ * Requires at least: 6.9
+ * Requires PHP: 8.3
+ * Requires Plugins: chapclick-framework
+ */
+use Chapclick\Contracts\Runtime;
+use Chapclick\Admin\Page;
+use Chapclick\Fields\TextInput;
+use Chapclick\Fields\Toggle;
+
+add_action('chapclick/register', static function (Runtime $runtime): void {
+    if (! $runtime->supportsApi('1.0.0', '2.0.0')) {
+        return;
+    }
+    try {
+        $runtime->registerModule(
+            'demo-plugin',
+            Page::make('settings')
+            ->title(__('Demo settings', 'demo-plugin'))
+            ->capability('manage_options')
+            ->settingsVersion(1)
+            ->schema([
+                TextInput::make('site_name')->label(__('Site name', 'demo-plugin'))
+                    ->required()->maxLength(120),
+                Toggle::make('enabled')->label(__('Enabled', 'demo-plugin'))->default(true),
+            ])
+        );
+    } catch (\Chapclick\Contracts\RegistrationException $e) {
+        // Consumer may log a sanitized diagnostic; do not expose details to users.
+    }
+});
+```
+
+`registerModule` is atomic per call. Register all pages for a module in one call; repeated module IDs are rejected, not merged. Builders are mutable before registration; registry copies/freezes validated definitions to prevent later mutation. Public facade exposes read-only API version and status for diagnostics, not the DI container.
+
+```php
+namespace Chapclick\Contracts;
+
+interface Runtime
+{
+    public function apiVersion(): string;
+    public function supportsApi(string $minInclusive, string $maxExclusive): bool;
+    public function registerModule(string $id, PageDefinition ...$pages): void;
+    public function hasModule(string $id): bool;
+}
+
+interface PageDefinition
+{
+    public function id(): string;
+    public function capability(): string;
+    public function settingsVersion(): int;
+    public function toSchema(): array;
+}
+```
+
+`Page::make(string $id): self`, `title(string $title): self`, `capability(string $capability): self`, `settingsVersion(int $version): self`, `schema(array $nodes): self`. Page implements PageDefinition; IDs are ASCII lowercase `[a-z][a-z0-9-]{0,47}`. Field names `[a-z][a-z0-9_]{0,63}`. Unique fields per page, including across layouts. Module ID and page ID form identity; consumers should select vendor-prefixed IDs. No implicit default capability; missing capability is an error. For MVP capability applies to both read and write. Settings pages cannot register raw REST callbacks or arbitrary storage keys.
+
+### Hook and errors
+
+- `chapclick/register`: passes one Runtime instance, fires once on init priority 10. Attach before init; do not register other consumers inside callbacks. Use standard WordPress action dispatch; it does not catch individual callback exceptions. Consumers must catch documented registration exceptions as shown above. The framework rejects invalid registrations atomically and records safe diagnostics. Exceptions from unrelated consumer code are outside this isolation boundary.
+- `chapclick/ready`: notification after successful freeze (init 20), not a registration hook.
+- `RegistrationException`: duplicate/invalid identifiers, unsupported schema, late registration. `CompatibilityException`: version incompatibility (if callers use an asserting helper in future). Failure never overwrites another module.
+- Consumers can check `did_action('chapclick/ready')` and module registration status at later init priority to display an administrator-only missing/incompatible notice. Use the documented `Runtime::hasModule(string $id): bool` query when a Runtime reference is available. Do not rely solely on class_exists.
+
+`Requires Plugins` uses slugs and does not guarantee version or load order. Consumers distributed outside WordPress.org must offer a trusted manual installation path. Themes use runtime guard and notices; no native dependency header assumed. Do not auto-download dependencies.
+
+## Extension contract boundary
+
+MVP: built-in fields only, consumers compose public builders. Later SDK: `FieldTypeDefinition` supplies a unique `vendor:type`, server normalizer/validator and schema descriptor; matching browser renderer uses a versioned registration API. Only locally installed trusted plugin assets may register. No user-supplied JavaScript, PHP callbacks in serialized JSON, global mutable renderer overrides, or remote script loading. Freeze extension registry before schema compilation. Public extension ABI is deferred until React dependency and loading-order spikes pass; do not implement a speculative npm SDK in 0.1.

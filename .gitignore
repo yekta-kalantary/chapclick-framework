@@ -1,0 +1,25 @@
+# Generated dependencies and frontend build
+/vendor/
+/node_modules/
+/dist/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/auth.json
+/wp-config.php
+
+# Development artifacts
+/.phpunit.cache/
+.phpunit.result.cache
+/.phpstan-cache/
+/coverage/
+/playwright-report/
+/test-results/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/

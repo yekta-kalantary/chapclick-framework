@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Status `accepted constraint` indicates user-approved scope; `proposed` indicates a technical choice requiring review or a spike. Do not interpret proposed as implemented.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-plugin-first.md) | Shared plugin runtime | Accepted constraint |
+| [0002](0002-schema-api.md) | PHP-authoritative schema, versioned contracts | Proposed |
+| [0003](0003-react-isolation.md) | Private bundled React and scoped CSS | Proposed; spike |
+| [0004](0004-storage-security.md) | Site-local options, capability and validation | Proposed |
+| [0005](0005-distribution.md) | GitHub-first, conditional directory | Proposed; external blocker |
+| [0006](0006-scope.md) | Vertical slice first, no speculative abstractions | Proposed |
+
+New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

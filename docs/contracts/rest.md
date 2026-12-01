@@ -1,0 +1,46 @@
+# REST contract (draft 1)
+
+Namespace `chapclick/v1`. Use `rest_url()` to build endpoint URLs; do not hardcode `/wp-json/` (plain permalinks/subdirectory/multisite). Use core `register_rest_route` on `rest_api_init` with explicit permission callbacks. Cookie auth plus `X-WP-Nonce` generated for `wp_rest`; nonce is not authorization. Same-origin request, credentials included; do not expose nonce to public pages.
+
+| Method | Route relative to namespace | Result |
+|---|---|---|
+| GET | `/modules/{module}/pages/{page}/settings` | Authorized schema and values |
+| PUT | `/modules/{module}/pages/{page}/settings` | Validate complete visible field document; return canonical saved values |
+
+No list-all endpoints in MVP. Route params match public ID rules. Resolve only registered module/page; authorize before reading options. A missing page returns 404; permission denied returns 401/403 via WordPress. Menu visibility is not an authorization check. Recheck capability at HTML rendering. Do not allow arbitrary keys, SQL, file paths or callables in request.
+
+### GET response (200)
+
+```json
+{"schemaVersion":1,"settingsVersion":1,"schema":{"schemaVersion":1,"settingsVersion":1,"module":"demo-plugin","page":"settings","title":"Demo","nodes":[]},"values":{"site_name":"Example","enabled":true}}
+```
+
+Illustrative abbreviated schema; real nodes match values. `Cache-Control: no-store` for sensitive/admin responses; do not cache authenticated settings at shared proxy/CDN.
+
+### PUT request
+
+```json
+{"schemaVersion":1,"settingsVersion":1,"values":{"site_name":"Example","enabled":false}}
+```
+
+Require JSON object, strict versions, `values` object, content type application/json (allow charset). Reject unknown top-level and field keys. No schema in write request. Resolve stored data and evaluate hidden fields per schema contract. Validate all visible fields before writing. Success 200 returns `{schemaVersion,settingsVersion,values}`. Browser replaces form values with canonical response after save. No automatic retry of writes. A stale schema version (not a concurrent-edit token) returns 409 and prompts reload. Last-writer-wins for same schema.
+
+### Error contract
+
+Use `WP_Error` serialization with stable machine codes and localized messages. WordPress auth errors retain core codes/shape. Example:
+
+```json
+{"code":"chapclick_validation_failed","message":"Review the fields.","data":{"status":422,"fields":{"site_name":[{"code":"required","message":"Site name is required."}]}}}
+```
+
+| HTTP | ChapClick code / behavior |
+|---|---|
+| 400 | `chapclick_invalid_request` — shape or unknown keys |
+| 401/403 | WordPress auth/capability errors |
+| 404 | `chapclick_not_found` |
+| 409 | `chapclick_schema_mismatch` or `chapclick_migration_required` |
+| 413 | `chapclick_payload_too_large` |
+| 422 | `chapclick_validation_failed` |
+| 500 | `chapclick_storage_failed` — generic public message |
+
+No stack traces, option names, database messages or secret values in responses. On nonce failure, prompt page reload; do not retry an uncertain write. GET retry only transient network failures with bounded backoff. Test guest, wrong capability, invalid nonce, invalid schema, unknown keys, hidden fields, failed storage, no-op save and two consumer IDs.

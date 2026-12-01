@@ -1,0 +1,20 @@
+# Security policy (draft)
+
+Before public release, enable a private reporting channel (GitHub private vulnerability reporting preferred), name maintainers and publish verified contact details. Do not invent a security email or response SLA. Until configured, this document is a design policy, not an operational reporting service.
+
+## Threat model
+
+Untrusted browser input, low-privilege users, CSRF, XSS, malicious serialized schema/option data, accidental consumer ID collisions, supply-chain compromise, update channel collision. Trusted installed PHP plugins execute in the same process and can bypass ordinary framework checks; ChapClick is not a security sandbox.
+
+## Required controls
+
+- WP cookie + wp_rest nonce for admin REST; per-page capability and later per-object capability checks.
+- Validate schema/shape/types/lengths and allowlisted keys on server before any write. Escape rendered HTML/attributes, use plain text in React, never evaluate schema code.
+- Use WP APIs for persistence, no user-selected option keys. Deny missing/invalid module/page; no permissive fallbacks.
+- Local assets, scoped styles, no hidden telemetry, no remote executable code. Lockfiles, dependency audits, license review, scoped PHP dependencies where required.
+- Avoid sensitive request logging and stack traces. No secret fields in MVP. Protect authenticated responses from shared cache.
+- No automatic destructive migrations; document backups and compatibility.
+
+## Vulnerability response
+
+Triage privately, reproduce with safe fixtures, assess affected versions, patch and test against minimum and supported versions, publish advisory and fixed release, document consumer upgrade/rollback. Coordinate disclosure; never include exploit secrets or production data. Define supported versions and reporting process before 0.1.0 publication. Initially support latest 0.1.x only, proposed pending maintainer review.
