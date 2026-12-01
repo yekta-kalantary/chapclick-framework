@@ -13,7 +13,7 @@ Stacked on the verified Phase 01 branch while PR #1 awaits maintainer review. No
 
 ## Commands
 
-Use Node 22.x (>=22.12) and the committed npm lock. Run npm ci, npm run lint, npm run typecheck, npm test, npm run build, then composer lint, composer analyse, composer test, composer package. The package now requires a valid manifest and includes dist and third-party notices. Run npm run test:e2e against the isolated WP test site set up by scripts/wordpress-smoke.sh with CHAPCLICK_WP_PATH, CHAPCLICK_TEST_URL and disposable CHAPCLICK_TEST_PASSWORD. See CI for exact setup; never use a real site or database.
+Use Node 22.x (CI pins 22.23.5) and npm 11.21.1; the initial npm 10.9.9 resolver crashed in Arborist (edgesOut), so the verified npm 11 release is explicitly pinned. Use the committed npm lock once generated. Run npm ci, npm run lint, npm run typecheck, npm test, npm run build, then composer lint, composer analyse, composer test, composer package. The package now requires a valid manifest and includes dist and third-party notices. Run npm run test:e2e against the isolated WP test site set up by scripts/wordpress-smoke.sh with CHAPCLICK_WP_PATH, CHAPCLICK_TEST_URL and disposable CHAPCLICK_TEST_PASSWORD. See CI for exact setup; never use a real site or database.
 
 ## Gates
 
