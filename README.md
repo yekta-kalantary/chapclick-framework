@@ -1,0 +1,37 @@
+# ChapClick WordPress Development Framework
+
+**Phase 00 — design baseline, revision 0.1 | 2026-12-01**
+
+ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
+
+This repository bundle contains design documents, not an installable plugin. All Chapclick APIs and examples are specifications, not implemented features. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
+
+## Start here
+
+1. [VISION.md](VISION.md) — product scope and non-goals.
+2. [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries, lifecycle and data flow.
+3. [Public API](docs/contracts/public-api.md) — consumer and extension contract.
+4. [Schema](docs/contracts/schema.md), [REST](docs/contracts/rest.md), [Storage](docs/contracts/storage.md), [Frontend](docs/contracts/frontend.md) — cross-layer contracts.
+5. [ROADMAP.md](ROADMAP.md) — delivery order and acceptance criteria.
+6. [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) — implementation and maintenance rules.
+7. [Decision records](docs/adr/README.md), [Release](docs/release.md), [Verification](docs/verification.md) — release gates and sources.
+
+## Proposed identifiers
+
+| Item | Value |
+|---|---|
+| Repository / plugin slug / text domain | `chapclick-framework` |
+| Plugin entry | `chapclick-framework.php` |
+| PHP root namespace | `Chapclick\\` |
+| Composer package (development metadata) | `chapclick/framework` |
+| REST namespace | `chapclick/v1` |
+| Hooks | `chapclick/…` |
+| Asset handles | `chapclick-…` |
+| CSS scope / utility prefix | `[data-chapclick-root]` / `cc` |
+| First release | `0.1.0` |
+
+Identifiers are proposed, not reserved. The public documentation is in English to serve an international developer audience. Development is hosted in this repository. No release has been published. The hosting repository may be transferred without changing the product identifiers.
+
+## Distribution constraint
+
+WordPress.org's current Plugin Developer FAQ excludes framework/library-only plugins. GitHub Releases is the primary viable channel. Obtain written clarification from the Plugin Review team before treating directory distribution as available; do not disguise a library or add artificial functionality to bypass review. See [release policy](docs/release.md).
