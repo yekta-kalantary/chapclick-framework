@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: ChapClick WordPress Development Framework
  * Description: Shared development runtime for WordPress plugins and themes.

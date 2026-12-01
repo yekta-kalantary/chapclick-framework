@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: ChapClick Demo Plugin
  * Version: 0.1.0
