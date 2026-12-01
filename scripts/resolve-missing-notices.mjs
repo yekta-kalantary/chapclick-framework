@@ -1,6 +1,6 @@
 // Maintainer-only migration helper; remove from CI after committing reviewed notices.
 // Not a normal build step. Fetch only known upstream repositories and immutable gitHead.
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -19,6 +19,8 @@ for (const [path, meta] of Object.entries(lock.packages)) {
   const names = readdirSync(path);
   if (names.some((name) => /^(license|licence|copying|notice)([._-].*)?$/i.test(name))) continue;
   const name = path.split("node_modules/").at(-1);
+  const local = join("third-party/npm", name, meta.version);
+  if (existsSync(join(local, "LICENSE")) && existsSync(join(local, "SOURCE.txt"))) continue;
   const repo = known[name];
   if (!repo) throw new Error("Unreviewed source repository for " + name);
   const info = JSON.parse(execFileSync("npm", ["view", name + "@" + meta.version, "gitHead", "repository.url", "license", "--json"], { encoding: "utf8" }));

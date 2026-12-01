@@ -51,7 +51,7 @@ jobs:
           node-version: "22.23.5"
       - name: Pin npm resolver (npm 10 Arborist edgesOut regression)
         run: npm install --global npm@11.21.1 --no-audit --no-fund
-      - name: Refresh lock after removing Apache-2.0 runtime dependency
+      - name: Refresh lock for reviewed runtime dependency versions
         id: npm
         run: |
           node --version

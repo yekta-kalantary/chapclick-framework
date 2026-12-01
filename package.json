@@ -42,5 +42,8 @@
     "vite": "^7.3.0",
     "vitest": "^4.0.0"
   },
-  "packageManager": "npm@11.21.1"
+  "packageManager": "npm@11.21.1",
+  "overrides": {
+    "react-remove-scroll-bar": "2.3.7"
+  }
 }
