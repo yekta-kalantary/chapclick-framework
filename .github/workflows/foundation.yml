@@ -1,0 +1,113 @@
+name: Foundation CI
+
+on:
+  push:
+    branches:
+      - "feat/phase-01-foundation"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-wordpress:
+    name: PHP 8.3 / WordPress 6.9
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: chapclick_ci_only
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip
+          tools: composer:2.11.3
+          coverage: none
+      - name: Record environment
+        run: |
+          php -v
+          composer --version
+      - name: Install from committed lock
+        id: dependencies
+        run: |
+          test -f composer.lock
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress
+      - name: Audit locked dependencies
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer audit --locked --no-interaction
+      - name: PHP syntax and coding standards
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer lint
+      - name: PHPStan
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer analyse
+      - name: PHPUnit and compatibility guard
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer test
+      - name: Package clean development ZIP
+        id: package
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer package
+      - name: Download verified WP-CLI
+        id: wpcli
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          echo "ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c  $RUNNER_TEMP/wp-cli.phar" | sha256sum --check
+      - name: Clean WordPress install and smoke tests
+        id: wordpress
+        if: ${{ !cancelled() && steps.wpcli.outcome == 'success' }}
+        env:
+          WP_CLI_PHAR: ${{ runner.temp }}/wp-cli.phar
+          WP_DB_HOST: 127.0.0.1:${{ job.services.mysql.ports[3306] }}
+          WP_DB_NAME: wordpress
+          WP_DB_USER: root
+          WP_DB_PASSWORD: chapclick_ci_only
+        run: bash scripts/wordpress-smoke.sh
+      - name: Upload smoke-tested ZIP (not a release)
+        if: ${{ !cancelled() && steps.wordpress.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: foundation-smoke-zip
+          path: |
+            build/chapclick-framework-foundation.zip
+            build/chapclick-framework-foundation.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  unsupported-php:
+    name: PHP 8.2 guard (unsupported runtime)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - run: php -l chapclick-framework.php && php tests/Integration/entrypoint.php

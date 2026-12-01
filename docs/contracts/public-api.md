@@ -1,6 +1,6 @@
-# Public PHP API contract (draft 1)
+# Public PHP API contract (draft 2 — Foundation)
 
-All names below are proposed, not available in a released package. API contract version `1.0.0` is separate from product version `0.1.0`. Pre-1.0 product may refine draft contracts; publish changes and consumer migrations.
+The Runtime, PageDefinition, RegistrationException and empty Page builder are implemented by the Phase 01 candidate; no release exists. Fields in the full example are future Phase 03 capabilities. The getter signature correction is recorded in ADR 0007. API contract version `1.0.0` is separate from product version `0.1.0`. Pre-1.0 product may refine draft contracts; publish changes and consumer migrations.
 
 ## Consumer registration
 
@@ -19,8 +19,9 @@ use Chapclick\Admin\Page;
 use Chapclick\Fields\TextInput;
 use Chapclick\Fields\Toggle;
 
-add_action('chapclick/register', static function (Runtime $runtime): void {
-    if (! $runtime->supportsApi('1.0.0', '2.0.0')) {
+add_action('chapclick/register', static function ($runtime): void {
+    if (! $runtime instanceof Runtime || ! is_callable([$runtime, 'supportsApi'])
+        || ! $runtime->supportsApi('1.0.0', '2.0.0')) {
         return;
     }
     try {
@@ -42,7 +43,7 @@ add_action('chapclick/register', static function (Runtime $runtime): void {
 });
 ```
 
-`registerModule` is atomic per call. Register all pages for a module in one call; repeated module IDs are rejected, not merged. Builders are mutable before registration; registry copies/freezes validated definitions to prevent later mutation. Public facade exposes read-only API version and status for diagnostics, not the DI container.
+`registerModule` is atomic per call. Register all pages for a module in one call; repeated module IDs are rejected, not merged. Registration is permitted only while `chapclick/register` is being dispatched. In Foundation, only an empty node list is accepted; explicit title, capability and positive settingsVersion are mandatory. Builders are mutable before registration; registry copies/freezes validated definitions to prevent later mutation. Public facade exposes read-only API version and status for diagnostics, not the DI container.
 
 ```php
 namespace Chapclick\Contracts;
@@ -58,8 +59,8 @@ interface Runtime
 interface PageDefinition
 {
     public function id(): string;
-    public function capability(): string;
-    public function settingsVersion(): int;
+    public function getCapability(): string;
+    public function getSettingsVersion(): int;
     public function toSchema(): array;
 }
 ```
@@ -69,7 +70,7 @@ interface PageDefinition
 ### Hook and errors
 
 - `chapclick/register`: passes one Runtime instance, fires once on init priority 10. Attach before init; do not register other consumers inside callbacks. Use standard WordPress action dispatch; it does not catch individual callback exceptions. Consumers must catch documented registration exceptions as shown above. The framework rejects invalid registrations atomically and records safe diagnostics. Exceptions from unrelated consumer code are outside this isolation boundary.
-- `chapclick/ready`: notification after successful freeze (init 20), not a registration hook.
+- `chapclick/ready`: notification after successful freeze (init 20), passes the Runtime, not a registration hook.
 - `RegistrationException`: duplicate/invalid identifiers, unsupported schema, late registration. `CompatibilityException`: version incompatibility (if callers use an asserting helper in future). Failure never overwrites another module.
 - Consumers can check `did_action('chapclick/ready')` and module registration status at later init priority to display an administrator-only missing/incompatible notice. Use the documented `Runtime::hasModule(string $id): bool` query when a Runtime reference is available. Do not rely solely on class_exists.
 
@@ -78,3 +79,7 @@ interface PageDefinition
 ## Extension contract boundary
 
 MVP: built-in fields only, consumers compose public builders. Later SDK: `FieldTypeDefinition` supplies a unique `vendor:type`, server normalizer/validator and schema descriptor; matching browser renderer uses a versioned registration API. Only locally installed trusted plugin assets may register. No user-supplied JavaScript, PHP callbacks in serialized JSON, global mutable renderer overrides, or remote script loading. Freeze extension registry before schema compilation. Public extension ABI is deferred until React dependency and loading-order spikes pass; do not implement a speculative npm SDK in 0.1.
+
+## Foundation implementation limits
+
+The Phase 01 candidate accepts only empty node lists. Nonempty schema is rejected as unsupported until the schema compiler is implemented. Capabilities are 1–128 ASCII letters, digits, underscores or hyphens; titles must be valid nonblank UTF-8 of at most 1024 bytes. Runtime version ranges use three-component stable versions, with inclusive minimum and exclusive maximum. These limits are provisional and must be reviewed before a stable release. Use the independent demo plugin and theme for the implemented API only. The draft's complete form example is a future contract, not executable in Phase 01.

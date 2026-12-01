@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. No implementation has started. Phase 00 is a design baseline awaiting review of proposed choices.
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Phase 01 candidate implementation has started. Phase 00 remains a design baseline; the technical proposals and test results require review before merge. See [development workflow](docs/development.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
@@ -17,7 +17,7 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 
 | ID | Task | Acceptance |
 |---|---|---|
-| F01 | Initialize Git repository, docs, license and tooling config | PHP/JS lockfiles checked in; no secrets; identifiers reviewed |
+| F01 | Initialize Git repository, docs, license and tooling config | PHP lockfile checked in; JS lockfile deferred to Phase 02 (frontend spike); no secrets; identifiers reviewed |
 | F02 | Plugin entry and compatibility guard | Unsupported PHP/WP and missing autoload produce safe diagnostic; no fatal errors |
 | F03 | Composition root and runtime status | Boot once; service construction tested; no unnecessary work on public requests |
 | F04 | Module/page registry | IDs validated; atomic registration; frozen registry; no duplicate overwrite |

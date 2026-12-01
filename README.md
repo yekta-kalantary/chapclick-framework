@@ -1,10 +1,10 @@
 # ChapClick WordPress Development Framework
 
-**Phase 00 — design baseline, revision 0.1 | 2026-12-01**
+**Phase 01 — Foundation candidate (unreleased)**
 
 ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
 
-This repository bundle contains design documents, not an installable plugin. All Chapclick APIs and examples are specifications, not implemented features. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
+This branch contains the initial PHP Foundation implementation and design documents. The placeholder admin UI supports empty schemas only; forms, React, REST and persistence remain proposed future work. No release or compatibility result is implied. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
 
 ## Start here
 
@@ -14,7 +14,8 @@ This repository bundle contains design documents, not an installable plugin. All
 4. [Schema](docs/contracts/schema.md), [REST](docs/contracts/rest.md), [Storage](docs/contracts/storage.md), [Frontend](docs/contracts/frontend.md) — cross-layer contracts.
 5. [ROADMAP.md](ROADMAP.md) — delivery order and acceptance criteria.
 6. [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) — implementation and maintenance rules.
-7. [Decision records](docs/adr/README.md), [Release](docs/release.md), [Verification](docs/verification.md) — release gates and sources.
+7. [Development workflow](docs/development.md) — toolchain, tests and local package instructions.
+8. [Decision records](docs/adr/README.md), [Release](docs/release.md), [Verification](docs/verification.md) — release gates and sources.
 
 ## Proposed identifiers
 
