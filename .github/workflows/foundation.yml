@@ -1,12 +1,13 @@
-name: Foundation CI
+name: Framework CI
 
 on:
   push:
     branches:
-      - "feat/phase-01-foundation"
+      - "feat/phase-02-admin-ui"
   pull_request:
     branches:
       - main
+      - feat/phase-01-foundation
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ jobs:
   quality-and-wordpress:
     name: PHP 8.3 / WordPress 6.9
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       mysql:
         image: mysql:8.4
@@ -45,6 +46,40 @@ jobs:
           extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip
           tools: composer:2.11.3
           coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Resolve or install frontend lock
+        id: npm
+        run: |
+          node --version
+          npm --version
+          if [ ! -f package-lock.json ]; then
+            echo "::warning::Initial lock must be committed before merge"
+            npm install --no-audit --no-fund
+            echo "CHAPCLICK_NPM_LOCK_BEGIN"
+            base64 -w 120 package-lock.json
+            echo "CHAPCLICK_NPM_LOCK_END"
+          else
+            npm ci --no-audit --no-fund
+          fi
+          npm ls react react-dom
+      - name: Frontend dependency audit
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: npm audit --omit=dev --audit-level=high
+      - name: Frontend lint
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: npm run lint
+      - name: Frontend types
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Frontend unit tests
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: npm test
+      - name: Build and verify scoped CSS
+        id: frontend
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: npm run build
       - name: Record environment
         run: |
           php -v
@@ -69,7 +104,7 @@ jobs:
         run: composer test
       - name: Package clean development ZIP
         id: package
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.frontend.outcome == 'success' }}
         run: composer package
       - name: Download verified WP-CLI
         id: wpcli
@@ -86,15 +121,46 @@ jobs:
           WP_DB_NAME: wordpress
           WP_DB_USER: root
           WP_DB_PASSWORD: chapclick_ci_only
+          CHAPCLICK_WP_PATH: ${{ runner.temp }}/chapclick-wordpress
+          CHAPCLICK_TEST_URL: http://127.0.0.1:8080
+          CHAPCLICK_TEST_PASSWORD: chapclick_browser_ci_only
         run: bash scripts/wordpress-smoke.sh
+      - name: Install browser test engines
+        id: browsers
+        if: ${{ !cancelled() && steps.wordpress.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium firefox
+      - name: Browser integration
+        id: e2e
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          CHAPCLICK_TEST_URL: http://127.0.0.1:8080
+          CHAPCLICK_TEST_PASSWORD: chapclick_browser_ci_only
+        run: |
+          php -S 127.0.0.1:8080 -t "$RUNNER_TEMP/chapclick-wordpress" >"$RUNNER_TEMP/chapclick-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8080/wp-login.php >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e
+      - name: Browser failure traces
+        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: admin-ui-browser-failures
+          path: |
+            test-results/
+            ${{ runner.temp }}/chapclick-server.log
+          retention-days: 7
       - name: Upload smoke-tested ZIP (not a release)
         if: ${{ !cancelled() && steps.wordpress.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: foundation-smoke-zip
+          name: admin-ui-smoke-zip
           path: |
-            build/chapclick-framework-foundation.zip
-            build/chapclick-framework-foundation.zip.sha256
+            build/chapclick-framework-admin-ui.zip
+            build/chapclick-framework-admin-ui.zip.sha256
           if-no-files-found: error
           retention-days: 7
 

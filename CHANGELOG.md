@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — Phase 01 Foundation candidate
+## Unreleased — Phase 02 Admin UI candidate
+
+- Add local React/TypeScript/Vite runtime, root-scoped Tailwind styles and adapted shadcn Button, Card and Dialog.
+- Resolve manifest and enqueue only on authorized owned admin screens; missing assets keep a safe PHP fallback.
+- Add bootstrap decoder, local portal, direction provider, browser and CSS isolation tests, and packaged frontend notices.
+- No settings persistence, field builder or public JS extension API yet.
+
+## Phase 01 Foundation candidate
 
 - Add a guarded plugin entry point, explicit lifecycle, versioned runtime and atomic module/page registry.
 - Resolve the draft getter/setter signature collision (ADR 0007); preserve fluent consumer methods.

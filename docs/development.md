@@ -1,4 +1,6 @@
-# Phase 01 developer workflow
+# Developer workflow — Phase 01 baseline
+
+For current Phase 02 UI tooling and packaging, see [Phase 02](phase-02.md). The following describes the original Foundation scope; use the current phase's ZIP and commands.
 
 Status: implementation candidate, not an accepted or published release. PHP 8.3 / WordPress 6.9 are the minimum declared versions; successful CI is required to establish actual compatibility.
 

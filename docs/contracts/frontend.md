@@ -1,4 +1,6 @@
-# Frontend and asset contract (draft 1)
+# Frontend and asset contract (draft 2 — Phase 02 candidate)
+
+Implemented subset and verification gates: [Phase 02](../phase-02.md). The future form renderer, REST URL/nonce, storage and public renderer SDK are not implemented. Bootstrap v1 carries IDs, title, locale, direction and PHP-localized messages only. PostCSS scopes all emitted selectors in addition to utility prefix; the build verifies the result. `dist/manifest.json` is the production manifest.
 
 ## Runtime choice
 

@@ -9,8 +9,17 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${WP_DB_USER:?Set the disposable database user}"
 : "${WP_DB_PASSWORD:?Set the disposable database password}"
 
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+if [[ -n "${CHAPCLICK_WP_PATH:-}" ]]; then
+    work="$CHAPCLICK_WP_PATH"
+    mkdir -p "$work"
+    if [[ -n "$(ls -A "$work")" ]]; then
+        echo "Refusing to use a nonempty WordPress directory." >&2
+        exit 1
+    fi
+else
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+fi
 wp() {
     php "$WP_CLI_PHAR" --path="$work" "$@"
 }
@@ -23,9 +32,9 @@ if [[ -n "$existing_tables" ]]; then
     echo "Refusing to run against a nonempty database." >&2
     exit 1
 fi
-wp core install --url=http://chapclick.test --title="ChapClick CI" --admin_user=chapclick-admin --admin_password="$(openssl rand -hex 24)" --admin_email=admin@example.test --skip-email
+wp core install --url="${CHAPCLICK_TEST_URL:-http://chapclick.test}" --title="ChapClick CI" --admin_user=chapclick-admin --admin_password="${CHAPCLICK_TEST_PASSWORD:-$(openssl rand -hex 24)}" --admin_email=admin@example.test --skip-email
 
-wp plugin install "$root/build/chapclick-framework-foundation.zip" --activate
+wp plugin install "$root/build/chapclick-framework-admin-ui.zip" --activate
 wp plugin is-active chapclick-framework
 cp -R "$root/examples/chapclick-demo-plugin" "$root/examples/chapclick-demo-addon" "$work/wp-content/plugins/"
 cp -R "$root/examples/chapclick-demo-theme" "$work/wp-content/themes/"
@@ -47,3 +56,13 @@ if wp plugin is-active chapclick-framework; then
     exit 1
 fi
 echo "Production ZIP installation, consumer registration, and deactivation smoke checks passed."
+
+if [[ -n "${CHAPCLICK_WP_PATH:-}" ]]; then
+    : "${CHAPCLICK_TEST_PASSWORD:?Browser site needs a disposable test password}"
+    wp plugin activate chapclick-framework
+    wp plugin activate chapclick-demo-plugin chapclick-demo-addon
+    wp language core install fa_IR
+    wp user create chapclick-rtl rtl@example.test --role=administrator --user_pass="$CHAPCLICK_TEST_PASSWORD" --porcelain
+    wp user meta update chapclick-rtl locale fa_IR
+    cp "$root/scripts/browser-observer.php" "$work/wp-content/mu-plugins/chapclick-browser-observer.php"
+fi

@@ -17,10 +17,14 @@ composer install --working-dir="$target" --no-dev --prefer-dist --optimize-autol
 test -f "$target/vendor/autoload.php"
 php -r 'require $argv[1]; if (!class_exists("Chapclick\\Bootstrap\\Lifecycle")) { exit(1); }' "$target/vendor/autoload.php"
 
-# Foundation only: no frontend bundle until Phase 02.
-archive="$root/build/chapclick-framework-foundation.zip"
+test -f "$root/dist/manifest.json"
+test -f "$root/dist/THIRD-PARTY-NOTICES.txt"
+php -r 'require $argv[1]; (new Chapclick\Assets\Manifest($argv[2]))->load();' "$target/vendor/autoload.php" "$root/dist"
+cp -R "$root/dist" "$target/"
+cp -R "$root/third-party" "$target/"
+archive="$root/build/chapclick-framework-admin-ui.zip"
 rm -f "$archive"
 (cd "$stage" && zip -q -r "$archive" chapclick-framework)
 unzip -tq "$archive"
 (cd "$root/build" && sha256sum "$(basename "$archive")" > "$(basename "$archive").sha256")
-echo "Foundation archive (not a public release): $archive"
+echo "Admin UI archive (not a public release): $archive"
