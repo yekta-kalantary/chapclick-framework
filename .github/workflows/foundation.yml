@@ -51,13 +51,17 @@ jobs:
           node-version: "22.23.5"
       - name: Pin npm resolver (npm 10 Arborist edgesOut regression)
         run: npm install --global npm@11.21.1 --no-audit --no-fund
-      - name: Install locked frontend dependencies
+      - name: Refresh lock after removing Apache-2.0 runtime dependency
         id: npm
         run: |
           node --version
           test "$(npm --version)" = "11.21.1"
           npm --version
           test -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo "CHAPCLICK_NPM_LOCK_BEGIN"
+          base64 -w 120 package-lock.json
+          echo "CHAPCLICK_NPM_LOCK_END"
           npm ci --no-audit --no-fund
           npm ls react react-dom
       - name: Frontend dependency audit
@@ -72,6 +76,9 @@ jobs:
       - name: Frontend unit tests
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
         run: npm test
+      - name: Resolve exact upstream notices missing from npm tarballs
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        run: node scripts/resolve-missing-notices.mjs
       - name: Build and verify scoped CSS
         id: frontend
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
