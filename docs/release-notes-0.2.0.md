@@ -13,3 +13,5 @@
 - Phase 06.3 adds exact-package native upgrade, failure and rollback integration gates. CI results and actual tagged GitHub transport acceptance must be recorded before release; no public publication is implied.
 
 - Follow-up gates exercise WP-CLI update, core auto-update decision, post-install failure rollback and repository relocation denial on disposable installations. Final-head CI and actual public release/staging evidence required.
+
+- Test scheduled core version checks with auto-update opt-out/opt-in and a real local fatal-error HTTP loopback in the single-site matrix; public/network cron staging still required.

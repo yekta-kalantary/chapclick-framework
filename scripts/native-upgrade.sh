@@ -62,6 +62,54 @@ cc_native_upgrade() {
         CHAPCLICK_NATIVE_ACTION=verify CHAPCLICK_NATIVE_STATE="$state" CHAPCLICK_NATIVE_EXPECT_ZIP="$target" \
             wp eval-file "$root/tests/Integration/native-upgrade.php" --user=chapclick-admin --url=http://chapclick.test/second/
     fi
+    if [[ "$mode" == single ]]; then
+        cc_native_cron "$prior" "$target" "$state"
+    fi
     rm -f "$state"
     echo "Exact candidate native upgrade, pre/post-install failures, core automatic-update policy, WP-CLI and file rollback passed ($mode)."
 }
+
+# Test the core scheduled version-check event on a local HTTP WordPress instance.
+# The separate PHP process handles the actual fatal-error loopback. No other updates or mail are permitted.
+cc_native_cron() (
+    local prior="$1" target="$2" state="$3"
+    local old_site old_home server log
+    old_site="$(wp option get siteurl)"
+    old_home="$(wp option get home)"
+    log="$(mktemp "$work/chapclick-cron-log.XXXXXX")"
+    wp plugin install "$prior" --force
+    if ! wp plugin is-active chapclick-framework; then wp plugin activate chapclick-framework; fi
+    CHAPCLICK_NATIVE_ACTION=verify CHAPCLICK_NATIVE_STATE="$state" CHAPCLICK_NATIVE_EXPECT_ZIP="$prior" \
+        wp eval-file "$root/tests/Integration/native-upgrade.php" --user=chapclick-admin
+    # Avoid an unrelated HTTP-triggered cron during the controlled CLI event.
+    if wp config has DISABLE_WP_CRON; then
+        echo "Unexpected existing cron configuration in disposable test." >&2
+        exit 1
+    fi
+    wp config set DISABLE_WP_CRON true --raw
+    wp option update siteurl http://127.0.0.1:8082
+    wp option update home http://127.0.0.1:8082
+    php -S 127.0.0.1:8082 -t "$work" >"$log" 2>&1 &
+    server=$!
+    cleanup() {
+        kill "$server" 2>/dev/null || true
+        wait "$server" 2>/dev/null || true
+        wp option update siteurl "$old_site"
+        wp option update home "$old_home"
+        wp config delete DISABLE_WP_CRON
+        rm -f "$log"
+    }
+    trap cleanup EXIT
+    curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8082/ >/dev/null
+    for setting in off on; do
+        CHAPCLICK_NATIVE_ACTION="cron-$setting" CHAPCLICK_NATIVE_CASE=valid CHAPCLICK_NATIVE_TARGET="$target" \
+            wp cron event run wp_version_check --require="$root/tests/Integration/native-upgrade-cli.php" --user=chapclick-admin
+        expected="$prior"
+        if [[ "$setting" == on ]]; then expected="$target"; fi
+        CHAPCLICK_NATIVE_ACTION=verify CHAPCLICK_NATIVE_STATE="$state" CHAPCLICK_NATIVE_EXPECT_ZIP="$expected" \
+            wp eval-file "$root/tests/Integration/native-upgrade.php" --user=chapclick-admin
+    done
+    # Do not let a successful filesystem comparison mask a skipped loopback.
+    grep -Eq '\[200\]: GET /[?].*wp_scrape_key=' "$log"
+    echo "Scheduled native auto-update and real local fatal-error loopback passed."
+)

@@ -92,8 +92,9 @@ if (in_array($action, ['snapshot', 'verify'], true)) {
     return;
 }
 
-cc_native_assert(in_array($action, ['upgrade', 'cli'], true), 'Unexpected native test action.');
+cc_native_assert(in_array($action, ['upgrade', 'cli', 'cron-off', 'cron-on'], true), 'Unexpected native test action.');
 $case = getenv('CHAPCLICK_NATIVE_CASE');
+$cron = in_array($action, ['cron-off', 'cron-on'], true);
 $target = (string) getenv('CHAPCLICK_NATIVE_TARGET');
 $zip = new ZipArchive();
 cc_native_assert($zip->open($target, ZipArchive::RDONLY) === true, 'Missing target archive.');
@@ -110,7 +111,7 @@ $packageUrl = ReleaseMetadata::assetUrl($version, $asset);
 $redirect = 'https://release-assets.githubusercontent.com/native-ci-fixture';
 $mode = 'valid';
 $downloads = 0;
-$mock = static function ($pre, $args, $url) use (&$mode, &$downloads, $build, $version, $tag, $asset, $base, $metadataUrl, $packageUrl, $redirect, $bytes) {
+$mock = static function ($pre, $args, $url) use (&$mode, &$downloads, $build, $version, $tag, $asset, $base, $metadataUrl, $packageUrl, $redirect, $bytes, $cron) {
     $response = static fn (int $status, string $body = '', array $headers = []): array => [
         'headers' => $headers, 'body' => $body, 'response' => ['code' => $status, 'message' => 'fixture'], 'cookies' => [],
     ];
@@ -118,10 +119,20 @@ $mock = static function ($pre, $args, $url) use (&$mode, &$downloads, $build, $v
     if (str_starts_with($url, 'https://api.wordpress.org/plugins/update-check/')) {
         return $response(200, '{"plugins":{},"no_update":{},"translations":[]}');
     }
+    if ($cron && str_starts_with($url, 'https://api.wordpress.org/core/version-check/')) {
+        return $response(200, '{"offers":[],"translations":[]}');
+    }
+    if ($cron && str_starts_with($url, 'https://api.wordpress.org/themes/update-check/')) {
+        return $response(200, '{"themes":{},"no_update":{},"translations":[]}');
+    }
     if ($url === $base . '/latest') {
         return $response(404);
     }
     if (! in_array($url, [$base . '?per_page=20', $metadataUrl, $packageUrl, $redirect], true)) {
+        // During cron, allow the actual local WordPress fatal-error scrape only.
+        if ($cron && ! str_starts_with($url, 'http://127.0.0.1:8082/')) {
+            return new WP_Error('fixture_unexpected_http', 'External traffic is not part of this disposable cron test.');
+        }
         return $pre;
     }
     if ($mode === 'offline') {
@@ -168,6 +179,39 @@ add_filter('pre_http_request', $mock, 10, 3);
 if (! defined('FS_METHOD')) {
     define('FS_METHOD', 'direct');
 }
+// Core's scheduled wp_version_check event invokes wp_maybe_auto_update when DOING_CRON.
+if ($cron) {
+    cc_native_assert($case === 'valid' && ! is_multisite(), 'Cron fixture requires an isolated single site.');
+    cc_native_assert(home_url('/') === 'http://127.0.0.1:8082/', 'Cron fixture requires the local loopback server.');
+    cc_native_assert(wp_next_scheduled('wp_version_check') !== false, 'Core update cron is not scheduled.');
+    define('CHAPCLICK_UPDATE_PRERELEASE', true);
+    foreach (['update_core', 'update_plugins', 'update_themes', 'chapclick_release_v1_preview'] as $transient) {
+        delete_site_transient($transient);
+    }
+    $previous = get_site_option('auto_update_plugins', []);
+    $enabled = $action === 'cron-on';
+    update_site_option('auto_update_plugins', $enabled ? [$plugin] : []);
+    add_filter('pre_wp_mail', '__return_true');
+    $cronRan = 0;
+    $attempts = 0;
+    add_action('wp_maybe_auto_update', static function () use (&$cronRan) {
+        ++$cronRan;
+    }, 1);
+    add_action('pre_auto_update', static function ($type, $item) use ($plugin, &$attempts) {
+        cc_native_assert($type === 'plugin' && ($item->plugin ?? null) === $plugin, 'Unexpected automatic upgrade in isolated test.');
+        ++$attempts;
+    }, 10, 2);
+    add_action('shutdown', static function () use ($previous, $enabled, &$cronRan, &$attempts, &$downloads) {
+        update_site_option('auto_update_plugins', $previous);
+        delete_site_transient('chapclick_release_v1_preview');
+        delete_site_transient('update_plugins');
+        cc_native_assert($cronRan > 0, 'Scheduled core update did not enter the automatic updater.');
+        cc_native_assert($enabled ? $attempts === 1 && $downloads > 0 : $attempts === 0 && $downloads === 0, 'Scheduled automatic update did not honor site policy.');
+        echo "Scheduled core automatic update policy and transport verified (" . ($enabled ? 'on' : 'off') . ").\n";
+    });
+    return;
+}
+
 // WP-CLI's real plugin update command owns discovery and replacement; keep only the transport fixture attached.
 if ($action === 'cli') {
     cc_native_assert($case === 'valid', 'Unexpected CLI fixture case.');

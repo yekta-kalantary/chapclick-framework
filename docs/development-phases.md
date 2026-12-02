@@ -44,7 +44,7 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 | U02 | Offline/rate limit/missing asset/malformed metadata/incompatible/digest/redirect/bad ZIP | Verified at observed head, exact old files and options preserved |
 | U03 | Multisite, reader/REST registration, activation, manual rollback | Verified at observed head |
 | U04 | Actual WP-CLI plugin update command | Implemented CI follow-up; real command and exact ZIP proof; final-head result pending |
-| U05 | Native automatic update opt-in/out and failure after extraction | Implemented core decision and post-install failure injection; final-head CI pending; actual cron execution remains open |
+| U05 | Native automatic update opt-in/out and failure after extraction | Implemented core decision, post-install failure injection and scheduled core update on single-site CI with real local fatal-error loopback; final-head CI pending; network cron live staging remains open |
 | U06 | Repository relocation | Implemented repository/API and asset relocation denial fixtures; final-head CI pending; actual bridge/move needs approved destination |
 | U07 | Permanent tagged prerelease pair and real GitHub transport | Blocked until explicitly approved versions, exact main CI, available artifacts and release dispatch; use staging only |
 | U08 | Maintainer security/license review and stable version | Open; no stable publication until explicit signoff and all release/update gates |
