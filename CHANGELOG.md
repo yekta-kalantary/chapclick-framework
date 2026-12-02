@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 06.1 GitHub release automation 0.2.0-alpha.3
+## Unreleased — Phase 06.2 GitHub update engine 0.2.0-alpha.4
+
+- Add first-party native WordPress update discovery, stable/default and explicit prerelease channel, compatibility and cache controls.
+- Verify exact GitHub release asset digest, internal archive manifest, identity and safe entries before native extraction. No parallel installer or forced auto-updates.
+- Update URI points to the current temporary GitHub repository; first updater-capable version requires manual installation. Full release and actual upgrade tests remain gated.
+
+## Phase 06.1 GitHub release automation 0.2.0-alpha.3
 
 - Generate and verify update.json and complete release asset checksums.
 - Add main-only read-only preview and explicitly authorized tag/draft/publish workflow using the exact successful CI artifact.
