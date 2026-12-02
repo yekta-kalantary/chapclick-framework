@@ -12,7 +12,7 @@ This branch adds a private React admin runtime with shadcn-derived components, s
 2. [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries, lifecycle and data flow.
 3. [Public API](docs/contracts/public-api.md) — consumer and extension contract.
 4. [Schema](docs/contracts/schema.md), [REST](docs/contracts/rest.md), [Storage](docs/contracts/storage.md), [Frontend](docs/contracts/frontend.md) — cross-layer contracts.
-5. [ROADMAP.md](ROADMAP.md) — delivery order and acceptance criteria.
+5. [ROADMAP.md](ROADMAP.md) — delivery order and acceptance criteria; [development phases and agent handoff](docs/development-phases.md) — status, evidence, remaining work and next milestone.
 6. [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) — implementation and maintenance rules.
 7. [Development workflow](docs/development.md) — toolchain, tests and local package instructions.
 8. [Decision records](docs/adr/README.md), [Release](docs/release.md), [Verification](docs/verification.md) — release gates and sources.

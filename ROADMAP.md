@@ -21,6 +21,10 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 | 07.3.3 Media | Image, File, Gallery, WordPress media integration | Capability, attachment validation and asset lifecycle tests |
 | 07.4+ Expansion | Layouts, repeater, meta/field groups, tables/CRUD, renderer SDK | Each separately specified/tested; password/secrets require a separate security contract |
 
+## Agent handoff and detailed phase backlog
+
+Read [Development phases and handoff](docs/development-phases.md) before selecting work. The roadmap defines dependency order and exit gates; the handoff records evidence, exact next tasks and outstanding decisions. Update both documents when an acceptance gate or priority changes. Verify GitHub live; a historical CI result is not proof of a later commit or public release.
+
 ## Phase 01 backlog (execution order)
 
 | ID | Task | Acceptance |
