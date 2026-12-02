@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Chapclick\Core;
 
+use Chapclick\Contracts\MigrationStep;
+
 /** @internal */
 final readonly class RegisteredPage
 {
-    /** @param list<array<string, mixed>> $nodes */
+    /**
+     * @param list<array<string, mixed>> $nodes
+     * @param array<int, MigrationStep> $migrations
+     */
     public function __construct(
         public string $module,
         public string $id,
@@ -15,6 +20,7 @@ final readonly class RegisteredPage
         public string $capability,
         public int $settingsVersion,
         public array $nodes = [],
+        public array $migrations = [],
     ) {
     }
 

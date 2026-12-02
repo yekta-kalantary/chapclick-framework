@@ -47,9 +47,32 @@ if ($mode === 'primary') {
     throw new RuntimeException('Invalid test mode.');
 }
 
+$runtime = $GLOBALS['chapclick_reader_runtime'] ?? null;
+cc_network_assert($runtime instanceof \Chapclick\Contracts\SettingsRuntime, 'Reader runtime missing.');
+$expected = $mode === 'secondary' ? 'Secondary' : 'Primary';
+cc_network_assert($runtime->settings($module, 'settings')->getString('site_name') === $expected, 'Reader site identity mismatch.');
+$migrationKey = 'chapclick_s_' . hash('sha256', 'migration-fixture:settings');
+if ($mode !== 'verify') {
+    add_option($migrationKey, ['settingsVersion' => 1, 'values' => ['legacy' => $expected]], '', false);
+    cc_network_assert($runtime instanceof \Chapclick\Contracts\MigrationRuntime, 'Migration runtime missing.');
+    cc_network_assert($runtime->migrate('migration-fixture', 'settings', false)->status === 'migrated', 'Site migration failed.');
+}
+cc_network_assert($runtime->settings('migration-fixture', 'settings')->getString('name') === $expected, 'Migrated site values leaked.');
 switch_to_blog($other);
 try {
     $before = get_option($key, null);
+    try {
+        $runtime->migrate('migration-fixture', 'settings', false);
+        throw new RuntimeException('Switched site migration succeeded.');
+    } catch (\Chapclick\Contracts\MigrationException $exception) {
+        cc_network_assert($exception->reason === 'site_mismatch', 'Wrong migration scope error.');
+    }
+    try {
+        $runtime->settings($module, 'settings');
+        throw new RuntimeException('Reader exposed a switched site.');
+    } catch (\Chapclick\Contracts\SettingsReadException $exception) {
+        cc_network_assert($exception->reason === 'site_mismatch', 'Unexpected site guard error.');
+    }
     cc_network_assert(cc_network_request('GET', $module)->get_status() === 404, 'Switched registry exposed foreign site.');
     cc_network_assert(cc_network_request('PUT', $module, 'Forbidden')->get_status() === 404, 'Switched registry wrote foreign site.');
     cc_network_assert(get_option($key, null) === $before, 'Switched request mutated storage.');
@@ -57,6 +80,7 @@ try {
     restore_current_blog();
 }
 cc_network_assert(get_current_blog_id() === $site, 'Site context was not restored.');
+cc_network_assert($runtime->settings($module, 'settings')->getString('site_name') === $expected, 'Reader did not recover original site.');
 cc_network_assert(cc_network_request('GET', $module)->get_status() === 200, 'Original registry not restored.');
 
 // Network admin UI is deliberately excluded. REST remains site-local.

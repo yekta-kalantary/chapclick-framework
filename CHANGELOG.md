@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased — Phase 06 release candidate 0.1.0-rc.1
+## Unreleased — Phase 07.2 expansion candidate 0.2.0-alpha.2
+
+- Add API 1.3.0 migration contracts, page-scoped steps, bounded explicit dry-run and guarded version replacement.
+- Coordinate framework writes with nonblocking named DB locks; reject stale source and uncertain commits without automatic repair.
+- Add unit and real database contention, REST, Redis and multisite integration scenarios. No automatic migration or new dependency.
+
+## Phase 07.1 expansion candidate 0.2.0-alpha.1
+
+- Add additive PHP API 1.2.0 SettingsRuntime, immutable SettingsSnapshot and strict typed getters with machine-readable read errors.
+- Share canonical read logic with administrative service; trusted PHP reads work without current user while REST authorization remains unchanged. Site scope and read-only semantics tested.
+- Preserve prior 0.1.0 release branch; expansion product/API provenance and package gates updated. No new dependencies or stored shape change.
+
+## Phase 06 release candidate 0.1.0-rc.1
 
 - Synchronize product and npm root version; prevent accidental WordPress.org updates via Update URI: false for external packages.
 - Deterministic install ZIP, strict package verification, internal manifest, exact source and independently reproduced build gate.

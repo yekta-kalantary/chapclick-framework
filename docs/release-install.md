@@ -1,6 +1,6 @@
 # ChapClick WordPress Development Framework
 
-This is an installation candidate for version 0.1.0, not an announcement of a public release. The exact product version and source commit are in BUILD-INFO.json. Requires PHP 8.3+ and WordPress 6.9+. License: GPL-2.0-or-later.
+This is an installation candidate, not an announcement of a public release. The exact product version and source commit are in BUILD-INFO.json. Requires PHP 8.3+ and WordPress 6.9+. License: GPL-2.0-or-later.
 
 ## Installation and verification
 
@@ -19,4 +19,4 @@ The separate source archive corresponds to BUILD-INFO.json's exact commit and in
 
 ## Scope
 
-Versioned built-in PHP settings schema, React admin UI, REST and site-local Options API, registered capabilities, and explicit conditional semantics. No secret fields, network settings UI, automatic migrations, general public PHP settings-reader or custom renderer/adapter ABI. Concurrent separate sessions use last-writer-wins, not atomic CAS. See the matching source docs for tested matrix and open gates.
+Versioned built-in PHP settings schema, React admin UI, REST and site-local Options API, registered capabilities, and explicit conditional semantics. The 0.2.0-alpha.1 expansion adds the public PHP read-only settings API (1.2.0); check the actual version in BUILD-INFO. No secret fields, network settings UI, automatic migrations, public settings write API or custom renderer/adapter ABI. Concurrent separate sessions use last-writer-wins, not atomic CAS. See the matching source docs for tested matrix and open gates.

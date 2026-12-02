@@ -18,3 +18,9 @@ Untrusted browser input, low-privilege users, CSRF, XSS, malicious serialized sc
 ## Vulnerability response
 
 Triage privately, reproduce with safe fixtures, assess affected versions, patch and test against minimum and supported versions, publish advisory and fixed release, document consumer upgrade/rollback. Coordinate disclosure; never include exploit secrets or production data. Define supported versions and reporting process before 0.1.0 publication. Initially support latest 0.1.x only, proposed pending maintainer review.
+
+## Trusted PHP reader (0.2.0 expansion candidate)
+SettingsRuntime is a read-only API for installed trusted PHP, not a user authorization surface. It permits reads without an administrator, but existing REST/admin capability and nonce checks remain mandatory. Never pass arbitrary request-controlled module/page identifiers or expose whole snapshots to unauthenticated callers. Consumer projections must authorize and escape output; no secrets are supported. Scope guard and expected data-free errors are specified in docs/contracts/settings-reader.md.
+
+## Explicit migrations (0.2.0-alpha.2)
+MigrationRuntime requires a logged-in user with registered page capability; no automatic migration or new HTTP entry. Registered callbacks are trusted PHP and must be pure. Maintenance window and backup required; advisory lock only coordinates framework writers on a compatible single primary database. No blanket guarantee after uncertain writes; inspect and restore from verified backup if necessary. See docs/contracts/migrations.md.

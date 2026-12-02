@@ -34,3 +34,9 @@ interface SettingsStore
 The interface and readonly identity/document objects reside in Chapclick\\Contracts; the adapter is internal and not a public extension API. update_option creates a missing option with autoload disabled. Canonical arrays sorted by key for equality, preserving false and null. Distinct sentinel detects absence; malformed existing values return storage_failed. Missing known keys receive normalized defaults in memory (additive fields allowed); unknown persisted keys or version mismatch require migration, never deletion. Noncanonical stored text is treated as storage failure, not silently resanitized. Canonical JSON values are bounded to 250,000 bytes in addition to the 256 KiB raw request limit. No-op skips writes, including autoload changes to previously existing options. Readback equality is not a transaction/CAS or protection against arbitrary WordPress option filters. See [Phase 04](../phase-04.md).
 
 Phase 05 candidate: registry and settings authorization are scoped to the site that bootstrapped the runtime; switch_to_blog() does not confer access to a different site's registry. Stored values exceeding 200 fields or 250,000 canonical JSON bytes fail closed. See ADR 0008.
+
+## Phase 07.1 reader
+The public read-only SettingsRuntime API uses the same canonical reader as the administrative SettingsService. Trusted PHP reads do not depend on a current user capability; REST/admin reads and writes retain authorization. No additional cache, write, migration, option key or persisted format change. See [settings-reader contract](settings-reader.md) and ADR 0010.
+
+## Phase 07.2 explicit migration
+API 1.3.0 introduces explicit authorized version replacement; ordinary reads/writes never migrate. A named DB lock coordinates framework writes, refreshed source equality is required for migration, and readback is verified. No true transactional CAS or general rollback. See [migrations](migrations.md) for lock requirements and limits.

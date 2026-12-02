@@ -78,9 +78,13 @@ wp theme activate chapclick-demo-theme
 wp user create chapclick-reader reader@example.test --role=subscriber --user_pass="$(openssl rand -hex 24)" --porcelain
 mkdir -p "$work/wp-content/mu-plugins"
 cp "$root/tests/Integration/observer.php" "$work/wp-content/mu-plugins/chapclick-test-observer.php"
+cp "$root/tests/Integration/reader-observer.php" "$work/wp-content/mu-plugins/chapclick-reader-observer.php"
+cp "$root/tests/Integration/migration-observer.php" "$work/wp-content/mu-plugins/chapclick-migration-observer.php"
 
 CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
+wp eval-file "$root/tests/Integration/settings-reader.php" --user=chapclick-admin
+wp eval-file "$root/tests/Integration/migrations.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 CHAPCLICK_SMOKE_MODE=incompatible wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework

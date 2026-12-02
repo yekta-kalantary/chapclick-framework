@@ -44,7 +44,7 @@ git archive --format=tar --prefix="$name-source/" "$commit" | gzip -n > "$out/$n
 unzip -p "$first" chapclick-framework/dist/DEPENDENCIES.json > "$out/DEPENDENCIES.json"
 unzip -p "$first" chapclick-framework/dist/THIRD-PARTY-NOTICES.txt > "$out/THIRD-PARTY-NOTICES.txt"
 unzip -p "$first" chapclick-framework/BUILD-INFO.json > "$out/BUILD-INFO.json"
-cp docs/release-notes-0.1.0.md "$out/RELEASE-NOTES.md"
+cp "docs/release-notes-${version%%-*}.md" "$out/RELEASE-NOTES.md"
 # Fail on high/critical frontend findings, or any locked Composer advisory.
 npm audit --omit=dev --audit-level=high --json > "$out/npm-runtime-audit.json"
 composer audit --locked --format=json --no-interaction > "$out/composer-audit.json"

@@ -1,10 +1,10 @@
 # ChapClick WordPress Development Framework
 
-**Phase 06 — Release engineering candidate (0.1.0-rc.1, unreleased)**
+**Phase 07.2 — Settings Migration Engine (0.2.0-alpha.2, unreleased)**
 
 ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
 
-This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Phase 04 adds a REST-backed schema-driven settings form, server validation and site-local option storage. See [Phase 05](docs/phase-05.md) for hardening and compatibility gates, the [consumer quickstart](docs/developer/quickstart.md) and [upgrade/rollback runbook](docs/developer/upgrade-rollback.md). See [release candidate workflow](docs/phase-06.md) for package verification, exact source and publication gates. No public release or untested compatibility result is implied. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
+This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Phase 04 adds a REST-backed schema-driven settings form, server validation and site-local option storage. See [Phase 05](docs/phase-05.md) for hardening and compatibility gates, the [consumer quickstart](docs/developer/quickstart.md) and [upgrade/rollback runbook](docs/developer/upgrade-rollback.md). See [release candidate workflow](docs/phase-06.md) for package verification, exact source and publication gates. Phase 07.1 adds the additive [public settings reader](docs/contracts/settings-reader.md) and typed immutable snapshots for trusted PHP. Phase 07.2 adds explicit [settings migrations](docs/contracts/migrations.md) with default dry run and guarded commit. The initial 0.1.0 candidate remains separate. No public release or untested compatibility result is implied. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
 
 ## Start here
 

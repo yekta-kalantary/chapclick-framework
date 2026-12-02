@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chapclick\Admin;
 
-use Chapclick\Contracts\PageDefinition;
+use Chapclick\Contracts\MigratablePageDefinition;
+use Chapclick\Contracts\MigrationStep;
 
 /**
  * Public mutable builder. Registration captures a validated snapshot.
  */
-final class Page implements PageDefinition
+final class Page implements MigratablePageDefinition
 {
     private string $title = '';
     private string $capability = '';
@@ -17,6 +18,21 @@ final class Page implements PageDefinition
 
     /** @var list<mixed> */
     private array $nodes = [];
+
+    /** @var list<MigrationStep> */
+    private array $migrations = [];
+
+    public function migrations(MigrationStep ...$steps): self
+    {
+        $this->migrations = $steps;
+        return $this;
+    }
+
+    /** @return list<MigrationStep> */
+    public function migrationSteps(): array
+    {
+        return $this->migrations;
+    }
 
     private function __construct(private readonly string $id)
     {

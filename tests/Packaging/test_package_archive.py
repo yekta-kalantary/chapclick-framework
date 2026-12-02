@@ -23,7 +23,7 @@ class PackageArchiveTest(unittest.TestCase):
         data = {name: b"fixture" for name in pack.REQUIRED}
         data.update({
             "chapclick-framework.php": b"<?php\n/**\n * Version: 0.1.0-rc.1\n * Requires PHP: 8.3\n * Requires at least: 6.9\n * License: GPL-2.0-or-later\n * Update URI: false\n * Text Domain: chapclick-framework\n */\n",
-            "BUILD-INFO.json": json.dumps({"commit": "a" * 40, "version": "0.1.0-rc.1"}).encode(),
+            "BUILD-INFO.json": json.dumps({"commit": "a" * 40, "version": "0.1.0-rc.1", "phpApi": "1.1.0"}).encode(),
             "composer.lock": b'{"packages":[]}',
             "vendor/composer/installed.json": b'{"packages":[],"dev":false}',
             "dist/DEPENDENCIES.json": b'{"packages":[{"license":"MIT","notices":[{"name":"LICENSE"}]}]}',
@@ -71,6 +71,27 @@ class PackageArchiveTest(unittest.TestCase):
         p.write_text(p.read_text().replace("Update URI: false", "Update URI: https://wordpress.org/plugins/chapclick-framework/"))
         with self.assertRaisesRegex(ValueError, "plugin header"):
             pack.create(self.stage, self.archive, 1700000000)
+
+    def test_expansion_version_and_api_metadata(self):
+        header = self.stage / "chapclick-framework.php"
+        header.write_text(header.read_text().replace("0.1.0-rc.1", "0.2.0-alpha.1"))
+        info = self.stage / "BUILD-INFO.json"
+        build = json.loads(info.read_text())
+        build["version"] = "0.2.0-alpha.1"
+        info.write_text(json.dumps(build))
+        with self.assertRaisesRegex(ValueError, "Unexpected PHP API"):
+            pack.create(self.stage, self.archive, 1700000000)
+        build["phpApi"] = "1.2.0"
+        info.write_text(json.dumps(build))
+        pack.create(self.stage, self.archive, 1700000000)
+        header.write_text(header.read_text().replace("0.2.0-alpha.1", "0.2.0-alpha.2"))
+        build["version"] = "0.2.0-alpha.2"
+        info.write_text(json.dumps(build))
+        with self.assertRaisesRegex(ValueError, "Unexpected PHP API"):
+            pack.create(self.stage, self.archive, 1700000000)
+        build["phpApi"] = "1.3.0"
+        info.write_text(json.dumps(build))
+        pack.create(self.stage, self.archive, 1700000000)
 
     def test_tampering_rejected(self):
         pack.create(self.stage, self.archive, 1700000000)

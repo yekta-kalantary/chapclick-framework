@@ -70,8 +70,11 @@ def validate(contents):
     if not any(n.startswith("src/") for n in contents):
         raise ValueError("Missing PHP source")
     build = json.loads(contents["BUILD-INFO.json"])
-    if not re.fullmatch(r"0\.1\.0(?:-rc\.[1-9][0-9]*)?", build["version"]):
+    if not re.fullmatch(r"(?:0\.1\.0(?:-rc\.[1-9][0-9]*)?|0\.2\.0-alpha\.[12])", build["version"]):
         raise ValueError("Unexpected release version")
+    expected_api = {"0.2.0-alpha.1": "1.2.0", "0.2.0-alpha.2": "1.3.0"}.get(build["version"], "1.1.0")
+    if build.get("phpApi") != expected_api:
+        raise ValueError("Unexpected PHP API version in provenance")
     if not re.fullmatch(r"[a-f0-9]{40}", build["commit"]):
         raise ValueError("Missing exact source commit")
     header = contents["chapclick-framework.php"].decode()
