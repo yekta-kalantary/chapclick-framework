@@ -27,3 +27,6 @@ See [Phase 06](phase-06.md) for exact artifact contract, reproducibility gate an
 ## Approved roadmap extension (not implemented)
 
 Phases 06.1–06.3 supersede the earlier manual-only release target. See [Release and Update Plan](release-update-plan.md). Current main is 0.2.0-alpha.2; the first stable version must be chosen explicitly. Preserve old candidate history. Merge approval is distinct from release approval; never silently publish untested branches or downgrade installed versions. The temporary repository owner/name is configuration, not a public API identity.
+
+## Phase 06.1 implementation candidate
+See [tagged release automation](phase-06-1.md). Explicit main-only dispatch with exact SHA and successful main push workflows; prerelease only until stable gates. The workflow publishes the tested candidate ZIP and associated source, verified by re-download from draft assets. No automatic update engine yet.

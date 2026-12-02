@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 07.2 expansion candidate 0.2.0-alpha.2
+## Unreleased — Phase 06.1 GitHub release automation 0.2.0-alpha.3
+
+- Generate and verify update.json and complete release asset checksums.
+- Add main-only read-only preview and explicitly authorized tag/draft/publish workflow using the exact successful CI artifact.
+- Keep stable publication and native updates gated on subsequent phases; no runtime/API changes.
+
+## Phase 07.2 expansion candidate 0.2.0-alpha.2
 
 - Add API 1.3.0 migration contracts, page-scoped steps, bounded explicit dry-run and guarded version replacement.
 - Coordinate framework writes with nonblocking named DB locks; reject stale source and uncertain commits without automatic repair.

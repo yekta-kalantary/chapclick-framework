@@ -1,0 +1,65 @@
+name: Tagged GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact plugin version (0.2.0-alpha.N only until stable release gates)"
+        required: true
+        type: string
+      expected_commit:
+        description: "Full approved main commit SHA"
+        required: true
+        type: string
+      publish:
+        description: "Publish public prerelease (false = read-only validation)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: chapclick-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require main dispatch
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify tested candidate (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          python3 scripts/release_gate.py "$GITHUB_REPOSITORY" "$VERSION" "$EXPECTED_COMMIT" "$RUNNER_TEMP/release-bundle"
+          printf 'Verified candidate %s at %s. Publication requested: %s\n' "$VERSION" "$EXPECTED_COMMIT" "${{ inputs.publish }}" >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    needs: verify
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Revalidate exact candidate and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          python3 scripts/release_gate.py "$GITHUB_REPOSITORY" "$VERSION" "$EXPECTED_COMMIT" "$RUNNER_TEMP/release-bundle"
+          bash scripts/publish-release.sh "$GITHUB_REPOSITORY" "$VERSION" "$EXPECTED_COMMIT" "$RUNNER_TEMP/release-bundle"
