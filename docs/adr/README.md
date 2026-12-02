@@ -18,4 +18,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 
 | [0010](0010-trusted-settings-reader.md) | Trusted PHP read-only settings API | Implemented expansion candidate; review pending |
 
+| [0011](0011-settings-migrations.md) | Explicit bounded settings migrations and write locking | Implemented candidate; review pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

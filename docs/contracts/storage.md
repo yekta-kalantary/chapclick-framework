@@ -37,3 +37,6 @@ Phase 05 candidate: registry and settings authorization are scoped to the site t
 
 ## Phase 07.1 reader
 The public read-only SettingsRuntime API uses the same canonical reader as the administrative SettingsService. Trusted PHP reads do not depend on a current user capability; REST/admin reads and writes retain authorization. No additional cache, write, migration, option key or persisted format change. See [settings-reader contract](settings-reader.md) and ADR 0010.
+
+## Phase 07.2 explicit migration
+API 1.3.0 introduces explicit authorized version replacement; ordinary reads/writes never migrate. A named DB lock coordinates framework writes, refreshed source equality is required for migration, and readback is verified. No true transactional CAS or general rollback. See [migrations](migrations.md) for lock requirements and limits.

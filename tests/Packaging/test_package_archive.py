@@ -84,6 +84,14 @@ class PackageArchiveTest(unittest.TestCase):
         build["phpApi"] = "1.2.0"
         info.write_text(json.dumps(build))
         pack.create(self.stage, self.archive, 1700000000)
+        header.write_text(header.read_text().replace("0.2.0-alpha.1", "0.2.0-alpha.2"))
+        build["version"] = "0.2.0-alpha.2"
+        info.write_text(json.dumps(build))
+        with self.assertRaisesRegex(ValueError, "Unexpected PHP API"):
+            pack.create(self.stage, self.archive, 1700000000)
+        build["phpApi"] = "1.3.0"
+        info.write_text(json.dumps(build))
+        pack.create(self.stage, self.archive, 1700000000)
 
     def test_tampering_rejected(self):
         pack.create(self.stage, self.archive, 1700000000)

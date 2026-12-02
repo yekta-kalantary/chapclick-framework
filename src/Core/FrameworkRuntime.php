@@ -6,15 +6,18 @@ namespace Chapclick\Core;
 
 use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
-use Chapclick\Contracts\SettingsRuntime;
+use Chapclick\Contracts\MigrationRuntime;
+use Chapclick\Contracts\MigrationResult;
+use Chapclick\Contracts\MigrationException;
 use Chapclick\Contracts\SettingsSnapshot;
 use Chapclick\Settings\RegistrySettingsReader;
+use Chapclick\Settings\MigrationService;
 
 /** @internal */
-final class FrameworkRuntime implements SettingsRuntime
+final class FrameworkRuntime implements MigrationRuntime
 {
     /** @internal Build provenance uses this constant; consumers use apiVersion(). */
-    public const API_VERSION = '1.2.0';
+    public const API_VERSION = '1.3.0';
 
     /** @var list<string> */
     private array $diagnostics = [];
@@ -22,6 +25,7 @@ final class FrameworkRuntime implements SettingsRuntime
     public function __construct(
         private readonly ModuleRegistry $registry,
         private readonly RegistrySettingsReader $reader,
+        private readonly ?MigrationService $migrations = null,
     ) {
     }
 
@@ -62,6 +66,14 @@ final class FrameworkRuntime implements SettingsRuntime
     public function settings(string $module, string $page): SettingsSnapshot
     {
         return $this->reader->read($module, $page);
+    }
+
+    public function migrate(string $module, string $page, bool $dryRun = true): MigrationResult
+    {
+        if ($this->migrations === null) {
+            throw new MigrationException('not_ready');
+        }
+        return $this->migrations->migrate($module, $page, $dryRun);
     }
 
     /** @return list<string> */

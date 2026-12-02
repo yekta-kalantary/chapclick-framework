@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chapclick\Core;
 
 use Chapclick\Contracts\PageDefinition;
+use Chapclick\Contracts\MigratablePageDefinition;
+use Chapclick\Contracts\MigrationStep;
 use Chapclick\Contracts\RegistrationException;
 use Chapclick\Schema\Compiler;
 use Closure;
@@ -124,10 +126,38 @@ final class ModuleRegistry
                 throw new RegistrationException('invalid_page_schema');
             }
             $nodes = (new Compiler())->compile($schema['nodes'] ?? null);
-            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version, $nodes);
+            $migrations = $this->validateMigrations($page, $version);
+            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version, $nodes, $migrations);
         }
 
         return $staged;
+    }
+
+    /** @return array<int, MigrationStep> */
+    private function validateMigrations(PageDefinition $page, int $target): array
+    {
+        if (! $page instanceof MigratablePageDefinition) {
+            return [];
+        }
+        $steps = $page->migrationSteps();
+        if (count($steps) > 32) {
+            throw new RegistrationException('invalid_migration_chain');
+        }
+        $map = [];
+        foreach ($steps as $step) {
+            if ($step->fromVersion < 1 || $step->fromVersion >= $target || isset($map[$step->fromVersion])) {
+                throw new RegistrationException('invalid_migration_chain');
+            }
+            $map[$step->fromVersion] = $step;
+        }
+        ksort($map, SORT_NUMERIC);
+        $next = $target - count($map);
+        foreach (array_keys($map) as $version) {
+            if ($version !== $next++) {
+                throw new RegistrationException('invalid_migration_chain');
+            }
+        }
+        return $map;
     }
 
     public function findPage(string $module, string $page): ?RegisteredPage

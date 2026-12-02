@@ -10,6 +10,7 @@ on:
       - "feat/phase-05-hardening-sdk"
       - "feat/phase-06-release-engineering"
       - "feat/phase-07-settings-reader"
+      - "feat/phase-07-2-migrations"
   pull_request:
     branches:
       - main
@@ -19,6 +20,7 @@ on:
       - feat/phase-04-rest-storage
       - feat/phase-05-hardening-sdk
       - feat/phase-06-release-engineering
+      - feat/phase-07-settings-reader
   workflow_dispatch:
 
 permissions:

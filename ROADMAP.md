@@ -12,7 +12,8 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 | 05 Hardening & SDK docs | Consumer plugin/theme examples, compatibility matrix, security | Clean install ZIP, multisite checks, two consumers, rollback exercise, review |
 | 06 Release 0.1.0 | GitHub release ZIP/checksum, docs, changelog | Signed-off test results, dependency/license audit, release reproducibility checks |
 | 07.1 Expansion — reader | Public PHP SettingsRuntime and immutable typed snapshots | No-write, site isolation, canonical validation and REST authorization regression tests |
-| 07.2+ Expansion | Migrations, advanced fields, meta/field groups, repeater, tables/CRUD, renderer SDK | Each capability separately specified/tested; no expansion publication before initial release approval |
+| 07.2 Expansion — migration | Explicit bounded version transformations, dry run and guarded commit | Source preservation, lock contention, target validation, REST and multisite regressions |
+| 07.3+ Expansion | Advanced fields, meta/field groups, repeater, tables/CRUD, renderer SDK | Each capability separately specified/tested; no expansion publication before initial release approval |
 
 ## Phase 01 backlog (execution order)
 

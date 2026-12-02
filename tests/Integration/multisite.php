@@ -51,9 +51,22 @@ $runtime = $GLOBALS['chapclick_reader_runtime'] ?? null;
 cc_network_assert($runtime instanceof \Chapclick\Contracts\SettingsRuntime, 'Reader runtime missing.');
 $expected = $mode === 'secondary' ? 'Secondary' : 'Primary';
 cc_network_assert($runtime->settings($module, 'settings')->getString('site_name') === $expected, 'Reader site identity mismatch.');
+$migrationKey = 'chapclick_s_' . hash('sha256', 'migration-fixture:settings');
+if ($mode !== 'verify') {
+    add_option($migrationKey, ['settingsVersion' => 1, 'values' => ['legacy' => $expected]], '', false);
+    cc_network_assert($runtime instanceof \Chapclick\Contracts\MigrationRuntime, 'Migration runtime missing.');
+    cc_network_assert($runtime->migrate('migration-fixture', 'settings', false)->status === 'migrated', 'Site migration failed.');
+}
+cc_network_assert($runtime->settings('migration-fixture', 'settings')->getString('name') === $expected, 'Migrated site values leaked.');
 switch_to_blog($other);
 try {
     $before = get_option($key, null);
+    try {
+        $runtime->migrate('migration-fixture', 'settings', false);
+        throw new RuntimeException('Switched site migration succeeded.');
+    } catch (\Chapclick\Contracts\MigrationException $exception) {
+        cc_network_assert($exception->reason === 'site_mismatch', 'Wrong migration scope error.');
+    }
     try {
         $runtime->settings($module, 'settings');
         throw new RuntimeException('Reader exposed a switched site.');

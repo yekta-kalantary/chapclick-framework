@@ -26,6 +26,7 @@ wp plugin activate chapclick-demo-plugin --url=http://chapclick.test
 wp plugin activate chapclick-demo-plugin chapclick-demo-addon --url=http://chapclick.test/second/
 mkdir -p "$work/wp-content/mu-plugins"
 cp "$root/tests/Integration/reader-observer.php" "$work/wp-content/mu-plugins/chapclick-reader-observer.php"
+cp "$root/tests/Integration/migration-observer.php" "$work/wp-content/mu-plugins/chapclick-migration-observer.php"
 CHAPCLICK_NETWORK_MODE=primary wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test --user=chapclick-admin
 CHAPCLICK_NETWORK_MODE=secondary wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test/second/ --user=chapclick-admin
 CHAPCLICK_NETWORK_MODE=verify wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test --user=chapclick-admin

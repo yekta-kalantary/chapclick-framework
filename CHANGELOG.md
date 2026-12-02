@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 07.1 expansion candidate 0.2.0-alpha.1
+## Unreleased — Phase 07.2 expansion candidate 0.2.0-alpha.2
+
+- Add API 1.3.0 migration contracts, page-scoped steps, bounded explicit dry-run and guarded version replacement.
+- Coordinate framework writes with nonblocking named DB locks; reject stale source and uncertain commits without automatic repair.
+- Add unit and real database contention, REST, Redis and multisite integration scenarios. No automatic migration or new dependency.
+
+## Phase 07.1 expansion candidate 0.2.0-alpha.1
 
 - Add additive PHP API 1.2.0 SettingsRuntime, immutable SettingsSnapshot and strict typed getters with machine-readable read errors.
 - Share canonical read logic with administrative service; trusted PHP reads work without current user while REST authorization remains unchanged. Site scope and read-only semantics tested.
