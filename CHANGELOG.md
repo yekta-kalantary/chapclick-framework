@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 05 Hardening & Developer SDK candidate
+## Unreleased — Phase 06 release candidate 0.1.0-rc.1
+
+- Synchronize product and npm root version; prevent accidental WordPress.org updates via Update URI: false for external packages.
+- Deterministic install ZIP, strict package verification, internal manifest, exact source and independently reproduced build gate.
+- Export dependency/license inventory, runtime/full audit reports, provenance, SHA-256 and release notes. Read-only CI candidate artifacts; no publication.
+
+## Phase 05 Hardening & Developer SDK candidate
 
 - Bind registry and settings authorization to the bootstrapped site; reject switched-context operations.
 - Bound malformed stored documents and prevent overlapping browser save requests.
