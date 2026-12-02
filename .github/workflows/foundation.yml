@@ -145,17 +145,43 @@ jobs:
             sleep 1
           done
           npm run test:e2e
+      - name: Pretty REST in a WordPress subdirectory
+        id: pretty
+        if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
+        env:
+          CHAPCLICK_TEST_URL: http://127.0.0.1:8080/wp
+          CHAPCLICK_TEST_PASSWORD: chapclick_browser_ci_only
+          CHAPCLICK_EXPECT_PRETTY: "1"
+          CHAPCLICK_TEST_DOCROOT: ${{ runner.temp }}/chapclick-subdir
+        run: |
+          mkdir -p "$CHAPCLICK_TEST_DOCROOT"
+          mv "$RUNNER_TEMP/chapclick-wordpress" "$CHAPCLICK_TEST_DOCROOT/wp"
+          wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$CHAPCLICK_TEST_DOCROOT/wp" "$@"; }
+          wp option update siteurl "$CHAPCLICK_TEST_URL"
+          wp option update home "$CHAPCLICK_TEST_URL"
+          wp rewrite structure '/%postname%/'
+          wp rewrite flush
+          test "$(wp option get siteurl)" = "$CHAPCLICK_TEST_URL"
+          php -S 127.0.0.1:8080 -t "$CHAPCLICK_TEST_DOCROOT" scripts/browser-router.php >"$RUNNER_TEMP/chapclick-pretty.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS "$CHAPCLICK_TEST_URL/wp-login.php" >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e -- --grep "actual settings REST"
       - name: Browser failure traces
-        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        if: ${{ failure() && (steps.e2e.outcome == 'failure' || steps.pretty.outcome == 'failure') }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: admin-ui-browser-failures
           path: |
             test-results/
             ${{ runner.temp }}/chapclick-server.log
+            ${{ runner.temp }}/chapclick-pretty.log
           retention-days: 7
       - name: Upload smoke-tested ZIP (not a release)
-        if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.e2e.outcome == 'success' && steps.pretty.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: admin-ui-smoke-zip

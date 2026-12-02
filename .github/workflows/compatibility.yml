@@ -35,6 +35,9 @@ jobs:
           - php: "8.3"
             wp: "6.9"
             mode: multisite
+          - php: "8.3"
+            wp: "6.9"
+            mode: rollback
     services:
       mysql:
         image: mysql:8.4
@@ -53,6 +56,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: ${{ matrix.php }}
@@ -72,6 +76,15 @@ jobs:
           npm run build
           composer package
           (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
+      - name: Build exact prior candidate for rollback
+        if: ${{ matrix.mode == 'rollback' }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/chapclick-previous" 3673e86b3b800ab2d003d497b2e70bd8bb7c2474
+          cd "$RUNNER_TEMP/chapclick-previous"
+          npm ci --no-audit --no-fund
+          npm run build
+          composer package
+          (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
       - name: Verified WP-CLI
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
@@ -88,6 +101,8 @@ jobs:
         run: |
           if [ "$CHAPCLICK_TEST_MODE" = multisite ]; then
             bash scripts/wordpress-multisite.sh
+          elif [ "$CHAPCLICK_TEST_MODE" = rollback ]; then
+            CHAPCLICK_ROLLBACK_ZIP="$RUNNER_TEMP/chapclick-previous/build/chapclick-framework-admin-ui.zip" bash scripts/wordpress-smoke.sh
           else
             bash scripts/wordpress-smoke.sh
           fi

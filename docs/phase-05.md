@@ -12,10 +12,11 @@ Stacked on the Phase 04 correction. Product header 0.1.0-alpha.5. Public PHP API
 
 | Environment | Coverage |
 |---|---|
-| PHP 8.3 / WordPress 6.9 / MySQL 8.4 | Full quality, clean ZIP, browser tests on Chromium, Firefox, WebKit |
+| PHP 8.3 / WordPress 6.9 / MySQL 8.4 | Full quality, clean ZIP, browser tests on Chromium, Firefox, WebKit; additional pretty REST subdirectory roundtrip |
 | PHP 8.4 / WordPress 6.9 / MySQL 8.4 | Locked build, PHP unit tests, real ZIP and CLI integration |
 | PHP 8.3 / WordPress 7.1.5 / MySQL 8.4 | Locked build, PHP unit tests, real ZIP and CLI integration |
 | PHP 8.3 / WordPress 6.9 multisite | Network-active framework, different site-local consumers and storage, switched-context rejection, network admin exclusion |
+| PHP 8.3 / WordPress 6.9 rollback | Build exact alpha.4 commit 3673e86b3b800ab2d003d497b2e70bd8bb7c2474, replace ZIP and re-upgrade; preserve settings |
 | PHP 8.2 | Entry guard only; unsupported |
 
 All rows are proposed test jobs, not support claims until CI passes. WordPress 7.1.5 was selected from the official stable release archive on 2026-12-02; prerelease 7.2 is not a production support target. PHP compatibility guidance: https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/ . A WebKit Playwright run is not proof of Safari on every OS/device.
@@ -24,4 +25,4 @@ All rows are proposed test jobs, not support claims until CI passes. WordPress 7
 See [consumer quickstart](developer/quickstart.md) and [upgrade and rollback](developer/upgrade-rollback.md). Existing plugin, add-on and theme examples remain independent of host Composer and Node. Built-in field builders remain the only supported extension mechanism.
 
 ## Outstanding release gates
-Persistent object cache (real Redis/Memcached drop-in), actual HTTP pretty-permalink/subdirectory matrix, per-site activation in multisite, MariaDB and PHP 8.5, browser a11y audit, candidate-to-candidate package rollback exercise and security/release review are not implied by these jobs. No automatic migration or public release. Keep all PRs separate until maintainer review.
+Persistent object cache (real Redis/Memcached drop-in), broader per-site activation in multisite, MariaDB and PHP 8.5, browser a11y audit and security/release review remain open. The first 7.1.5 matrix job failed before framework execution: long paths were truncated during WP-CLI core archive extraction and checksum verification correctly failed. The revised harness uses the official 7.1.5 ZIP and retains the core checksum gate. The new pretty/subdirectory and rollback scenarios require actual passing CI before claims. No automatic migration or public release. Keep all PRs separate until maintainer review.

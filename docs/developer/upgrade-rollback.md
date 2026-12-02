@@ -16,4 +16,4 @@
 - Framework deactivation does not delete consumer data. Normal administrative replacement is not an uninstall workflow. Preserve incident details and hashes; avoid secrets in support logs.
 
 ## Current limitations
-The 0.1 candidates do not have a general migration runner, automatic updater, atomic CAS or public settings-reader SDK. A candidate-to-candidate ZIP rollback test and a persistent object-cache integration gate remain required before release. This is a runbook, not evidence that every scenario passed.
+The 0.1 candidates do not have a general migration runner, automatic updater, atomic CAS or public settings-reader SDK. An automated candidate-to-candidate ZIP rollback exercise is configured in the Phase 05 matrix and requires a passing result. A persistent object-cache integration gate remains required before release. This is a runbook, not evidence that every scenario passed.

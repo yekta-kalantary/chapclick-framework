@@ -25,7 +25,18 @@ wp() {
 }
 
 wp_version="${CHAPCLICK_WP_VERSION:-6.9}"
-wp core download --version="$wp_version"
+# WP-CLI 2.12 tar extraction truncated long 7.1.5 core paths in CI.
+# Fetch the official ZIP and retain the independent core checksum gate.
+if [[ "$wp_version" == "7.1.5" ]]; then
+    download="$(mktemp -d)"
+    curl --fail --silent --show-error --location --retry 3 "https://wordpress.org/wordpress-7.1.5.zip" -o "$download/core.zip"
+    unzip -tq "$download/core.zip"
+    unzip -q "$download/core.zip" -d "$download"
+    cp -a "$download/wordpress/." "$work/"
+    rm -rf "$download"
+else
+    wp core download --version="$wp_version"
+fi
 wp core verify-checksums --version="$wp_version"
 wp config create --dbname="$WP_DB_NAME" --dbuser="$WP_DB_USER" --dbpass="$WP_DB_PASSWORD" --dbhost="$WP_DB_HOST"
 existing_tables="$(wp db query 'SHOW TABLES;' --skip-column-names)"
@@ -56,6 +67,20 @@ wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 CHAPCLICK_SMOKE_MODE=incompatible wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
+# Optional rollback exercise uses only the explicitly supplied prior candidate ZIP.
+if [[ -n "${CHAPCLICK_ROLLBACK_ZIP:-}" ]]; then
+    test -f "$CHAPCLICK_ROLLBACK_ZIP"
+    CHAPCLICK_ROLLBACK_MODE=seed wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
+    wp plugin install "$CHAPCLICK_ROLLBACK_ZIP" --force
+    if ! wp plugin is-active chapclick-framework; then wp plugin activate chapclick-framework; fi
+    test "$(wp plugin get chapclick-framework --field=version)" = "0.1.0-alpha.4"
+    CHAPCLICK_ROLLBACK_MODE=old wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
+    wp plugin install "$root/build/chapclick-framework-admin-ui.zip" --force
+    if ! wp plugin is-active chapclick-framework; then wp plugin activate chapclick-framework; fi
+    test "$(wp plugin get chapclick-framework --field=version)" = "0.1.0-alpha.5"
+    CHAPCLICK_ROLLBACK_MODE=new wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
+    echo "Candidate ZIP downgrade and re-upgrade preserved consumer settings."
+fi
 wp plugin deactivate chapclick-demo-plugin chapclick-demo-addon
 wp plugin deactivate chapclick-framework
 # Test data was created only on the disposable CI site.

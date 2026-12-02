@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 function adminPath(module: string) {
   const slug = "chapclick-" + createHash("sha256").update(module + ":settings").digest("hex");
-  return "/wp-admin/admin.php?page=" + slug;
+  return "wp-admin/admin.php?page=" + slug;
 }
 
 // WordPress 6.9 loads current-user preferences asynchronously on admin pages.
@@ -25,7 +25,7 @@ async function goToAdmin(page: Page, path: string) {
 async function login(page: Page, user: string) {
   const password = process.env.CHAPCLICK_TEST_PASSWORD;
   if (!password) throw new Error("CHAPCLICK_TEST_PASSWORD must be set for disposable test site");
-  await page.goto("/wp-login.php");
+  await page.goto("wp-login.php");
   await page.locator("#user_login").fill(user);
   await page.locator("#user_pass").fill(password);
   const [response] = await Promise.all([
@@ -90,7 +90,7 @@ test("owned screens mount a private runtime; styles and portals stay scoped", as
   await goToAdmin(page, adminPath("chapclick-demo-addon"));
   await expect(page.locator("[data-chapclick-mounted]")).toBeVisible();
   await expect(page.locator("[data-chapclick-root]")).toHaveAttribute("data-module", "chapclick-demo-addon");
-  await goToAdmin(page, "/wp-admin/index.php");
+  await goToAdmin(page, "wp-admin/index.php");
   await expect(page.locator("[data-chapclick-root]")).toHaveCount(0);
   await expect(page.locator('script[src*="/chapclick-framework/dist/"],link[href*="/chapclick-framework/dist/"]')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -169,6 +169,11 @@ test("actual settings REST save, canonical reload, authorization and nonce", asy
   const name = form.getByLabel("Site name");
   await expect(name).toBeVisible();
   const { endpoint, nonce } = await credentials(page);
+  if (process.env.CHAPCLICK_EXPECT_PRETTY === "1") {
+    const url = new URL(endpoint);
+    expect(url.pathname).toContain("/wp/wp-json/chapclick/v1/");
+    expect(url.searchParams.has("rest_route")).toBe(false);
+  }
   const headers = { "X-WP-Nonce": nonce };
   const initial = { schemaVersion: 1, settingsVersion: 1, values: { site_name: "ChapClick", enabled: true, mode: "basic" } };
   try {
