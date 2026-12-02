@@ -27,3 +27,5 @@ References: https://vite.dev/guide/backend-integration.html ; https://developer.
 
 ## CI follow-up
 The final dependency resolution (run 46745956874) passed license collection, production ZIP and WordPress CLI integration. The browser artifact showed a 404 for POST /chapclick-wordpress/wp-login.php: siteurl did not match the HTTP document root. Set and assert home/siteurl explicitly in the isolated installer. Commit the actual final npm lock and use only npm ci in normal CI. Browser pass remains a gate.
+
+After URL correction, PR run 46797964281 passed all 4 browser checks. Parallel run 46797959678 passed 3/4; Firefox trace showed an uncaught object error while navigating away from Dashboard with the core current-user REST request in flight (HTTP 200). The harness now explicitly awaits that response before navigating. This is a test timing correction, not a suppression of page errors; rerun both browsers to verify.
