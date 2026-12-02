@@ -24,9 +24,11 @@ final readonly class ReleaseClient
         $chosen = null;
         $version = '0.0.0';
         foreach ($releases as $release) {
-            if (! is_array($release) || ($release['draft'] ?? null) !== false || ! is_bool($release['prerelease'] ?? null)
+            if (
+                ! is_array($release) || ($release['draft'] ?? null) !== false || ! is_bool($release['prerelease'] ?? null)
                 || (! $prerelease && $release['prerelease'])
-                || ! is_string($release['tag_name'] ?? null) || ! str_starts_with($release['tag_name'], 'v')) {
+                || ! is_string($release['tag_name'] ?? null) || ! str_starts_with($release['tag_name'], 'v')
+            ) {
                 continue;
             }
             $candidate = substr($release['tag_name'], 1);
@@ -59,10 +61,12 @@ final readonly class ReleaseClient
             return null;
         }
         $release = $result['release'];
-        if (($release['draft'] ?? null) !== false || ! is_bool($release['prerelease'] ?? null)
+        if (
+            ($release['draft'] ?? null) !== false || ! is_bool($release['prerelease'] ?? null)
             || (! $prerelease && $release['prerelease'])
             || ! is_string($release['tag_name'] ?? null) || ! str_starts_with($release['tag_name'], 'v')
-            || ! is_array($release['assets'] ?? null)) {
+            || ! is_array($release['assets'] ?? null)
+        ) {
             return null;
         }
         $version = substr($release['tag_name'], 1);
@@ -87,11 +91,13 @@ final readonly class ReleaseClient
                 continue;
             }
             [$size, $digest] = $expected[$name];
-            if (! is_int($size) || $size < 1 || ! is_string($digest) || preg_match('/\A[a-f0-9]{64}\z/', $digest) !== 1
+            if (
+                ! is_int($size) || $size < 1 || ! is_string($digest) || preg_match('/\A[a-f0-9]{64}\z/', $digest) !== 1
                 || ($asset['state'] ?? null) !== 'uploaded'
                 || ($asset['size'] ?? null) !== $size
                 || ($asset['digest'] ?? null) !== 'sha256:' . $digest
-                || ($asset['browser_download_url'] ?? null) !== ReleaseMetadata::assetUrl($version, $name)) {
+                || ($asset['browser_download_url'] ?? null) !== ReleaseMetadata::assetUrl($version, $name)
+            ) {
                 return null;
             }
             unset($expected[$name]);

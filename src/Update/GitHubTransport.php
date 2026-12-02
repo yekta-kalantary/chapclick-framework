@@ -10,8 +10,10 @@ final class GitHubTransport
     public static function allowed(string $url, bool $api): bool
     {
         $parts = wp_parse_url($url);
-        if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'https'
-            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) || isset($parts['fragment'])) {
+        if (
+            ! is_array($parts) || ($parts['scheme'] ?? '') !== 'https'
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) || isset($parts['fragment'])
+        ) {
             return false;
         }
         $host = $parts['host'] ?? '';

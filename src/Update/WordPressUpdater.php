@@ -85,10 +85,10 @@ final readonly class WordPressUpdater
         return (object) [
             'name' => 'ChapClick WordPress Development Framework',
             'slug' => ReleaseMetadata::SLUG,
-            'version' => $release?->version ?? $this->installed(),
+            'version' => $release->version ?? $this->installed(),
             'homepage' => ReleaseMetadata::URI,
-            'requires' => $release?->wordpress ?? '6.9',
-            'requires_php' => $release?->php ?? '8.3',
+            'requires' => $release->wordpress ?? '6.9',
+            'requires_php' => $release->php ?? '8.3',
             'sections' => [
                 'description' => esc_html__('Shared development runtime for WordPress plugins and themes.', 'chapclick-framework'),
                 'changelog' => '<a href="' . esc_url(ReleaseMetadata::URI . '/releases') . '">' . esc_html__('View release notes on GitHub.', 'chapclick-framework') . '</a>',
@@ -115,7 +115,7 @@ final readonly class WordPressUpdater
             return $this->error();
         }
         $path = wp_tempnam('chapclick-update.zip');
-        if ($path === false || $path === '') {
+        if (! $path) {
             return $this->error();
         }
         if (file_put_contents($path, $bytes) !== $release->size || ! (new PackageVerifier())->verify($path, $release)) {

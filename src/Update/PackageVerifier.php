@@ -11,8 +11,10 @@ final class PackageVerifier
 {
     public function verify(string $path, ReleaseMetadata $release): bool
     {
-        if (! class_exists(ZipArchive::class) || ! is_file($path) || filesize($path) !== $release->size
-            || ! hash_equals($release->sha256, (string) hash_file('sha256', $path))) {
+        if (
+            ! class_exists(ZipArchive::class) || ! is_file($path) || filesize($path) !== $release->size
+            || ! hash_equals($release->sha256, (string) hash_file('sha256', $path))
+        ) {
             return false;
         }
         $zip = new ZipArchive();
@@ -45,8 +47,10 @@ final class PackageVerifier
                 return false;
             }
             $opsys = $attributes = 0;
-            if (! $zip->getExternalAttributesIndex($index, $opsys, $attributes)
-                || $opsys !== ZipArchive::OPSYS_UNIX || (($attributes >> 16) & 0170000) !== 0100000) {
+            if (
+                ! $zip->getExternalAttributesIndex($index, $opsys, $attributes)
+                || $opsys !== ZipArchive::OPSYS_UNIX || (($attributes >> 16) & 0170000) !== 0100000
+            ) {
                 return false;
             }
             $total += $stat['size'];
@@ -68,24 +72,35 @@ final class PackageVerifier
                 $manifest = $bytes;
             }
         }
-        foreach (['chapclick-framework.php', 'BUILD-INFO.json', 'MANIFEST.sha256', 'LICENSE', 'composer.json', 'composer.lock',
+        $requiredFiles = [
+            'chapclick-framework.php', 'BUILD-INFO.json', 'MANIFEST.sha256', 'LICENSE', 'composer.json', 'composer.lock',
             'README.md', 'RELEASE-NOTES.md', 'vendor/autoload.php', 'vendor/composer/LICENSE', 'vendor/composer/installed.json',
-            'dist/manifest.json', 'dist/THIRD-PARTY-NOTICES.txt', 'dist/DEPENDENCIES.json', 'third-party/shadcn/LICENSE.md'] as $required) {
+            'dist/manifest.json', 'dist/THIRD-PARTY-NOTICES.txt', 'dist/DEPENDENCIES.json', 'third-party/shadcn/LICENSE.md',
+        ];
+        foreach ($requiredFiles as $required) {
             if (! isset($hashes[$required])) {
                 return false;
             }
         }
-        if (! is_array($build) || ($build['version'] ?? null) !== $release->version || ($build['commit'] ?? null) !== $release->commit
-            || ! is_string($header) || ! is_string($manifest)) {
+        if (
+            ! is_array($build) || ($build['version'] ?? null) !== $release->version || ($build['commit'] ?? null) !== $release->commit
+            || ! is_string($header) || ! is_string($manifest)
+        ) {
             return false;
         }
         if (! $this->validAssets($assets, $hashes)) {
             return false;
         }
-        foreach (['Plugin Name' => 'ChapClick WordPress Development Framework', 'Version' => $release->version, 'Requires PHP' => $release->php, 'Requires at least' => $release->wordpress,
-            'Text Domain' => ReleaseMetadata::SLUG, 'License' => 'GPL-2.0-or-later', 'Update URI' => ReleaseMetadata::URI] as $key => $value) {
-            if (preg_match_all('/^[ \t]*\*[ \t]*' . preg_quote($key, '/') . ':[ \t]*(.*)$/m', substr($header, 0, 8192), $matches) !== 1
-                || trim($matches[1][0]) !== $value) {
+        $requiredHeaders = [
+            'Plugin Name' => 'ChapClick WordPress Development Framework', 'Version' => $release->version,
+            'Requires PHP' => $release->php, 'Requires at least' => $release->wordpress,
+            'Text Domain' => ReleaseMetadata::SLUG, 'License' => 'GPL-2.0-or-later', 'Update URI' => ReleaseMetadata::URI,
+        ];
+        foreach ($requiredHeaders as $key => $value) {
+            if (
+                preg_match_all('/^[ \t]*\*[ \t]*' . preg_quote($key, '/') . ':[ \t]*(.*)$/m', substr($header, 0, 8192), $matches) !== 1
+                || trim($matches[1][0]) !== $value
+            ) {
                 return false;
             }
         }
@@ -101,8 +116,10 @@ final class PackageVerifier
     /** @param array<string, string> $hashes */
     private function validAssets(mixed $assets, array $hashes): bool
     {
-        if (! is_array($assets) || ! is_array($assets['resources/admin/main.tsx'] ?? null)
-            || ($assets['resources/admin/main.tsx']['isEntry'] ?? null) !== true) {
+        if (
+            ! is_array($assets) || ! is_array($assets['resources/admin/main.tsx'] ?? null)
+            || ($assets['resources/admin/main.tsx']['isEntry'] ?? null) !== true
+        ) {
             return false;
         }
         $referenced = [];
@@ -154,9 +171,12 @@ final class PackageVerifier
 
     private static function allowed(string $name): bool
     {
-        if (in_array($name, ['chapclick-framework.php', 'composer.json', 'composer.lock', 'LICENSE', 'README.md',
+        $rootFiles = [
+            'chapclick-framework.php', 'composer.json', 'composer.lock', 'LICENSE', 'README.md',
             'RELEASE-NOTES.md', 'BUILD-INFO.json', 'MANIFEST.sha256', 'dist/manifest.json', 'dist/THIRD-PARTY-NOTICES.txt',
-            'dist/DEPENDENCIES.json', 'third-party/shadcn/LICENSE.md', 'third-party/shadcn/README.md', 'vendor/autoload.php'], true)) {
+            'dist/DEPENDENCIES.json', 'third-party/shadcn/LICENSE.md', 'third-party/shadcn/README.md', 'vendor/autoload.php',
+        ];
+        if (in_array($name, $rootFiles, true)) {
             return true;
         }
         if (str_starts_with($name, 'vendor/composer/')) {

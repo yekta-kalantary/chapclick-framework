@@ -77,23 +77,35 @@ try {
     ];
     $verified = ReleaseMetadata::parse($metadata, $version, $preview);
     cc_update_assert($verified !== null && (new PackageVerifier())->verify($path, $verified), 'Real archive verification failed.');
-    // A package can have a matching outer digest but still contain forbidden entries.
-    $badPath = wp_tempnam('chapclick-test-bad.zip');
-    cc_update_assert(is_string($badPath), 'Bad fixture temp file failed.');
-    try {
-        copy($path, $badPath);
-        $bad = new ZipArchive();
-        cc_update_assert($bad->open($badPath) === true, 'Cannot open bad fixture.');
-        $bad->addFromString($root . '../escape.php', '<?php');
-        $bad->setExternalAttributesName($root . '../escape.php', ZipArchive::OPSYS_UNIX, 0100644 << 16);
-        $bad->close();
-        $badMetadata = $metadata;
-        $badMetadata['asset']['size'] = filesize($badPath);
-        $badMetadata['asset']['sha256'] = hash_file('sha256', $badPath);
-        $badRelease = ReleaseMetadata::parse($badMetadata, $version, $preview);
-        cc_update_assert($badRelease !== null && ! (new PackageVerifier())->verify($badPath, $badRelease), 'Traversal accepted.');
-    } finally {
-        wp_delete_file($badPath);
+    // Matching outer digests are not sufficient: inspect archive structure and manifest.
+    foreach (['traversal', 'symlink', 'missing_manifest', 'wrong_header'] as $invalid) {
+        $badPath = wp_tempnam('chapclick-test-bad.zip');
+        cc_update_assert(is_string($badPath), 'Bad fixture temp file failed.');
+        try {
+            copy($path, $badPath);
+            $bad = new ZipArchive();
+            cc_update_assert($bad->open($badPath) === true, 'Cannot open bad fixture.');
+            if ($invalid === 'traversal') {
+                $bad->addFromString($root . '../escape.php', '<?php');
+                $bad->setExternalAttributesName($root . '../escape.php', ZipArchive::OPSYS_UNIX, 0100644 << 16);
+            } elseif ($invalid === 'symlink') {
+                $bad->setExternalAttributesName($root . 'vendor/autoload.php', ZipArchive::OPSYS_UNIX, 0120777 << 16);
+            } elseif ($invalid === 'missing_manifest') {
+                $bad->deleteName($root . 'MANIFEST.sha256');
+            } else {
+                $header = $bad->getFromName($root . 'chapclick-framework.php');
+                $bad->addFromString($root . 'chapclick-framework.php', str_replace('Version: ' . $version, 'Version: 9.0.0', $header));
+                $bad->setExternalAttributesName($root . 'chapclick-framework.php', ZipArchive::OPSYS_UNIX, 0100644 << 16);
+            }
+            $bad->close();
+            $badMetadata = $metadata;
+            $badMetadata['asset']['size'] = filesize($badPath);
+            $badMetadata['asset']['sha256'] = hash_file('sha256', $badPath);
+            $badRelease = ReleaseMetadata::parse($badMetadata, $version, $preview);
+            cc_update_assert($badRelease !== null && ! (new PackageVerifier())->verify($badPath, $badRelease), 'Unsafe package accepted: ' . $invalid);
+        } finally {
+            wp_delete_file($badPath);
+        }
     }
     $api = 'https://api.github.com/repos/' . ReleaseMetadata::REPOSITORY . '/releases' . ($preview ? '?per_page=20' : '/latest');
     $metaUrl = ReleaseMetadata::assetUrl($version, 'update.json');
