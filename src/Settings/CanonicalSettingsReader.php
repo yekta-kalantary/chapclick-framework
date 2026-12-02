@@ -67,5 +67,4 @@ final readonly class CanonicalSettingsReader
         $guard();
         return $values;
     }
-
 }

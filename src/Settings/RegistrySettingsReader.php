@@ -27,7 +27,10 @@ final readonly class RegistrySettingsReader
                 $this->requireReadySite();
             });
         } catch (SettingsException $exception) {
-            throw new SettingsReadException($exception->reason === 'migration_required' ? 'migration_required' : 'storage_failed');
+            if ($exception->reason === 'migration_required') {
+                throw new SettingsReadException('migration_required');
+            }
+            throw new SettingsReadException('storage_failed');
         }
         return new SettingsSnapshot($definition->module, $definition->id, $definition->settingsVersion, $values);
     }

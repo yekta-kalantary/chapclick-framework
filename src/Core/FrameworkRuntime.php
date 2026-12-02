@@ -13,7 +13,8 @@ use Chapclick\Settings\RegistrySettingsReader;
 /** @internal */
 final class FrameworkRuntime implements SettingsRuntime
 {
-    private const API_VERSION = '1.2.0';
+    /** @internal Build provenance uses this constant; consumers use apiVersion(). */
+    public const API_VERSION = '1.2.0';
 
     /** @var list<string> */
     private array $diagnostics = [];

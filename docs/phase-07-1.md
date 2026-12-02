@@ -7,7 +7,7 @@ Expansion branch stacked on Phase 06, separate from the 0.1.0 release candidate.
 - Trusted PHP reader is accessible after registry freeze regardless of current user; it is not a new REST/AJAX permission route. REST/controller and administrative service keep existing capability checks.
 - Shared canonical reader prevents duplicated normalization/default/version rules. Every read resolves registered page, checks site scope before/after storage and before returning. No additional cache; no read-triggered writes or migrations.
 - Expected errors exposed as stable, data-free SettingsReadException reasons. No silent fallback for corrupt data. Consumer feature flag example uses safe fallback and checks version.
-- Versioned packaging metadata supports the expansion candidate; existing reproducibility and license/quality gates remain.
+- Versioned packaging metadata supports the expansion candidate, reads the actual runtime API version from the internal class constant and rejects a mismatched release/API pair; existing reproducibility and license/quality gates remain.
 
 ## Acceptance
 Unit coverage: additive interface and ranges, early/unknown/site rejection before storage, normalized defaults including false/null, strict getters, snapshot isolation, read freshness, two modules, hidden values, corrupt/migration guards, site switch during read, REST application authorization remains required.

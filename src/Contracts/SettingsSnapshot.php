@@ -7,12 +7,14 @@ namespace Chapclick\Contracts;
 /** Public immutable point-in-time values; not a writable or live storage handle. */
 final readonly class SettingsSnapshot
 {
-    /** @internal Framework creates snapshots; consumers only read them. */
+    /**
+     * @internal Framework creates snapshots; consumers only read them.
+     * @param array<string, string|bool|null> $values
+     */
     public function __construct(
         public string $module,
         public string $page,
         public int $settingsVersion,
-        /** @var array<string, string|bool|null> */
         private array $values,
     ) {
     }

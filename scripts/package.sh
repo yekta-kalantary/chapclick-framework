@@ -29,11 +29,12 @@ test -f "$root/dist/DEPENDENCIES.json"
 php -r 'require $argv[1]; (new Chapclick\Assets\Manifest($argv[2]))->load();' "$target/vendor/autoload.php" "$root/dist"
 cp -R "$root/dist" "$target/"
 cp -R "$root/third-party" "$target/"
-python3 - "$target/BUILD-INFO.json" "$commit" "$version" "$SOURCE_DATE_EPOCH" <<'PY'
+api_version="$(php -r 'require $argv[1]; echo Chapclick\Core\FrameworkRuntime::API_VERSION;' "$target/vendor/autoload.php")"
+python3 - "$target/BUILD-INFO.json" "$commit" "$version" "$SOURCE_DATE_EPOCH" "$api_version" <<'PY'
 import json, sys
 from pathlib import Path
-path, commit, version, epoch = sys.argv[1:]
-Path(path).write_text(json.dumps({"format": 1, "commit": commit, "version": version, "sourceDateEpoch": int(epoch), "phpApi": "1.2.0", "schemaVersion": 1, "restNamespace": "chapclick/v1", "distribution": "manual-plugin-zip"}, indent=2, sort_keys=True) + "\n")
+path, commit, version, epoch, api = sys.argv[1:]
+Path(path).write_text(json.dumps({"format": 1, "commit": commit, "version": version, "sourceDateEpoch": int(epoch), "phpApi": api, "schemaVersion": 1, "restNamespace": "chapclick/v1", "distribution": "manual-plugin-zip"}, indent=2, sort_keys=True) + "\n")
 PY
 archive="$root/build/chapclick-framework-admin-ui.zip"
 rm -f "$archive"
