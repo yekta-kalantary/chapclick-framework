@@ -6,13 +6,33 @@ function adminPath(module: string) {
   return "/wp-admin/admin.php?page=" + slug;
 }
 
+// WordPress 6.9 loads current-user preferences asynchronously on admin pages.
+function currentUserResponse(page: Page) {
+  return page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (url.searchParams.get("rest_route") === "/wp/v2/users/me" ||
+      url.pathname.endsWith("/wp-json/wp/v2/users/me")) &&
+      url.searchParams.get("context") === "edit";
+  });
+}
+
+async function goToAdmin(page: Page, path: string) {
+  const [response] = await Promise.all([currentUserResponse(page), page.goto(path)]);
+  expect(response.ok()).toBe(true);
+  await response.json();
+}
+
 async function login(page: Page, user: string) {
   const password = process.env.CHAPCLICK_TEST_PASSWORD;
   if (!password) throw new Error("CHAPCLICK_TEST_PASSWORD must be set for disposable test site");
   await page.goto("/wp-login.php");
   await page.locator("#user_login").fill(user);
   await page.locator("#user_pass").fill(password);
-  await page.locator("#wp-submit").click();
+  const [response] = await Promise.all([
+    currentUserResponse(page), page.locator("#wp-submit").click(),
+  ]);
+  expect(response.ok()).toBe(true);
+  await response.json();
   await expect(page.locator("#wpadminbar")).toBeVisible();
 }
 
@@ -20,7 +40,7 @@ test("owned screens mount a private runtime; styles and portals stay scoped", as
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await login(page, "chapclick-admin");
-  await page.goto(adminPath("chapclick-demo-plugin"));
+  await goToAdmin(page, adminPath("chapclick-demo-plugin"));
   const root = page.locator("[data-chapclick-root]");
   await expect(root.locator("[data-chapclick-mounted]")).toBeVisible();
   await expect(root).toHaveAttribute("dir", "ltr");
@@ -67,10 +87,10 @@ test("owned screens mount a private runtime; styles and portals stay scoped", as
     overflow: getComputedStyle(document.body).overflow,
   }))).toEqual(bodyBefore);
 
-  await page.goto(adminPath("chapclick-demo-addon"));
+  await goToAdmin(page, adminPath("chapclick-demo-addon"));
   await expect(page.locator("[data-chapclick-mounted]")).toBeVisible();
   await expect(page.locator("[data-chapclick-root]")).toHaveAttribute("data-module", "chapclick-demo-addon");
-  await page.goto("/wp-admin/index.php");
+  await goToAdmin(page, "/wp-admin/index.php");
   await expect(page.locator("[data-chapclick-root]")).toHaveCount(0);
   await expect(page.locator('script[src*="/chapclick-framework/dist/"],link[href*="/chapclick-framework/dist/"]')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -79,7 +99,7 @@ test("owned screens mount a private runtime; styles and portals stay scoped", as
 test("RTL locale and narrow viewport use the same local portal", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, "chapclick-rtl");
-  await page.goto(adminPath("chapclick-demo-plugin"));
+  await goToAdmin(page, adminPath("chapclick-demo-plugin"));
   const root = page.locator("[data-chapclick-root]");
   await expect(root.locator("[data-chapclick-mounted]")).toBeVisible();
   await expect(root).toHaveAttribute("dir", "rtl");
