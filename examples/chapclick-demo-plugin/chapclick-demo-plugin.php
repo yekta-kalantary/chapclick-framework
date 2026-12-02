@@ -61,6 +61,27 @@ if (! defined('ABSPATH')) {
         }
     });
 
+    // Example business-logic feature flag. Older runtimes retain the settings UI,
+    // but do not enable features that require the new read-only API.
+    add_action('chapclick/ready', static function ($runtime) use (&$registered): void {
+        if (
+            ! $registered
+            || ! $runtime instanceof \Chapclick\Contracts\SettingsRuntime
+            || ! $runtime->supportsApi('1.2.0', '2.0.0')
+        ) {
+            return;
+        }
+
+        add_filter('chapclick-demo-plugin/enabled', static function (bool $enabled) use ($runtime): bool {
+            try {
+                return $runtime->settings('chapclick-demo-plugin', 'settings')->getBoolean('enabled');
+            } catch (\Chapclick\Contracts\SettingsReadException $exception) {
+                // Fail closed; do not expose storage details or silently enable features.
+                return false;
+            }
+        });
+    });
+
     add_action('admin_notices', static function () use (&$registered): void {
         if ($registered && did_action('chapclick/ready')) {
             return;

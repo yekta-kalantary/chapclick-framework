@@ -12,6 +12,8 @@ use Chapclick\Core\FrameworkRuntime;
 use Chapclick\Core\ModuleRegistry;
 use Chapclick\Core\RegisteredPage;
 use Chapclick\Rest\SettingsController;
+use Chapclick\Settings\CanonicalSettingsReader;
+use Chapclick\Settings\RegistrySettingsReader;
 use Chapclick\Settings\SettingsService;
 use Chapclick\Settings\ValueValidator;
 use Chapclick\Storage\OptionStore;
@@ -47,7 +49,12 @@ final class Lifecycle
         $siteId = get_current_blog_id();
         $scope = static fn (): bool => get_current_blog_id() === $siteId;
         $this->registry = new ModuleRegistry($scope);
-        $this->runtime = new FrameworkRuntime($this->registry);
+        $store = new OptionStore();
+        $validator = new ValueValidator(static fn (string $value, bool $multiline): string => $multiline
+            ? sanitize_textarea_field($value)
+            : sanitize_text_field($value));
+        $reader = new CanonicalSettingsReader($store, $validator);
+        $this->runtime = new FrameworkRuntime($this->registry, new RegistrySettingsReader($this->registry, $reader));
 
         $screens = new AdminScreens();
         $directory = dirname(__DIR__, 2);
@@ -58,11 +65,10 @@ final class Lifecycle
             $scope
         );
         $settings = new SettingsService(
-            new OptionStore(),
-            new ValueValidator(static fn (string $value, bool $multiline): string => $multiline
-                ? sanitize_textarea_field($value)
-                : sanitize_text_field($value)),
-            static fn (RegisteredPage $page): bool => $scope() && is_user_logged_in() && current_user_can($page->capability)
+            $store,
+            $validator,
+            static fn (RegisteredPage $page): bool => $scope() && is_user_logged_in() && current_user_can($page->capability),
+            $reader
         );
         $controller = new SettingsController($this->registry, $settings);
         add_action('rest_api_init', [$controller, 'register']);

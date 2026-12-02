@@ -16,4 +16,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 
 | [0009](0009-release-candidate.md) | Deterministic manual release candidate | Implemented candidate; owner review |
 
+| [0010](0010-trusted-settings-reader.md) | Trusted PHP read-only settings API | Implemented expansion candidate; review pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. Phases 01 and 02 are on main; Phases 03 and 04 were merged into stacked branches. PR 05 targets main for cumulative review. Phase 06 prepares a release candidate, not public publication; see [Phase 06](docs/phase-06.md). Phase 00 remains a design baseline; the technical proposals and test results require review before merge. See [development workflow](docs/development.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Phases 01–05 are on main. Phase 06 targets main for release-candidate review. Phase 07.1 is an expansion candidate stacked on Phase 06, not part of the 0.1.0 release. Phase 06 prepares a release candidate, not public publication; see [Phase 06](docs/phase-06.md). Phase 00 remains a design baseline; the technical proposals and test results require review before merge. See [development workflow](docs/development.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
@@ -11,7 +11,8 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 | 04 Vertical slice | REST, validation, option store, error handling | Load/edit/save/reload, invalid no-write, unauthorized denial, no-op save, missing/default behavior |
 | 05 Hardening & SDK docs | Consumer plugin/theme examples, compatibility matrix, security | Clean install ZIP, multisite checks, two consumers, rollback exercise, review |
 | 06 Release 0.1.0 | GitHub release ZIP/checksum, docs, changelog | Signed-off test results, dependency/license audit, release reproducibility checks |
-| 07 Expansion | Migrations, meta/field groups, repeater, tables/CRUD, renderer SDK | Each capability separately specified/tested; no expansion before vertical slice stable |
+| 07.1 Expansion — reader | Public PHP SettingsRuntime and immutable typed snapshots | No-write, site isolation, canonical validation and REST authorization regression tests |
+| 07.2+ Expansion | Migrations, advanced fields, meta/field groups, repeater, tables/CRUD, renderer SDK | Each capability separately specified/tested; no expansion publication before initial release approval |
 
 ## Phase 01 backlog (execution order)
 

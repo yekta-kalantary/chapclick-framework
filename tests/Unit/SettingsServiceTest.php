@@ -13,6 +13,7 @@ use Chapclick\Fields\TextInput;
 use Chapclick\Fields\Textarea;
 use Chapclick\Fields\Toggle;
 use Chapclick\Schema\Compiler;
+use Chapclick\Settings\CanonicalSettingsReader;
 use Chapclick\Settings\SettingsException;
 use Chapclick\Settings\SettingsService;
 use Chapclick\Settings\ValueValidator;
@@ -28,10 +29,12 @@ final class SettingsServiceTest extends TestCase
     {
         $this->store = new MemorySettingsStore();
         // Pure unit double. Real WordPress sanitizer behavior is covered in integration.
+        $validator = new ValueValidator(static fn (string $value, bool $multiline): string => trim(strip_tags($value)));
         $this->service = new SettingsService(
             $this->store,
-            new ValueValidator(static fn (string $value, bool $multiline): string => trim(strip_tags($value))),
-            static fn (RegisteredPage $page): bool => true
+            $validator,
+            static fn (RegisteredPage $page): bool => true,
+            new CanonicalSettingsReader($this->store, $validator)
         );
         // Deliberately put dependents before their controllers.
         $this->page = new RegisteredPage('example', 'settings', 'Example', 'manage_options', 1, (new Compiler())->compile([
@@ -89,10 +92,12 @@ final class SettingsServiceTest extends TestCase
 
     public function testDeniedServiceCannotReadStore(): void
     {
+        $validator = new ValueValidator(static fn (string $value, bool $multiline): string => $value);
         $denied = new SettingsService(
             $this->store,
-            new ValueValidator(static fn (string $value, bool $multiline): string => $value),
-            static fn (RegisteredPage $page): bool => false
+            $validator,
+            static fn (RegisteredPage $page): bool => false,
+            new CanonicalSettingsReader($this->store, $validator)
         );
         $this->expectExceptionMessage('forbidden');
         try {

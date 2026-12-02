@@ -18,6 +18,7 @@ final readonly class SettingsService
         private SettingsStore $store,
         private ValueValidator $validator,
         private Closure $authorize,
+        private CanonicalSettingsReader $reader,
     ) {
     }
 
@@ -37,7 +38,9 @@ final readonly class SettingsService
     public function read(RegisteredPage $page): array
     {
         $this->requireAccess($page);
-        return $this->baseline($page, $this->fields($page->nodes));
+        return $this->reader->read($page, function () use ($page): void {
+            $this->requireAccess($page);
+        });
     }
 
     /**
@@ -47,11 +50,11 @@ final readonly class SettingsService
     public function save(RegisteredPage $page, array $submitted): array
     {
         $this->requireAccess($page);
-        $fields = $this->fields($page->nodes);
+        $fields = CanonicalSettingsReader::fields($page->nodes);
         if (array_diff_key($submitted, $fields) !== []) {
             throw new SettingsException('invalid_request');
         }
-        $baseline = $this->baseline($page, $fields);
+        $baseline = $this->read($page);
         $values = $baseline;
         $errors = [];
         $visited = [];
@@ -71,55 +74,6 @@ final readonly class SettingsService
         // Normalizers and hooks are trusted PHP, but must not move this write to another site.
         $this->requireAccess($page);
         $this->store->write($this->identity($page), $document);
-        return $values;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $nodes
-     * @return array<string, array<string, mixed>>
-     */
-    private function fields(array $nodes): array
-    {
-        $fields = [];
-        foreach ($nodes as $node) {
-            if ($node['type'] === 'section' || $node['type'] === 'grid') {
-                $fields += $this->fields($node['children']);
-            } else {
-                $fields[$node['name']] = $node;
-            }
-        }
-        return $fields;
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $fields
-     * @return array<string, string|bool|null>
-     */
-    private function baseline(RegisteredPage $page, array $fields): array
-    {
-        $document = $this->store->read($this->identity($page));
-        if ($document !== null && $document->settingsVersion !== $page->settingsVersion) {
-            throw new SettingsException('migration_required');
-        }
-        $stored = $document === null ? [] : $document->values;
-        if (array_diff_key($stored, $fields) !== []) {
-            throw new SettingsException('migration_required');
-        }
-        $values = [];
-        foreach ($fields as $name => $field) {
-            // Missing fields get defaults in memory only. Required is enforced on visible writes.
-            $value = array_key_exists($name, $stored) ? $stored[$name] : $field['default'];
-            try {
-                $values[$name] = $this->validator->normalize($field, $value, false);
-            } catch (SettingsException) {
-                throw new SettingsException('storage_failed');
-            }
-            // Never silently repair a noncanonical stored value during an unrelated save.
-            if (array_key_exists($name, $stored) && $values[$name] !== $value) {
-                throw new SettingsException('storage_failed');
-            }
-        }
-        $this->requireAccess($page);
         return $values;
     }
 
