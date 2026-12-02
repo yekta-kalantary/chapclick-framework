@@ -26,8 +26,17 @@ async function login(page: Page, user: string) {
   const password = process.env.CHAPCLICK_TEST_PASSWORD;
   if (!password) throw new Error("CHAPCLICK_TEST_PASSWORD must be set for disposable test site");
   await page.goto("wp-login.php");
-  await page.locator("#user_login").fill(user);
-  await page.locator("#user_pass").fill(password);
+  // Core login autofocus can race Playwright fill in Firefox. Verify the form
+  // actually contains both intended values before submitting; retry only input
+  // preparation, not login or any authentication/REST assertion.
+  const username = page.locator("#user_login");
+  const secret = page.locator("#user_pass");
+  await expect(async () => {
+    await username.fill(user);
+    await secret.fill(password);
+    expect(await username.inputValue() === user).toBe(true);
+    expect(await secret.inputValue() === password).toBe(true);
+  }).toPass({ timeout: 5_000 });
   const [response] = await Promise.all([
     currentUserResponse(page), page.locator("#wp-submit").click(),
   ]);
