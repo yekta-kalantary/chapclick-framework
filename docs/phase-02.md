@@ -24,3 +24,6 @@ Use Node 22.x (CI pins 22.23.5) and npm 11.21.1; the initial npm 10.9.9 resolver
 - Results recorded on PR. Keep phase 02 separate from phase 01 until owner reviews both.
 
 References: https://vite.dev/guide/backend-integration.html ; https://developer.wordpress.org/reference/functions/wp_enqueue_script_module/ ; https://developer.wordpress.org/reference/hooks/admin_enqueue_scripts/ ; https://tailwindcss.com/docs/preflight ; https://ui.shadcn.com/docs/installation/vite .
+
+## CI follow-up
+The final dependency resolution (run 46745956874) passed license collection, production ZIP and WordPress CLI integration. The browser artifact showed a 404 for POST /chapclick-wordpress/wp-login.php: siteurl did not match the HTTP document root. Set and assert home/siteurl explicitly in the isolated installer. Commit the actual final npm lock and use only npm ci in normal CI. Browser pass remains a gate.

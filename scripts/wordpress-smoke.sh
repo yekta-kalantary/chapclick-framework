@@ -34,6 +34,12 @@ if [[ -n "$existing_tables" ]]; then
 fi
 wp core install --url="${CHAPCLICK_TEST_URL:-http://chapclick.test}" --title="ChapClick CI" --admin_user=chapclick-admin --admin_password="${CHAPCLICK_TEST_PASSWORD:-$(openssl rand -hex 24)}" --admin_email=admin@example.test --skip-email
 
+# The installed URL must match the HTTP document root, not WP-CLI's filesystem path.
+site_url="${CHAPCLICK_TEST_URL:-http://chapclick.test}"
+wp option update siteurl "$site_url"
+wp option update home "$site_url"
+test "$(wp option get siteurl)" = "$site_url"
+test "$(wp option get home)" = "$site_url"
 wp plugin install "$root/build/chapclick-framework-admin-ui.zip" --activate
 wp plugin is-active chapclick-framework
 cp -R "$root/examples/chapclick-demo-plugin" "$root/examples/chapclick-demo-addon" "$work/wp-content/plugins/"
