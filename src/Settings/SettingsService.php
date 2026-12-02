@@ -59,7 +59,7 @@ final readonly class SettingsService
             $this->resolve($name, $fields, $submitted, $values, $errors, $visited);
         }
         if ($errors !== []) {
-            throw new SettingsException('validation_failed', $errors);
+            throw SettingsException::validation($errors);
         }
         $document = new SettingsDocument($page->settingsVersion, $values);
         // Keep canonical JSON small enough to be read and edited again.
@@ -98,7 +98,7 @@ final readonly class SettingsService
         if ($document !== null && $document->settingsVersion !== $page->settingsVersion) {
             throw new SettingsException('migration_required');
         }
-        $stored = $document?->values ?? [];
+        $stored = $document === null ? [] : $document->values;
         if (array_diff_key($stored, $fields) !== []) {
             throw new SettingsException('migration_required');
         }

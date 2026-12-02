@@ -14,4 +14,10 @@ final class SettingsException extends RuntimeException
     {
         parent::__construct($reason);
     }
+
+    /** @param array<string, list<string>> $fields */
+    public static function validation(array $fields): self
+    {
+        return new self('validation_failed', $fields);
+    }
 }
