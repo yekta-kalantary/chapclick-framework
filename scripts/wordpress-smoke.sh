@@ -24,8 +24,9 @@ wp() {
     php "$WP_CLI_PHAR" --path="$work" "$@"
 }
 
-wp core download --version=6.9
-wp core verify-checksums --version=6.9
+wp_version="${CHAPCLICK_WP_VERSION:-6.9}"
+wp core download --version="$wp_version"
+wp core verify-checksums --version="$wp_version"
 wp config create --dbname="$WP_DB_NAME" --dbuser="$WP_DB_USER" --dbpass="$WP_DB_PASSWORD" --dbhost="$WP_DB_HOST"
 existing_tables="$(wp db query 'SHOW TABLES;' --skip-column-names)"
 if [[ -n "$existing_tables" ]]; then

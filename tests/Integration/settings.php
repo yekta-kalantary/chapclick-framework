@@ -32,6 +32,13 @@ cc_settings_assert(current_user_can('manage_options'), 'Expected admin.');
 cc_settings_assert(get_option($key, null) === null, 'Expected fresh test option.');
 
 try {
+    // Identity must come exclusively from the matched route, not query/body params.
+    $shadow = new WP_REST_Request('GET', '/chapclick/v1/modules/' . $module . '/pages/settings/settings');
+    $shadow->set_query_params(['module' => $addon, 'page' => 'unknown']);
+    $shadowResponse = rest_do_request($shadow);
+    cc_settings_assert($shadowResponse->get_status() === 200, 'Query identity shadowing changed route.');
+    cc_settings_assert($shadowResponse->get_data()['schema']['module'] === $module, 'Query shadowed module.');
+
     $get = cc_settings_call('GET', $module);
     cc_settings_assert($get->get_status() === 200, 'GET failed.');
     cc_settings_assert($get->get_data()['values']->site_name === 'ChapClick', 'Defaults incorrect.');
@@ -111,6 +118,8 @@ try {
     cc_settings_assert(cc_settings_call('GET', $module)->get_status() === 409, 'Unknown stored field silently accepted.');
     update_option($key, ['settingsVersion' => 1, 'values' => ['enabled' => 'true']], false);
     cc_settings_assert(cc_settings_call('GET', $module)->get_status() === 500, 'Wrong stored type accepted.');
+    update_option($key, ['settingsVersion' => 1, 'values' => ['site_name' => str_repeat('x', 250001)]], false);
+    cc_settings_assert(cc_settings_call('GET', $module)->get_status() === 500, 'Oversized stored document accepted.');
     update_option($key, 'corrupt', false);
     cc_settings_assert(cc_settings_call('GET', $module)->get_status() === 500, 'Malformed option accepted.');
     cc_settings_assert(get_option($key) === 'corrupt', 'Corrupt storage silently overwritten.');

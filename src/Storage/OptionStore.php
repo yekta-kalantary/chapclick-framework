@@ -27,6 +27,7 @@ final class OptionStore implements SettingsStore
             || ! is_int($raw['settingsVersion'] ?? null)
             || $raw['settingsVersion'] < 1
             || ! is_array($raw['values'] ?? null)
+            || count($raw['values']) > 200
         ) {
             throw new SettingsException('storage_failed');
         }
@@ -39,6 +40,10 @@ final class OptionStore implements SettingsStore
             ) {
                 throw new SettingsException('storage_failed');
             }
+        }
+        $encoded = json_encode($raw['values'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($encoded === false || strlen($encoded) > 250000) {
+            throw new SettingsException('storage_failed');
         }
         return new SettingsDocument($raw['settingsVersion'], $raw['values']);
     }

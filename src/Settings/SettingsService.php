@@ -67,6 +67,8 @@ final readonly class SettingsService
         if ($encoded === false || strlen($encoded) > 250000) {
             throw new SettingsException('payload_too_large');
         }
+        // Normalizers and hooks are trusted PHP, but must not move this write to another site.
+        $this->requireAccess($page);
         $this->store->write($this->identity($page), $document);
         return $values;
     }
@@ -116,6 +118,7 @@ final readonly class SettingsService
                 throw new SettingsException('storage_failed');
             }
         }
+        $this->requireAccess($page);
         return $values;
     }
 

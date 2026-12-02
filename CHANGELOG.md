@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — Phase 04 REST & Storage candidate
+## Unreleased — Phase 05 Hardening & Developer SDK candidate
+
+- Bind registry and settings authorization to the bootstrapped site; reject switched-context operations.
+- Bound malformed stored documents and prevent overlapping browser save requests.
+- Add multisite integration and newer PHP/WP compatibility matrix, WebKit browser coverage, consumer quickstart and rollback runbook.
+- No new dependencies or public API changes. Verification and review required before release.
+
+## Phase 04 REST & Storage candidate
 
 - Add capability-protected REST GET/PUT, strict request shape, version and size guards and localized errors.
 - Add site-local option store, canonical validation and hidden-field retention, no-op and reread semantics, migration-required guard.

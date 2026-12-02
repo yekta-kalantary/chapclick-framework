@@ -59,6 +59,25 @@ final class ModuleRegistryTest extends TestCase
         self::assertNull($screens->page('index.php'));
     }
 
+    public function testScopedRegistryFailsClosedUntilOriginalSiteRestored(): void
+    {
+        $site = 1;
+        $registry = new ModuleRegistry(static function () use (&$site): bool {
+            return $site === 1;
+        });
+        $registry->open();
+        $registry->register('vendor-first', self::page());
+        $registry->freeze();
+        self::assertNotNull($registry->findPage('vendor-first', 'settings'));
+        $site = 2;
+        self::assertFalse($registry->hasModule('vendor-first'));
+        self::assertNull($registry->findPage('vendor-first', 'settings'));
+        self::assertSame([], $registry->pages());
+        $site = 1;
+        self::assertTrue($registry->hasModule('vendor-first'));
+        self::assertNotNull($registry->findPage('vendor-first', 'settings'));
+    }
+
     public function testDuplicateModuleDoesNotReplaceOriginal(): void
     {
         $this->registry->open();

@@ -7,6 +7,7 @@ namespace Chapclick\Core;
 use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
 use Chapclick\Schema\Compiler;
+use Closure;
 
 /** @internal */
 final class ModuleRegistry
@@ -18,9 +19,19 @@ final class ModuleRegistry
     private bool $frozen = false;
     private bool $registering = false;
 
+    /** @param (Closure(): bool)|null $siteScope */
+    public function __construct(private readonly ?Closure $siteScope = null)
+    {
+    }
+
+    public function isCurrentSite(): bool
+    {
+        return $this->siteScope === null || ($this->siteScope)();
+    }
+
     public function open(): void
     {
-        if ($this->frozen || $this->open) {
+        if (! $this->isCurrentSite() || $this->frozen || $this->open) {
             throw new RegistrationException('registration_closed');
         }
         $this->open = true;
@@ -70,7 +81,7 @@ final class ModuleRegistry
 
     private function requireRegistrationOpen(): void
     {
-        if (! $this->open || $this->frozen) {
+        if (! $this->isCurrentSite() || ! $this->open || $this->frozen) {
             throw new RegistrationException('registration_closed');
         }
     }
@@ -121,17 +132,20 @@ final class ModuleRegistry
 
     public function findPage(string $module, string $page): ?RegisteredPage
     {
-        return $this->frozen ? ($this->modules[$module][$page] ?? null) : null;
+        return $this->frozen && $this->isCurrentSite() ? ($this->modules[$module][$page] ?? null) : null;
     }
 
     public function hasModule(string $id): bool
     {
-        return isset($this->modules[$id]);
+        return $this->isCurrentSite() && isset($this->modules[$id]);
     }
 
     /** @return list<RegisteredPage> */
     public function pages(): array
     {
+        if (! $this->isCurrentSite()) {
+            return [];
+        }
         $pages = [];
         foreach ($this->modules as $modulePages) {
             foreach ($modulePages as $page) {

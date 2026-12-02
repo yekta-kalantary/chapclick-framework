@@ -1,0 +1,27 @@
+# Phase 05 — Hardening & Developer SDK (candidate)
+
+## Scope and compatibility
+Stacked on the Phase 04 correction. Product header 0.1.0-alpha.5. Public PHP API stays 1.1.0, REST v1 and schema v1 unchanged. No new runtime or development dependencies. The SDK is documentation and executable consumer examples, not a new renderer ABI or a consumer-selectable adapter.
+
+- Registry, menu, asset loader and settings authorization are bound to the site that bootstrapped the runtime. switch_to_blog() does not load the target site's active plugins/theme; a different site context cannot reuse the original registry or issue settings operations. Restore the original context; use a new request to register consumers on another site. Recheck access after normalization and before writing. This is not a security sandbox against arbitrary installed PHP or hooks switching site inside a storage operation.
+- Stored documents must remain within the 200-field and 250,000-byte canonical JSON bounds. Corruption fails closed, never triggers automatic repair or deletion.
+- Prevent a second browser save while a request is in flight, even before React rerenders the disabled controls.
+- Test URL identity shadowing and malformed/oversized storage. Existing REST authorization, nonce and previous regressions stay enabled.
+
+## Compatibility gates
+
+| Environment | Coverage |
+|---|---|
+| PHP 8.3 / WordPress 6.9 / MySQL 8.4 | Full quality, clean ZIP, browser tests on Chromium, Firefox, WebKit |
+| PHP 8.4 / WordPress 6.9 / MySQL 8.4 | Locked build, PHP unit tests, real ZIP and CLI integration |
+| PHP 8.3 / WordPress 7.1.5 / MySQL 8.4 | Locked build, PHP unit tests, real ZIP and CLI integration |
+| PHP 8.3 / WordPress 6.9 multisite | Network-active framework, different site-local consumers and storage, switched-context rejection, network admin exclusion |
+| PHP 8.2 | Entry guard only; unsupported |
+
+All rows are proposed test jobs, not support claims until CI passes. WordPress 7.1.5 was selected from the official stable release archive on 2026-12-02; prerelease 7.2 is not a production support target. PHP compatibility guidance: https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/ . A WebKit Playwright run is not proof of Safari on every OS/device.
+
+## SDK and operational guidance
+See [consumer quickstart](developer/quickstart.md) and [upgrade and rollback](developer/upgrade-rollback.md). Existing plugin, add-on and theme examples remain independent of host Composer and Node. Built-in field builders remain the only supported extension mechanism.
+
+## Outstanding release gates
+Persistent object cache (real Redis/Memcached drop-in), actual HTTP pretty-permalink/subdirectory matrix, per-site activation in multisite, MariaDB and PHP 8.5, browser a11y audit, candidate-to-candidate package rollback exercise and security/release review are not implied by these jobs. No automatic migration or public release. Keep all PRs separate until maintainer review.

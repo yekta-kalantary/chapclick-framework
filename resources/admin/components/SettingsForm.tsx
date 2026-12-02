@@ -77,7 +77,10 @@ export function SettingsForm({ config }: { config: Bootstrap }) {
       if (!active) return;
       setBlocked(true);
       setStatus(error instanceof SettingsError ? error.message : config.messages.failed);
-    }).finally(() => clearTimeout(timer));
+    }).finally(() => {
+      clearTimeout(timer);
+      if (request.current === controller) request.current = null;
+    });
     return () => {
       active = false;
       clearTimeout(timer);
@@ -98,7 +101,7 @@ export function SettingsForm({ config }: { config: Bootstrap }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || blocked || !document) return;
+    if (saving || blocked || !document || request.current !== null) return;
     setSaving(true);
     setStatus(config.messages.saving);
     setErrors(new Map());

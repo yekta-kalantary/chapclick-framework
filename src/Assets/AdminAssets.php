@@ -6,6 +6,7 @@ namespace Chapclick\Assets;
 
 use Chapclick\Admin\AdminScreens;
 use RuntimeException;
+use Closure;
 
 /** @internal Request-local asset loader; only the real owned hook suffix is trusted. */
 final class AdminAssets
@@ -13,22 +14,24 @@ final class AdminAssets
     private bool $loaded = false;
     private ?AssetBundle $bundle = null;
 
+    /** @param Closure(): bool $siteScope */
     public function __construct(
         private readonly AdminScreens $screens,
         private readonly Manifest $manifest,
         private readonly string $pluginFile,
+        private readonly Closure $siteScope,
     ) {
     }
 
     public function available(): bool
     {
-        return $this->resolve() !== null;
+        return ($this->siteScope)() && $this->resolve() !== null;
     }
 
     public function enqueue(string $hookSuffix): void
     {
         $page = $this->screens->page($hookSuffix);
-        if ($page === null || is_network_admin() || ! current_user_can($page->capability)) {
+        if (! ($this->siteScope)() || $page === null || is_network_admin() || ! current_user_can($page->capability)) {
             return;
         }
 

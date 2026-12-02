@@ -1,0 +1,19 @@
+# Upgrade and rollback runbook
+
+## Before changes
+- Inventory the exact installed framework ZIP/version, source commit and SHA-256, consumers and their API version ranges.
+- Back up database and plugin/theme files; verify that the backup can be restored. For multisite include every affected site's options and network configuration. Never run disposable CI scripts on a live installation.
+- Test the new framework with a copy of the real database on staging. Confirm PHP/WP compatibility, active consumer registration, settings load/save and a denied user/nonce case. Review release notes for changes to schema and settingsVersion.
+
+## Install / verify
+- Use a verified complete ZIP, not the GitHub auto-generated source archive. Install/replace only the shared framework plugin, following site policy for maintenance windows. Do not delete consumer options.
+- Check every consumer menu, save a non-sensitive test setting, reload and verify the other consumers remain unchanged. Review PHP error logs without recording settings values. Validate REST access and asset loading on owned screens.
+- If schema or stored document is incompatible, stop. A 409 migration-required or 500 storage-failed is not permission to erase options.
+
+## Rollback
+- Prefer the previous verified framework ZIP with matching consumer versions. Disable dependent functionality during replacement if necessary. Restore database from the tested backup if a consumer migration changed persistent data; restoring plugin files alone cannot reverse a schema change.
+- Check active plugin status and API compatibility. Verify stored values before enabling features. Never overwrite an unknown-version document, delete options by prefix, or perform a speculative downgrade.
+- Framework deactivation does not delete consumer data. Normal administrative replacement is not an uninstall workflow. Preserve incident details and hashes; avoid secrets in support logs.
+
+## Current limitations
+The 0.1 candidates do not have a general migration runner, automatic updater, atomic CAS or public settings-reader SDK. A candidate-to-candidate ZIP rollback test and a persistent object-cache integration gate remain required before release. This is a runbook, not evidence that every scenario passed.

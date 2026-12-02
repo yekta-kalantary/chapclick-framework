@@ -23,7 +23,7 @@ final class AdminMenu
 
     public function register(): void
     {
-        if ($this->registered || ! $this->registry->isFrozen() || is_network_admin()) {
+        if ($this->registered || ! $this->registry->isCurrentSite() || ! $this->registry->isFrozen() || is_network_admin()) {
             return;
         }
         $this->registered = true;
@@ -46,7 +46,7 @@ final class AdminMenu
 
     public function render(RegisteredPage $page): void
     {
-        if (current_user_can($page->capability) && ! is_network_admin()) {
+        if ($this->registry->isCurrentSite() && current_user_can($page->capability) && ! is_network_admin()) {
             echo '<div class="wrap"><h1>' . esc_html($page->title) . '</h1>';
             $direction = is_rtl() ? 'rtl' : 'ltr';
             $bootstrap = wp_json_encode([

@@ -1,0 +1,63 @@
+# Consumer quickstart
+
+ChapClick is installed once as a shared WordPress plugin. Do not copy its vendor directory into each consumer. The install ZIP includes the built frontend and production autoload; Composer and npm are required only to build the framework source.
+
+1. Install a complete, verified ChapClick ZIP on a disposable PHP 8.3+/WP 6.9+ site, then activate it.
+2. Install the example plugin under wp-content/plugins, or use the following registration pattern in your own plugin. Keep module IDs globally unique among active consumers. Register all pages in a single call, before init dispatches the registration hook.
+3. Open the registered menu as a user with the declared capability. Test invalid data, save/reload and two consumers with the same page ID.
+4. Deactivate the consumer first, then ChapClick. Reinstalling must not delete existing consumer settings.
+
+~~~php
+<?php
+/**
+ * Plugin Name: Example Settings
+ * Requires PHP: 8.3
+ * Requires at least: 6.9
+ * Requires Plugins: chapclick-framework
+ * Text Domain: example-settings
+ */
+use Chapclick\Admin\Page;
+use Chapclick\Contracts\Runtime;
+use Chapclick\Contracts\RegistrationException;
+use Chapclick\Fields\TextInput;
+use Chapclick\Fields\Toggle;
+
+if (! defined('ABSPATH')) {
+    exit;
+}
+
+add_action('chapclick/register', static function ($runtime): void {
+    if (! $runtime instanceof Runtime || ! is_callable([$runtime, 'supportsApi'])
+        || ! $runtime->supportsApi('1.1.0', '2.0.0')) {
+        return;
+    }
+    try {
+        $runtime->registerModule(
+            'example-settings',
+            Page::make('general')
+                ->title(__('Example settings', 'example-settings'))
+                ->capability('manage_options')
+                ->settingsVersion(1)
+                ->schema([
+                    TextInput::make('name')->label(__('Name', 'example-settings'))
+                        ->required()->maxLength(120),
+                    Toggle::make('enabled')->label(__('Enabled', 'example-settings'))->default(false),
+                ])
+        );
+    } catch (RegistrationException) {
+        // Leave dependent functionality disabled. Do not expose exception internals.
+    }
+});
+~~~
+
+For actionable missing/incompatible dependency notices and graceful operation, copy the complete tested pattern from [demo plugin](../../examples/chapclick-demo-plugin/chapclick-demo-plugin.php), not just the abbreviated registration example. Themes use the same hook in functions.php; there is no native theme Requires Plugins header. A slug dependency is not version negotiation. Do not auto-download dependencies or assume a WordPress.org listing exists.
+
+## Boundaries
+
+- Only documented builders and contracts are supported. No external renderer registration, no raw HTML, no network settings or passwords.
+- Authorization uses the page's explicit WordPress capability. REST cookie requests need a core wp_rest nonce; use the built-in admin form rather than custom AJAX. See [REST contract](../contracts/rest.md).
+- There is not yet a supported public PHP settings-reader API for consumer business logic. Do not depend on internal services or guess option keys for normal application reads; that API is a separate design decision. The persisted format is documented for recovery/audit, not a supported write interface.
+- For site-local multisite, register in a fresh request on the current site; do not reuse another site's runtime after switch_to_blog(). Do not use shared network options.
+- Add optional fields with defaults only when the schema's compatibility policy permits. Increment settingsVersion for incompatible changes; the current framework blocks mismatches rather than migrating automatically. See [storage contract](../contracts/storage.md).
+
+No public release exists until the release gates are approved.

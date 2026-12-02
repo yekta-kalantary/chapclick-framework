@@ -6,12 +6,14 @@ on:
       - "feat/phase-02-admin-ui"
       - "feat/phase-03-schema-forms"
       - "feat/phase-04-rest-storage"
+      - "feat/phase-05-hardening-sdk"
   pull_request:
     branches:
       - main
       - feat/phase-01-foundation
       - feat/phase-02-admin-ui
       - feat/phase-03-schema-forms
+      - feat/phase-04-rest-storage
   workflow_dispatch:
 
 permissions:
@@ -127,7 +129,7 @@ jobs:
       - name: Install browser test engines
         id: browsers
         if: ${{ !cancelled() && steps.wordpress.outcome == 'success' }}
-        run: npx playwright install --with-deps chromium firefox
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Browser integration
         id: e2e
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
