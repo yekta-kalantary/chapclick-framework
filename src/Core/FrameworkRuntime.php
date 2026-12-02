@@ -6,18 +6,22 @@ namespace Chapclick\Core;
 
 use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
-use Chapclick\Contracts\Runtime;
+use Chapclick\Contracts\SettingsRuntime;
+use Chapclick\Contracts\SettingsSnapshot;
+use Chapclick\Settings\RegistrySettingsReader;
 
 /** @internal */
-final class FrameworkRuntime implements Runtime
+final class FrameworkRuntime implements SettingsRuntime
 {
-    private const API_VERSION = '1.1.0';
+    private const API_VERSION = '1.2.0';
 
     /** @var list<string> */
     private array $diagnostics = [];
 
-    public function __construct(private readonly ModuleRegistry $registry)
-    {
+    public function __construct(
+        private readonly ModuleRegistry $registry,
+        private readonly RegistrySettingsReader $reader,
+    ) {
     }
 
     public function apiVersion(): string
@@ -52,6 +56,11 @@ final class FrameworkRuntime implements Runtime
     public function hasModule(string $id): bool
     {
         return $this->registry->hasModule($id);
+    }
+
+    public function settings(string $module, string $page): SettingsSnapshot
+    {
+        return $this->reader->read($module, $page);
     }
 
     /** @return list<string> */

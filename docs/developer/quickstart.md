@@ -56,7 +56,7 @@ For actionable missing/incompatible dependency notices and graceful operation, c
 
 - Only documented builders and contracts are supported. No external renderer registration, no raw HTML, no network settings or passwords.
 - Authorization uses the page's explicit WordPress capability. REST cookie requests need a core wp_rest nonce; use the built-in admin form rather than custom AJAX. See [REST contract](../contracts/rest.md).
-- There is not yet a supported public PHP settings-reader API for consumer business logic. Do not depend on internal services or guess option keys for normal application reads; that API is a separate design decision. The persisted format is documented for recovery/audit, not a supported write interface.
+- For the expansion candidate (API 1.2.0), use [SettingsRuntime and typed snapshots](../contracts/settings-reader.md) after chapclick/ready, with a safe disabled fallback. The original 0.1.0 candidate does not include that API. Do not depend on internal services or guess option keys. Do not expose trusted PHP reads directly to untrusted callers. The persisted format is documented for recovery/audit, not a supported write interface.
 - For site-local multisite, register in a fresh request on the current site; do not reuse another site's runtime after switch_to_blog(). Do not use shared network options.
 - Add optional fields with defaults only when the schema's compatibility policy permits. Increment settingsVersion for incompatible changes; the current framework blocks mismatches rather than migrating automatically. See [storage contract](../contracts/storage.md).
 
