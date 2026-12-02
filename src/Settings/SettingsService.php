@@ -59,7 +59,8 @@ final readonly class SettingsService
             $this->resolve($name, $fields, $submitted, $values, $errors, $visited);
         }
         if ($errors !== []) {
-            throw SettingsException::validation($errors);
+            $exception = SettingsException::validation($errors);
+            throw $exception;
         }
         $document = new SettingsDocument($page->settingsVersion, $values);
         // Keep canonical JSON small enough to be read and edited again.
