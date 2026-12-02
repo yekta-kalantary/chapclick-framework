@@ -5,11 +5,13 @@ on:
     branches:
       - "feat/phase-02-admin-ui"
       - "feat/phase-03-schema-forms"
+      - "feat/phase-04-rest-storage"
   pull_request:
     branches:
       - main
       - feat/phase-01-foundation
       - feat/phase-02-admin-ui
+      - feat/phase-03-schema-forms
   workflow_dispatch:
 
 permissions:

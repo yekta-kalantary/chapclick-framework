@@ -119,6 +119,11 @@ final class ModuleRegistry
         return $staged;
     }
 
+    public function findPage(string $module, string $page): ?RegisteredPage
+    {
+        return $this->frozen ? ($this->modules[$module][$page] ?? null) : null;
+    }
+
     public function hasModule(string $id): bool
     {
         return isset($this->modules[$id]);

@@ -1,4 +1,4 @@
-# REST contract (draft 1)
+# REST contract (draft 2 — Phase 04 candidate)
 
 Namespace `chapclick/v1`. Use `rest_url()` to build endpoint URLs; do not hardcode `/wp-json/` (plain permalinks/subdirectory/multisite). Use core `register_rest_route` on `rest_api_init` with explicit permission callbacks. Cookie auth plus `X-WP-Nonce` generated for `wp_rest`; nonce is not authorization. Same-origin request, credentials included; do not expose nonce to public pages.
 
@@ -44,3 +44,6 @@ Use `WP_Error` serialization with stable machine codes and localized messages. W
 | 500 | `chapclick_storage_failed` — generic public message |
 
 No stack traces, option names, database messages or secret values in responses. On nonce failure, prompt page reload; do not retry an uncertain write. GET retry only transient network failures with bounded backoff. Test guest, wrong capability, invalid nonce, invalid schema, unknown keys, hidden fields, failed storage, no-op save and two consumer IDs.
+
+## Implemented details
+See [Phase 04](../phase-04.md). Browser bootstrap includes endpoint and nonce only on capability-protected owned pages. Cookie auth is delegated to WordPress; controller and service both require logged-in user and registered capability. Other core-supported authentication remains subject to the same capability check. Only matched URL parameters determine identity. Core malformed JSON errors can precede the controller (rest_invalid_json); malformed shape errors use chapclick_invalid_request. No-store is applied on successful responses and via rest_post_dispatch to this namespace. Request-size limit is applied before the controller's own decode, not before WordPress's global parsing. GET has no automatic retry in this candidate; manual reload only. This is stricter than the optional bounded-backoff approach.

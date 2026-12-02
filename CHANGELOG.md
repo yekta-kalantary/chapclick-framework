@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — Phase 03 Schema & Forms candidate
+## Unreleased — Phase 04 REST & Storage candidate
+
+- Add capability-protected REST GET/PUT, strict request shape, version and size guards and localized errors.
+- Add site-local option store, canonical validation and hidden-field retention, no-op and reread semantics, migration-required guard.
+- Connect React forms to real load/save with nonce, server errors, discard and canonical response handling.
+- Add pure service, WordPress integration and real browser transport tests. No new dependencies; no public release.
+
+## Phase 03 Schema & Forms candidate
 
 - Add built-in text, textarea, toggle, select, section and grid builders and bounded PHP compiler.
 - Introduce additive API 1.1.0, immutable canonical schema snapshot, strict TS decoder, conditional form preview, reset and accessible validation messages.

@@ -121,7 +121,7 @@ test("RTL locale and narrow viewport use the same local portal", async ({ page }
 test("schema-driven controls, conditional visibility, validation and reset", async ({ page }) => {
   await login(page, "chapclick-admin");
   await goToAdmin(page, adminPath("chapclick-demo-plugin"));
-  const form = page.locator("[data-chapclick-form-preview]");
+  const form = page.locator("[data-chapclick-settings-form]");
   await expect(form).toBeVisible();
   const name = form.getByLabel("Site name");
   const enabled = form.getByRole("switch", { name: "Enabled" });
@@ -146,10 +146,56 @@ test("schema-driven controls, conditional visibility, validation and reset", asy
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await name.fill("Updated");
   await expect(name).toHaveAttribute("aria-invalid", "false");
-  await form.getByRole("button", { name: "Reset preview" }).click();
+  await form.getByRole("button", { name: "Discard changes" }).click();
   await expect(name).toHaveValue("ChapClick");
   await expect(mode).toHaveValue("basic");
   await name.fill("Not saved");
   await page.reload();
-  await expect(page.locator("[data-chapclick-form-preview]").getByLabel("Site name")).toHaveValue("ChapClick");
+  await expect(page.locator("[data-chapclick-settings-form]").getByLabel("Site name")).toHaveValue("ChapClick");
+});
+
+
+async function credentials(page: Page) {
+  const raw = await page.locator("[data-chapclick-bootstrap]").getAttribute("data-chapclick-bootstrap");
+  if (!raw) throw new Error("Missing bootstrap");
+  const { endpoint, nonce } = JSON.parse(raw) as { endpoint: string; nonce: string };
+  return { endpoint, nonce };
+}
+
+test("actual settings REST save, canonical reload, authorization and nonce", async ({ page, browser }) => {
+  await login(page, "chapclick-admin");
+  await goToAdmin(page, adminPath("chapclick-demo-plugin"));
+  const form = page.locator("[data-chapclick-settings-form]");
+  const name = form.getByLabel("Site name");
+  await expect(name).toBeVisible();
+  const { endpoint, nonce } = await credentials(page);
+  const headers = { "X-WP-Nonce": nonce };
+  const initial = { schemaVersion: 1, settingsVersion: 1, values: { site_name: "ChapClick", enabled: true, mode: "basic" } };
+  try {
+    await name.fill("");
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.getByRole("status")).toHaveText("Review the fields.");
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await name.fill("<b>Persisted</b>");
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.getByRole("status")).toHaveText("Settings saved.");
+    await expect(name).toHaveValue("Persisted");
+    await goToAdmin(page, adminPath("chapclick-demo-plugin"));
+    await expect(name).toHaveValue("Persisted");
+    const noNonce = await page.request.get(endpoint);
+    expect(noNonce.status()).toBe(401);
+    const badNonce = await page.request.put(endpoint, { headers: { "X-WP-Nonce": "invalid" }, data: initial });
+    expect(badNonce.status()).toBe(403);
+    const guest = await browser.newContext();
+    try { expect((await guest.request.get(endpoint)).status()).toBe(401); } finally { await guest.close(); }
+    const authorized = await page.request.get(endpoint, { headers });
+    expect(authorized.status()).toBe(200);
+    expect(authorized.headers()["cache-control"]).toContain("no-store");
+    expect((await authorized.json()).values.site_name).toBe("Persisted");
+    await goToAdmin(page, adminPath("chapclick-demo-addon"));
+    await expect(page.locator("[data-chapclick-settings-form]").getByLabel("Site name")).toHaveValue("Add-on");
+  } finally {
+    // Restore the disposable DB for the second browser. Hidden description is not changed here.
+    expect((await page.request.put(endpoint, { headers, data: initial })).status()).toBe(200);
+  }
 });

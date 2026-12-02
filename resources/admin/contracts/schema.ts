@@ -19,7 +19,7 @@ function text(v: unknown, limit: number, nonblank = true): v is string {
 }
 function keys(v: Record<string, unknown>, allowed: string[]) { return Object.keys(v).every((key) => allowed.includes(key)); }
 function invalid(): never { throw new Error("invalid_schema"); }
-function valueFits(field: Field, value: unknown): value is FieldValue {
+export function valueFits(field: Field, value: unknown): value is FieldValue {
   if (field.type === "toggle") return typeof value === "boolean";
   if (field.type === "select") return value === null || (typeof value === "string" && field.options.some((o) => o.value === value));
   return typeof value === "string" && length(value) <= field.maxLength;
@@ -120,4 +120,36 @@ export function fieldError(field: Field, value: FieldValue): "required" | "lengt
   if (field.required && (value === null || (typeof value === "string" && blank(value)))) return "required";
   if ((field.type === "text" || field.type === "textarea") && typeof value === "string" && length(value) > field.maxLength) return "length";
   return null;
+}
+
+
+export function fields(nodes: Node[]): Map<string, Field> {
+  const result = new Map<string, Field>();
+  function visit(items: Node[]) {
+    for (const node of items) {
+      if (node.type === "section" || node.type === "grid") visit(node.children);
+      else result.set(node.name, node);
+    }
+  }
+  visit(nodes);
+  return result;
+}
+
+/** Resolve controllers first; hidden values come from the last canonical server document. */
+export function project(nodes: Node[], draft: ReadonlyMap<string, FieldValue>, baseline: ReadonlyMap<string, FieldValue>) {
+  const definitions = fields(nodes);
+  const values = new Map<string, FieldValue>();
+  const active = new Map<string, FieldValue>();
+  function resolve(name: string) {
+    if (values.has(name)) return;
+    const field = definitions.get(name);
+    if (!field) throw new Error("invalid_condition");
+    if (field.visibleWhen) resolve(field.visibleWhen.field);
+    const isVisible = visible(field, values);
+    const value = (isVisible ? draft : baseline).get(name) ?? null;
+    values.set(name, value);
+    if (isVisible) active.set(name, value);
+  }
+  for (const name of definitions.keys()) resolve(name);
+  return { values, active };
 }
