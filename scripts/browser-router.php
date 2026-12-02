@@ -12,6 +12,8 @@ if ($absolute !== false && str_starts_with($absolute, $root . '/wp/') && (is_fil
     return false;
 }
 if (str_starts_with($path, '/wp/wp-json/')) {
+    // Emulate an internal rewrite rather than a PATH_INFO request to the CLI server.
+    unset($_SERVER['PATH_INFO'], $_SERVER['ORIG_PATH_INFO']);
     $_SERVER['SCRIPT_NAME'] = '/wp/index.php';
     $_SERVER['PHP_SELF'] = '/wp/index.php';
     $_SERVER['SCRIPT_FILENAME'] = $root . '/wp/index.php';

@@ -3,6 +3,7 @@ name: Framework CI
 on:
   push:
     branches:
+      - main
       - "feat/phase-02-admin-ui"
       - "feat/phase-03-schema-forms"
       - "feat/phase-04-rest-storage"
@@ -161,6 +162,7 @@ jobs:
           wp option update home "$CHAPCLICK_TEST_URL"
           wp rewrite structure '/%postname%/'
           wp rewrite flush
+          wp rewrite list --match=wp-json/wp/v2/users/me --format=csv
           test "$(wp option get siteurl)" = "$CHAPCLICK_TEST_URL"
           php -S 127.0.0.1:8080 -t "$CHAPCLICK_TEST_DOCROOT" scripts/browser-router.php >"$RUNNER_TEMP/chapclick-pretty.log" 2>&1 &
           server=$!
@@ -169,6 +171,9 @@ jobs:
             if curl -fsS "$CHAPCLICK_TEST_URL/wp-login.php" >/dev/null; then break; fi
             sleep 1
           done
+          # Prove WordPress itself serves the pretty REST API before the browser login.
+          curl --fail --silent --show-error "$CHAPCLICK_TEST_URL/wp-json/" -o "$RUNNER_TEMP/pretty-rest-index.json"
+          php -r '$index=json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR); if (!in_array("chapclick/v1",$index["namespaces"]??[],true)) exit(1);' "$RUNNER_TEMP/pretty-rest-index.json"
           npm run test:e2e -- --grep "actual settings REST"
       - name: Browser failure traces
         if: ${{ failure() && (steps.e2e.outcome == 'failure' || steps.pretty.outcome == 'failure') }}
