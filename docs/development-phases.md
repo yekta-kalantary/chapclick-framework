@@ -43,9 +43,9 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 | U01 | Exact build, stable default, core discovery and bulk upgrade | Verified at observed head with simulated transport |
 | U02 | Offline/rate limit/missing asset/malformed metadata/incompatible/digest/redirect/bad ZIP | Verified at observed head, exact old files and options preserved |
 | U03 | Multisite, reader/REST registration, activation, manual rollback | Verified at observed head |
-| U04 | Actual WP-CLI plugin update command | Open; use disposable site, real core command, explicit preview opt-in and exact installed ZIP proof |
-| U05 | Native automatic update opt-in/out and failure after extraction | Open; test core policy and rollback without forcing auto-updates; separate simulated from live evidence |
-| U06 | Repository relocation | Open; deny unreviewed host/repo changes, document approved bridge and manual fallback; actual move requires owner decision |
+| U04 | Actual WP-CLI plugin update command | Implemented CI follow-up; real command and exact ZIP proof; final-head result pending |
+| U05 | Native automatic update opt-in/out and failure after extraction | Implemented core decision and post-install failure injection; final-head CI pending; actual cron execution remains open |
+| U06 | Repository relocation | Implemented repository/API and asset relocation denial fixtures; final-head CI pending; actual bridge/move needs approved destination |
 | U07 | Permanent tagged prerelease pair and real GitHub transport | Blocked until explicitly approved versions, exact main CI, available artifacts and release dispatch; use staging only |
 | U08 | Maintainer security/license review and stable version | Open; no stable publication until explicit signoff and all release/update gates |
 

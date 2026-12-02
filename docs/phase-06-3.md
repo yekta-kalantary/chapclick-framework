@@ -16,3 +16,11 @@ The transport fixture is not a real GitHub release. Public alpha.4 and alpha.5 t
 ## Maintainer verification
 
 After exact-main CI and explicit prerelease authorization, use the Phase 06.1 release workflow to publish an updater-capable alpha.4 from its tested commit (or an explicitly approved bridge plan if main-only publication prohibits that historical commit). Install its verified ZIP on staging, then publish a higher reviewed alpha and opt in to preview on staging. Confirm real download and installation using native UI and WP-CLI; exercise network and automatic scheduling separately. Keep manual fallback. Record actual tag, commit, asset hashes, test results and signoff. Stable publication remains disabled until its separate gate is approved.
+
+## Follow-up hardening
+
+The initial implementation at `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f` passed all four CI runs; actual logs are linked in [development phases](development-phases.md). The follow-up adds the real `wp plugin update chapclick-framework` command via the same disposable transport fixture, core `WP_Automatic_Updater::should_update` opt-in/out and incompatible-PHP assertions, stale no-update and repository/asset relocation denials, and a forced post-install error after verifying new files reached the destination. The next fresh process must match the exact old package and unchanged data. These new assertions require final-head CI; no success is claimed yet. Automatic cron execution, actual repository bridge/transfer and public GitHub transport remain separate acceptance tasks.
+
+The main-only publisher cannot publish historical alpha.4 after main advances. Use an explicitly approved alpha.5 first install and a subsequent higher approved alpha as the staging pair; do not bypass the existing publisher gate. No release will be published by these CI fixtures.
+
+References: https://developer.wordpress.org/reference/classes/wp_automatic_updater/should_update/ ; https://developer.wordpress.org/reference/classes/wp_upgrader/install_package/ ; https://developer.wordpress.org/cli/commands/plugin/update/ .

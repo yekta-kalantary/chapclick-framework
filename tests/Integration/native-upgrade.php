@@ -92,7 +92,7 @@ if (in_array($action, ['snapshot', 'verify'], true)) {
     return;
 }
 
-cc_native_assert($action === 'upgrade', 'Unexpected native test action.');
+cc_native_assert(in_array($action, ['upgrade', 'cli'], true), 'Unexpected native test action.');
 $case = getenv('CHAPCLICK_NATIVE_CASE');
 $target = (string) getenv('CHAPCLICK_NATIVE_TARGET');
 $zip = new ZipArchive();
@@ -127,6 +127,12 @@ $mock = static function ($pre, $args, $url) use (&$mode, &$downloads, $build, $v
     if ($mode === 'offline') {
         return new WP_Error('fixture_offline', 'Simulated network failure');
     }
+    if ($mode === 'repository-moved' && $url === $base . '?per_page=20') {
+        return $response(301, '', ['location' => 'https://api.github.com/repos/other/chapclick-framework/releases?per_page=20']);
+    }
+    if ($mode === 'no-update' && $url === $base . '?per_page=20') {
+        return $response(200, '[]');
+    }
     if ($mode === 'rate-limit') {
         return $response(403, '', ['retry-after' => '60']);
     }
@@ -144,7 +150,7 @@ $mock = static function ($pre, $args, $url) use (&$mode, &$downloads, $build, $v
                 continue;
             }
             $assets[] = ['name' => $name, 'size' => $size, 'digest' => 'sha256:' . $hash, 'state' => 'uploaded',
-                'browser_download_url' => ReleaseMetadata::assetUrl($version, $name)];
+                'browser_download_url' => $mode === 'relocated-asset' ? 'https://github.com/other/chapclick-framework/releases/download/' . $tag . '/' . $name : ReleaseMetadata::assetUrl($version, $name)];
         }
         return $response(200, wp_json_encode([['draft' => false, 'prerelease' => true, 'tag_name' => $tag, 'assets' => $assets]]));
     }
@@ -162,6 +168,35 @@ add_filter('pre_http_request', $mock, 10, 3);
 if (! defined('FS_METHOD')) {
     define('FS_METHOD', 'direct');
 }
+// WP-CLI's real plugin update command owns discovery and replacement; keep only the transport fixture attached.
+if ($action === 'cli') {
+    cc_native_assert($case === 'valid', 'Unexpected CLI fixture case.');
+    if (! defined('CHAPCLICK_UPDATE_PRERELEASE')) {
+        define('CHAPCLICK_UPDATE_PRERELEASE', true);
+    }
+    delete_site_transient('chapclick_release_v1_preview');
+    delete_site_transient('update_plugins');
+    wp_update_plugins();
+    $offered = get_site_transient('update_plugins');
+    cc_native_assert(($offered->response[$plugin]->new_version ?? null) === $version, 'CLI fixture discovery failed.');
+    add_action('shutdown', static function () use (&$downloads) {
+        cc_native_assert($downloads > 0, 'CLI command did not fetch the verified package.');
+        delete_site_transient('chapclick_release_v1_preview');
+        delete_site_transient('update_plugins');
+    });
+    return;
+}
+
+$injected = false;
+$failAfterInstall = static function ($response, $extra) use ($plugin, $target, &$injected) {
+    if (($extra['plugin'] ?? null) !== $plugin || is_wp_error($response)) {
+        return $response;
+    }
+    // Prove the new files actually reached the destination before asking core to restore its backup.
+    cc_native_verify_zip($target);
+    $injected = true;
+    return new WP_Error('chapclick_fixture_post_install', 'Disposable post-install failure');
+};
 try {
     delete_site_transient('chapclick_release_v1_stable');
     delete_site_transient('chapclick_release_v1_preview');
@@ -175,7 +210,27 @@ try {
     $offered = get_site_transient('update_plugins');
     cc_native_assert(($offered->response[$plugin]->new_version ?? null) === $version, 'Core update discovery failed.');
     cc_native_assert(($offered->response[$plugin]->package ?? null) === $packageUrl, 'Core update URL mismatch.');
+    if ($case === 'valid') {
+        // Test WordPress's actual automatic-update decision, not a ChapClick-specific substitute.
+        $auto = new WP_Automatic_Updater();
+        $previous = get_site_option('auto_update_plugins', []);
+        try {
+            update_site_option('auto_update_plugins', []);
+            cc_native_assert(! $auto->should_update('plugin', $offered->response[$plugin], WP_PLUGIN_DIR), 'Automatic update forced while opted out.');
+            update_site_option('auto_update_plugins', [$plugin]);
+            cc_native_assert($auto->should_update('plugin', $offered->response[$plugin], WP_PLUGIN_DIR), 'Native automatic opt-in not honored.');
+            $offer = clone $offered->response[$plugin];
+            $offer->requires_php = '99.0';
+            cc_native_assert(! $auto->should_update('plugin', $offer, WP_PLUGIN_DIR), 'Incompatible automatic update accepted.');
+        } finally {
+            update_site_option('auto_update_plugins', $previous);
+        }
+        echo "Native automatic-update opt-in/out and compatibility decision verified.\n";
+    }
     $mode = $case;
+    if ($case === 'post-install') {
+        add_filter('upgrader_post_install', $failAfterInstall, 100, 2);
+    }
     $skin = new Automatic_Upgrader_Skin();
     $upgrader = new Plugin_Upgrader($skin);
     $results = $upgrader->bulk_upgrade([$plugin]);
@@ -183,11 +238,14 @@ try {
     if ($case === 'valid') {
         cc_native_assert(is_array($result) && $downloads > 0, 'Native package replacement failed: ' . implode(' / ', $skin->get_upgrade_messages()));
         cc_native_verify_zip($target);
+    } elseif ($case === 'post-install') {
+        cc_native_assert($injected && $downloads > 0 && is_wp_error($result) && $result->get_error_code() === 'chapclick_fixture_post_install', 'Expected injected failure after installing verified files.');
     } else {
         cc_native_assert(is_wp_error($result) && $result->get_error_code() === 'chapclick_update_verification_failed', 'Expected verification denial before replacement: ' . $case);
     }
     echo "Native core upgrader case passed ($case).\n";
 } finally {
+    remove_filter('upgrader_post_install', $failAfterInstall, 100);
     remove_filter('pre_http_request', $mock, 10);
     delete_site_transient('chapclick_release_v1_stable');
     delete_site_transient('chapclick_release_v1_preview');

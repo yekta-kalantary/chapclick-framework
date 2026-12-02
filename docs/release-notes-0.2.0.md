@@ -11,3 +11,5 @@
 - Add guarded GitHub release automation and verified update metadata. Add native GitHub update discovery and package verification, stable default and explicit preview opt-in. Install this first updater-capable version manually; actual public release/native upgrade validation is pending Phase 06.3.
 
 - Phase 06.3 adds exact-package native upgrade, failure and rollback integration gates. CI results and actual tagged GitHub transport acceptance must be recorded before release; no public publication is implied.
+
+- Follow-up gates exercise WP-CLI update, core auto-update decision, post-install failure rollback and repository relocation denial on disposable installations. Final-head CI and actual public release/staging evidence required.
