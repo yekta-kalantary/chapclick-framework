@@ -51,11 +51,16 @@ mkdir -p "$work/wp-content/mu-plugins"
 cp "$root/tests/Integration/observer.php" "$work/wp-content/mu-plugins/chapclick-test-observer.php"
 
 CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
+wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 CHAPCLICK_SMOKE_MODE=incompatible wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 wp plugin deactivate chapclick-demo-plugin chapclick-demo-addon
 wp plugin deactivate chapclick-framework
+# Test data was created only on the disposable CI site.
+addon_key="chapclick_s_$(printf %s chapclick-demo-addon:settings | sha256sum | cut -d ' ' -f1)"
+wp option get "$addon_key" --format=json | grep -q Independent
+wp option delete "$addon_key"
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
 if wp plugin is-active chapclick-framework; then
     echo "Framework remained active after deactivation." >&2

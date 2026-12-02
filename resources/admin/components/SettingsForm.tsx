@@ -1,0 +1,147 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Input, Textarea, Select, Switch } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { fieldError, visible, project, type Field, type FieldValue, type Node, type Schema } from "@/contracts/schema";
+import type { Bootstrap } from "@/contracts/bootstrap";
+import { settingsRequest, SettingsError } from "@/lib/settings-client";
+
+type Messages = Bootstrap["messages"];
+interface RenderProps {
+  values: ReadonlyMap<string, FieldValue>;
+  change: (name: string, value: FieldValue) => void;
+  messages: Messages;
+  errors: ReadonlyMap<string, string>;
+}
+
+function FieldControl({ field, values, change, messages, errors }: RenderProps & { field: Field }) {
+  const id = useId();
+  if (!visible(field, values)) return null;
+  const value = values.get(field.name) ?? null;
+  const localError = fieldError(field, value);
+  const error = errors.get(field.name) ?? (localError ? messages[localError] : null);
+  const describedBy = [field.description ? id + "-description" : "", error ? id + "-error" : ""].filter(Boolean).join(" ") || undefined;
+  const required = field.type !== "toggle" && field.required;
+  const props = { id, "aria-describedby": describedBy, "aria-invalid": !!error, "aria-required": required };
+  return (
+    <div className="cc-field" data-field={field.name}>
+      <label htmlFor={id} className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</label>
+      {field.type === "toggle" ? (
+        <Switch {...props} checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
+      ) : field.type === "select" ? (
+        <Select {...props} value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value || null)}>
+          <option value="">{messages.choose}</option>
+          {field.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
+      ) : field.type === "textarea" ? (
+        <Textarea {...props} value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value)} />
+      ) : (
+        <Input {...props} type="text" value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value)} />
+      )}
+      {field.description && <p id={id + "-description"} className="cc-field-help">{field.description}</p>}
+      {error && <p id={id + "-error"} className="cc-field-error" aria-live="polite">{error}</p>}
+    </div>
+  );
+}
+
+function RenderNodes({ nodes, ...props }: RenderProps & { nodes: Node[] }) {
+  return <>{nodes.map((node, index) => {
+    if (node.type === "section") {
+      return <fieldset key={index} className="cc-form-section"><legend>{node.label}</legend><RenderNodes nodes={node.children} {...props} /></fieldset>;
+    }
+    if (node.type === "grid") {
+      return <div key={index} className="cc-form-grid" data-columns={node.columns}><RenderNodes nodes={node.children} {...props} /></div>;
+    }
+    return <FieldControl key={node.name} field={node} {...props} />;
+  })}</>;
+}
+
+export function SettingsForm({ config }: { config: Bootstrap }) {
+  const [document, setDocument] = useState<{ schema: Schema; values: Map<string, FieldValue> } | null>(null);
+  const [draft, setDraft] = useState<Map<string, FieldValue>>(new Map());
+  const [errors, setErrors] = useState<Map<string, string>>(new Map());
+  const [status, setStatus] = useState("");
+  const [blocked, setBlocked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const request = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let active = true;
+    void settingsRequest(config, "GET", controller.signal).then((result) => {
+      if (!active) return;
+      setDocument(result);
+      setDraft(new Map(result.values));
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setBlocked(true);
+      setStatus(error instanceof SettingsError ? error.message : config.messages.failed);
+    }).finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      request.current?.abort();
+      request.current = null;
+    };
+  }, [config]);
+
+  if (!document) return (
+    <p role={blocked ? "alert" : "status"}>{blocked ? status + " " + config.messages.reload : config.messages.loading}</p>
+  );
+  const current = project(document.schema.nodes, draft, document.values);
+  const change = (name: string, value: FieldValue) => {
+    setDraft((old) => new Map(old).set(name, value));
+    setErrors(new Map());
+    setStatus("");
+  };
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || blocked || !document) return;
+    setSaving(true);
+    setStatus(config.messages.saving);
+    setErrors(new Map());
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    const liveConfig = { ...config, schema: document.schema };
+    try {
+      const result = await settingsRequest(liveConfig, "PUT", controller.signal, current.active);
+      if (request.current !== controller) return;
+      setDocument(result);
+      setDraft(new Map(result.values));
+      setStatus(config.messages.saved);
+    } catch (error: unknown) {
+      if (request.current !== controller) return;
+      if (error instanceof SettingsError && error.status === 422) {
+        setErrors(error.fields);
+        setStatus(error.message);
+      } else {
+        // A write may already have committed. Require reload rather than replay it.
+        setBlocked(true);
+        setStatus((error instanceof SettingsError ? error.message : config.messages.failed) + " " + config.messages.reload);
+      }
+    } finally {
+      clearTimeout(timer);
+      if (request.current === controller) {
+        request.current = null;
+        setSaving(false);
+      }
+    }
+  }
+
+  return (
+    <form className="cc-form-preview" data-chapclick-settings-form="" noValidate onSubmit={(event) => void save(event)}>
+      <p className="cc-preview-notice">{config.messages.preview}</p>
+      <fieldset className="cc-settings-controls" disabled={saving || blocked}>
+        <RenderNodes nodes={document.schema.nodes} values={current.values} change={change} messages={config.messages} errors={errors} />
+        <div className="cc-form-actions">
+          <Button type="submit">{saving ? config.messages.saving : config.messages.save}</Button>
+          <Button variant="outline" onClick={() => { setDraft(new Map(document.values)); setErrors(new Map()); setStatus(""); }}>{config.messages.reset}</Button>
+        </div>
+      </fieldset>
+      <p role="status" aria-live="polite" className="cc-settings-status">{status}</p>
+    </form>
+  );
+}
