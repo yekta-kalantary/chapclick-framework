@@ -38,6 +38,9 @@ jobs:
           - php: "8.3"
             wp: "6.9"
             mode: rollback
+          - php: "8.3"
+            wp: "6.9"
+            mode: cache
     services:
       mysql:
         image: mysql:8.4
@@ -52,6 +55,15 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=12
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -60,7 +72,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip
+          extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip, redis
           tools: composer:2.11.3
           coverage: none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -98,11 +110,14 @@ jobs:
           WP_DB_PASSWORD: chapclick_ci_only
           CHAPCLICK_WP_VERSION: ${{ matrix.wp }}
           CHAPCLICK_TEST_MODE: ${{ matrix.mode }}
+          CI_REDIS_PORT: ${{ job.services.redis.ports[6379] }}
         run: |
           if [ "$CHAPCLICK_TEST_MODE" = multisite ]; then
             bash scripts/wordpress-multisite.sh
           elif [ "$CHAPCLICK_TEST_MODE" = rollback ]; then
             CHAPCLICK_ROLLBACK_ZIP="$RUNNER_TEMP/chapclick-previous/build/chapclick-framework-admin-ui.zip" bash scripts/wordpress-smoke.sh
+          elif [ "$CHAPCLICK_TEST_MODE" = cache ]; then
+            CHAPCLICK_REDIS_PORT="$CI_REDIS_PORT" bash scripts/wordpress-smoke.sh
           else
             bash scripts/wordpress-smoke.sh
           fi
