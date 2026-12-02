@@ -131,7 +131,10 @@ final class OptionStore implements MigrationStore
         }
         $site = get_current_blog_id();
         // MySQL lock names are at most 64 characters, scoped to server/database/table/page.
-        $name = 'cc:' . substr(hash('sha256', DB_NAME . ':' . $wpdb->options . ':' . $id->optionKey()), 0, 61);
+        if (! defined('DB_NAME')) {
+            throw new MigrationException('lock_busy');
+        }
+        $name = 'cc:' . substr(hash('sha256', (string) constant('DB_NAME') . ':' . $wpdb->options . ':' . $id->optionKey()), 0, 61);
         $acquired = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $name));
         if ((string) $acquired !== '1') {
             throw new MigrationException('lock_busy');

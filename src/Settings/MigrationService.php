@@ -116,7 +116,6 @@ final class MigrationService
         return new MigrationResult($dryRun ? 'planned' : 'migrated', $from, $target, $target - $from, $dryRun);
     }
 
-    /** @phpstan-assert array<string, string|bool|null> $values */
     private function checkShape(mixed $values): void
     {
         if (! is_array($values) || count($values) > 200) {
