@@ -12,6 +12,7 @@ on:
       - "feat/phase-07-settings-reader"
       - "feat/phase-07-2-migrations"
       - "feat/phase-06-1-github-release"
+      - "feat/phase-06-2-github-updater"
   pull_request:
     branches:
       - main
@@ -22,6 +23,7 @@ on:
       - feat/phase-05-hardening-sdk
       - feat/phase-06-release-engineering
       - feat/phase-07-settings-reader
+      - feat/phase-06-1-github-release
   workflow_dispatch:
 
 permissions:

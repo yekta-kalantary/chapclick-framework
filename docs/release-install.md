@@ -11,7 +11,7 @@ This is an installation candidate, not an announcement of a public release. The 
 
 ## Updates and rollback
 
-Manual verified ZIP replacement only. Update URI: false avoids accidental WordPress.org slug-based updates; there is no automatic updater. Use the same backup and staging process before replacing files. Incompatibility requires review or a matching consumer migration, not deleting options. Deactivation and replacement do not intentionally delete consumer settings. See docs/developer/upgrade-rollback.md in the matching source archive.
+For 0.2.0-alpha.4 and later, a first-party GitHub updater candidate is included. Manually install the first updater-capable ZIP. Stable channel by default; preview opt-in via CHAPCLICK_UPDATE_PRERELEASE=true in wp-config.php. Native update discovery requires the active canonical plugin and ZipArchive. Earlier packages use Update URI: false and manual replacement only. Full update hardening remains pending. Use the same backup and staging process before replacing files. Incompatibility requires review or a matching consumer migration, not deleting options. Deactivation and replacement do not intentionally delete consumer settings. See docs/developer/upgrade-rollback.md in the matching source archive.
 
 ## Source and notices
 

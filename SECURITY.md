@@ -24,3 +24,6 @@ SettingsRuntime is a read-only API for installed trusted PHP, not a user authori
 
 ## Explicit migrations (0.2.0-alpha.2)
 MigrationRuntime requires a logged-in user with registered page capability; no automatic migration or new HTTP entry. Registered callbacks are trusted PHP and must be pure. Maintenance window and backup required; advisory lock only coordinates framework writers on a compatible single primary database. No blanket guarantee after uncertain writes; inspect and restore from verified backup if necessary. See docs/contracts/migrations.md.
+
+## GitHub updater (alpha.4 candidate)
+The updater trusts the configured GitHub repository over HTTPS and requires API asset digests plus package identity/manifest checks. This is not a separate publisher signature or protection from hostile installed PHP. Use the canonical plugin path, ZipArchive and native WordPress update authorization. No credentials sent by updater or arbitrary repository URL accepted. See docs/phase-06-2.md for limitations and remaining release gates.

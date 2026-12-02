@@ -22,4 +22,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 
 | [0012](0012-tagged-releases.md) | Explicit tagged release of tested main candidate | Implementation candidate |
 
+| [0013](0013-github-updater.md) | First-party verified native updates | Implemented candidate; validation pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

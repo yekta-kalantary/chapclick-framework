@@ -3,12 +3,12 @@
 /**
  * Plugin Name: ChapClick WordPress Development Framework
  * Description: Shared development runtime for WordPress plugins and themes.
- * Version: 0.2.0-alpha.3
+ * Version: 0.2.0-alpha.4
  * Requires at least: 6.9
  * Requires PHP: 8.3
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Update URI: false
+ * Update URI: https://github.com/yekta-kalantary/chapclick-framework
  * Text Domain: chapclick-framework
  */
 
@@ -39,6 +39,7 @@ if (! defined('ABSPATH')) {
 
         if ($autoloadReady) {
             \Chapclick\Bootstrap\Lifecycle::attach();
+            (new \Chapclick\Update\WordPressUpdater(__FILE__))->attach();
             return;
         }
 

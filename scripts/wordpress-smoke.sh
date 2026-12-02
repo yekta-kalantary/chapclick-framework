@@ -85,6 +85,8 @@ CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php"
 wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/settings-reader.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/migrations.php" --user=chapclick-admin
+CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
+CHAPCLICK_UPDATE_MODE=preview CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
 CHAPCLICK_SMOKE_MODE=missing wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
 CHAPCLICK_SMOKE_MODE=incompatible wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin --skip-plugins=chapclick-framework
