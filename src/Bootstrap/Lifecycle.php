@@ -6,6 +6,8 @@ namespace Chapclick\Bootstrap;
 
 use Chapclick\Admin\AdminMenu;
 use Chapclick\Admin\AdminScreens;
+use Chapclick\Assets\AdminAssets;
+use Chapclick\Assets\Manifest;
 use Chapclick\Core\FrameworkRuntime;
 use Chapclick\Core\ModuleRegistry;
 
@@ -39,8 +41,16 @@ final class Lifecycle
         $this->registry = new ModuleRegistry();
         $this->runtime = new FrameworkRuntime($this->registry);
 
-        $menu = new AdminMenu($this->registry, new AdminScreens());
+        $screens = new AdminScreens();
+        $directory = dirname(__DIR__, 2);
+        $assets = new AdminAssets(
+            $screens,
+            new Manifest($directory . '/dist'),
+            $directory . '/chapclick-framework.php'
+        );
+        $menu = new AdminMenu($this->registry, $screens, $assets);
         add_action('admin_menu', [$menu, 'register']);
+        add_action('admin_enqueue_scripts', [$assets, 'enqueue']);
     }
 
     public function collect(): void

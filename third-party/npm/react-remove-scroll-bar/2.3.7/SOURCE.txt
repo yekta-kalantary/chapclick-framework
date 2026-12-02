@@ -1,0 +1,3 @@
+Package: react-remove-scroll-bar@2.3.7
+Source: https://github.com/theKashey/react-remove-scroll-bar/blob/8ca9ba5ea52de03308fe8ced94f7b159a44d28ff/LICENSE
+Source package.json at the same commit declares version 2.3.7 and MIT.
