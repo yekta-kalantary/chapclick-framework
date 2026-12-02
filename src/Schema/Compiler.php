@@ -24,6 +24,16 @@ final class Compiler
         $this->fields = [];
         $this->count = 0;
         $result = $this->nodes($nodes, 1);
+        $this->validateConditions();
+        $json = json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false || strlen($json) > self::MAX_BYTES) {
+            throw new RegistrationException('schema_too_large');
+        }
+        return $result;
+    }
+
+    private function validateConditions(): void
+    {
         foreach (array_keys($this->fields) as $name) {
             $seen = [];
             $cursor = $name;
@@ -44,11 +54,6 @@ final class Compiler
                 $cursor = $target;
             }
         }
-        $json = json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($json === false || strlen($json) > self::MAX_BYTES) {
-            throw new RegistrationException('schema_too_large');
-        }
-        return $result;
     }
 
     /** @return list<array<string, mixed>> */
@@ -122,7 +127,7 @@ final class Compiler
             $field['required'] = $required;
         }
         if ($type === 'text' || $type === 'textarea') {
-            $max = $node['maxLength'] ?? 4096;
+            $max = array_key_exists('maxLength', $node) ? $node['maxLength'] : 4096;
             if (! is_int($max) || $max < 1 || $max > 4096) {
                 throw new RegistrationException('invalid_max_length');
             }
