@@ -11,6 +11,7 @@ on:
       - "feat/phase-06-release-engineering"
       - "feat/phase-07-settings-reader"
       - "feat/phase-07-2-migrations"
+      - "feat/phase-06-1-github-release"
   pull_request:
     branches:
       - main

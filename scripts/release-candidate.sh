@@ -61,5 +61,5 @@ npm audit --json > "$out/npm-all-audit.json" || {
     npm --version
     python3 --version
 } > "$out/BUILD-TOOLS.txt"
-(cd "$out" && sha256sum -- "$name.zip" "$name-source.tar.gz" BUILD-INFO.json BUILD-TOOLS.txt DEPENDENCIES.json THIRD-PARTY-NOTICES.txt RELEASE-NOTES.md npm-runtime-audit.json npm-all-audit.json composer-audit.json > SHA256SUMS && sha256sum --check SHA256SUMS)
+python3 scripts/release_bundle.py prepare "$out" "$version" "$commit"
 echo "Prepared candidate $version; publication requires separate maintainer approval."

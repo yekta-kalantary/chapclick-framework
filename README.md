@@ -1,6 +1,6 @@
 # ChapClick WordPress Development Framework
 
-**Phase 07.2 — Settings Migration Engine (0.2.0-alpha.2, unreleased)**
+**Phase 06.1 — GitHub Release Automation (0.2.0-alpha.3 candidate)**
 
 ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
 
@@ -29,9 +29,9 @@ This branch adds a private React admin runtime with shadcn-derived components, s
 | Hooks | `chapclick/…` |
 | Asset handles | `chapclick-…` |
 | CSS scope / utility prefix | `[data-chapclick-root]` / `cc` |
-| First release | `0.1.0` |
+| Current candidate | `0.2.0-alpha.3` |
 
-Identifiers are proposed, not reserved. The public documentation is in English to serve an international developer audience. Development is hosted in this repository. No release has been published. The hosting repository may be transferred without changing the product identifiers.
+Identifiers are proposed, not reserved. The public documentation is in English to serve an international developer audience. Development is hosted in this repository. See [tagged release workflow](docs/phase-06-1.md) for publication and [release/update plan](docs/release-update-plan.md) for future native updates. The hosting repository may be transferred without changing the product identifiers.
 
 ## Distribution constraint
 
