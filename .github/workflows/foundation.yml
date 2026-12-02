@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - "feat/phase-02-admin-ui"
+      - "feat/phase-03-schema-forms"
   pull_request:
     branches:
       - main
       - feat/phase-01-foundation
+      - feat/phase-02-admin-ui
   workflow_dispatch:
 
 permissions:

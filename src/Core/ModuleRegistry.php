@@ -6,6 +6,7 @@ namespace Chapclick\Core;
 
 use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
+use Chapclick\Schema\Compiler;
 
 /** @internal */
 final class ModuleRegistry
@@ -96,7 +97,7 @@ final class ModuleRegistry
             if (preg_match('/\A[a-zA-Z0-9_-]{1,128}\z/', $capability) !== 1) {
                 throw new RegistrationException('invalid_capability');
             }
-            if ($version < 1) {
+            if ($version < 1 || $version > 9007199254740991) {
                 throw new RegistrationException('invalid_settings_version');
             }
             if (
@@ -111,12 +112,8 @@ final class ModuleRegistry
             ) {
                 throw new RegistrationException('invalid_page_schema');
             }
-            // Phase 01 deliberately accepts empty schema only. Phase 03 owns fields.
-            if (($schema['nodes'] ?? null) !== []) {
-                throw new RegistrationException('unsupported_schema');
-            }
-
-            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version);
+            $nodes = (new Compiler())->compile($schema['nodes'] ?? null);
+            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version, $nodes);
         }
 
         return $staged;

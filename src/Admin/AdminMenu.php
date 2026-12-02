@@ -50,6 +50,7 @@ final class AdminMenu
             $direction = is_rtl() ? 'rtl' : 'ltr';
             $bootstrap = wp_json_encode([
                 'version' => 1,
+                'schema' => $page->schema(),
                 'module' => $page->module,
                 'page' => $page->id,
                 'title' => $page->title,
@@ -65,8 +66,13 @@ final class AdminMenu
                     'dialogDescription' => __('Settings are not saved yet. This preview verifies the shared UI engine.', 'chapclick-framework'),
                     'close' => __('Close', 'chapclick-framework'),
                     'error' => __('The ChapClick interface could not be loaded.', 'chapclick-framework'),
+                    'preview' => __('Form preview — changes are not saved.', 'chapclick-framework'),
+                    'reset' => __('Reset preview', 'chapclick-framework'),
+                    'required' => __('This field is required.', 'chapclick-framework'),
+                    'length' => __('The value is too long.', 'chapclick-framework'),
+                    'choose' => __('Choose an option', 'chapclick-framework'),
                 ],
-            ]);
+            ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
             echo '<div id="' . esc_attr($page->slug()) . '" data-chapclick-root="" data-module="'
                 . esc_attr($page->module) . '" data-page="' . esc_attr($page->id) . '" dir="'
                 . esc_attr($direction) . '">';

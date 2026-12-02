@@ -1,0 +1,275 @@
+{
+  "input": [
+    {
+      "type": "section",
+      "label": "General",
+      "children": [
+        {
+          "type": "grid",
+          "columns": 2,
+          "children": [
+            {
+              "type": "text",
+              "name": "site_name",
+              "label": "Site name",
+              "required": true,
+              "maxLength": 5,
+              "default": "ایران"
+            },
+            {
+              "type": "toggle",
+              "name": "enabled",
+              "label": "Enabled",
+              "default": true
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "name": "mode",
+          "label": "Mode",
+          "options": [
+            {
+              "value": "basic",
+              "label": "Basic"
+            },
+            {
+              "value": "advanced",
+              "label": "Advanced"
+            }
+          ],
+          "default": "basic",
+          "visibleWhen": {
+            "field": "enabled",
+            "equals": true
+          }
+        },
+        {
+          "type": "textarea",
+          "name": "description",
+          "label": "Description",
+          "visibleWhen": {
+            "field": "mode",
+            "equals": "advanced"
+          }
+        }
+      ]
+    }
+  ],
+  "compiled": {
+    "schemaVersion": 1,
+    "settingsVersion": 1,
+    "module": "fixture",
+    "page": "settings",
+    "title": "Fixture",
+    "nodes": [
+      {
+        "type": "section",
+        "label": "General",
+        "children": [
+          {
+            "type": "grid",
+            "columns": 2,
+            "children": [
+              {
+                "type": "text",
+                "name": "site_name",
+                "label": "Site name",
+                "required": true,
+                "maxLength": 5,
+                "default": "ایران"
+              },
+              {
+                "type": "toggle",
+                "name": "enabled",
+                "label": "Enabled",
+                "default": true
+              }
+            ]
+          },
+          {
+            "type": "select",
+            "name": "mode",
+            "label": "Mode",
+            "required": false,
+            "options": [
+              {
+                "value": "basic",
+                "label": "Basic"
+              },
+              {
+                "value": "advanced",
+                "label": "Advanced"
+              }
+            ],
+            "default": "basic",
+            "visibleWhen": {
+              "field": "enabled",
+              "equals": true
+            }
+          },
+          {
+            "type": "textarea",
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "maxLength": 4096,
+            "default": "",
+            "visibleWhen": {
+              "field": "mode",
+              "equals": "advanced"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "invalid": [
+    {
+      "reason": "duplicate_field",
+      "nodes": [
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "A",
+          "default": false
+        },
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "B",
+          "default": true
+        }
+      ]
+    },
+    {
+      "reason": "unknown_condition_field",
+      "nodes": [
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "A",
+          "default": false,
+          "visibleWhen": {
+            "field": "missing",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "reason": "condition_cycle",
+      "nodes": [
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "A",
+          "default": false,
+          "visibleWhen": {
+            "field": "b",
+            "equals": true
+          }
+        },
+        {
+          "type": "toggle",
+          "name": "b",
+          "label": "B",
+          "default": true,
+          "visibleWhen": {
+            "field": "a",
+            "equals": false
+          }
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "A",
+          "default": false
+        },
+        {
+          "type": "toggle",
+          "name": "b",
+          "label": "B",
+          "default": true,
+          "visibleWhen": {
+            "field": "a",
+            "equals": "true"
+          }
+        }
+      ]
+    },
+    {
+      "reason": "duplicate_select_option",
+      "nodes": [
+        {
+          "type": "select",
+          "name": "a",
+          "label": "A",
+          "required": false,
+          "default": null,
+          "options": [
+            {
+              "value": "x",
+              "label": "X"
+            },
+            {
+              "value": "x",
+              "label": "Y"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "text",
+          "name": "a",
+          "label": "A",
+          "required": false,
+          "maxLength": 1,
+          "default": "😀😀"
+        }
+      ]
+    },
+    {
+      "reason": "unknown_schema_property",
+      "nodes": [
+        {
+          "type": "toggle",
+          "name": "a",
+          "label": "A",
+          "default": true,
+          "script": "alert(1)"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_grid_columns",
+      "nodes": [
+        {
+          "type": "grid",
+          "columns": 4,
+          "children": []
+        }
+      ]
+    },
+    {
+      "reason": "unsupported_schema",
+      "nodes": [
+        {
+          "type": "unknown",
+          "name": "a",
+          "label": "A",
+          "default": ""
+        }
+      ]
+    }
+  ]
+}
