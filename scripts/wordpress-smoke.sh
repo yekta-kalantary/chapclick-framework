@@ -104,6 +104,10 @@ if [[ -n "${CHAPCLICK_ROLLBACK_ZIP:-}" ]]; then
     CHAPCLICK_ROLLBACK_MODE=new wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
     echo "Candidate ZIP downgrade and re-upgrade preserved consumer settings."
 fi
+if [[ -n "${CHAPCLICK_NATIVE_PRIOR_ZIP:-}" ]]; then
+    source "$root/scripts/native-upgrade.sh"
+    cc_native_upgrade single
+fi
 wp plugin deactivate chapclick-demo-plugin chapclick-demo-addon
 wp plugin deactivate chapclick-framework
 # Test data was created only on the disposable CI site.
