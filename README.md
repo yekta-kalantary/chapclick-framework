@@ -1,10 +1,10 @@
 # ChapClick WordPress Development Framework
 
-**Phase 02 — Admin UI candidate (unreleased)**
+**Phase 03 — Schema & Forms candidate (unreleased)**
 
 ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
 
-This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Forms, schema compilation, REST and persistence remain future work; the current demo supports empty schemas only. No release or compatibility result is implied. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
+This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Phase 03 adds built-in PHP builders and a schema-driven React form preview; REST and persistence remain future work. No release or compatibility result is implied. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
 
 ## Start here
 

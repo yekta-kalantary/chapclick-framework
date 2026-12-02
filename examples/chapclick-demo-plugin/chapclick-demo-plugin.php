@@ -22,7 +22,7 @@ if (! defined('ABSPATH')) {
         if (
             ! $runtime instanceof \Chapclick\Contracts\Runtime
             || ! is_callable([$runtime, 'supportsApi'])
-            || ! $runtime->supportsApi('1.0.0', '2.0.0')
+            || ! $runtime->supportsApi('1.1.0', '2.0.0')
         ) {
             return;
         }
@@ -34,7 +34,26 @@ if (! defined('ABSPATH')) {
                     ->title(__('Demo Plugin', 'chapclick-demo-plugin'))
                     ->capability('manage_options')
                     ->settingsVersion(1)
-                    ->schema([])
+                    ->schema([
+                        \Chapclick\Layouts\Section::make(__('General settings', 'chapclick-demo-plugin'))->schema([
+                            \Chapclick\Layouts\Grid::make(2)->schema([
+                                \Chapclick\Fields\TextInput::make('site_name')
+                                    ->label(__('Site name', 'chapclick-demo-plugin'))
+                                    ->required()->maxLength(120)->default('ChapClick'),
+                                \Chapclick\Fields\Toggle::make('enabled')
+                                    ->label(__('Enabled', 'chapclick-demo-plugin'))->default(true),
+                            ]),
+                            \Chapclick\Fields\Select::make('mode')
+                                ->label(__('Mode', 'chapclick-demo-plugin'))
+                                ->options([
+                                    'basic' => __('Basic', 'chapclick-demo-plugin'),
+                                    'advanced' => __('Advanced', 'chapclick-demo-plugin'),
+                                ])->default('basic')->visibleWhen('enabled', true),
+                            \Chapclick\Fields\Textarea::make('description')
+                                ->label(__('Description', 'chapclick-demo-plugin'))
+                                ->maxLength(300)->visibleWhen('mode', 'advanced'),
+                        ]),
+                    ])
             );
             $registered = true;
         } catch (\Chapclick\Contracts\RegistrationException $exception) {

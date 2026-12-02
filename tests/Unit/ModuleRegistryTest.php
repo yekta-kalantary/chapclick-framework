@@ -183,14 +183,14 @@ final class ModuleRegistryTest extends TestCase
         yield 'capability' => ['vendor-first', self::page()->capability(''), 'invalid_capability'];
         yield 'version' => ['vendor-first', self::page()->settingsVersion(0), 'invalid_settings_version'];
         yield 'title' => ['vendor-first', self::page()->title(' '), 'invalid_page_schema'];
-        yield 'schema' => ['vendor-first', self::page()->schema([['type' => 'text']]), 'unsupported_schema'];
+        yield 'schema' => ['vendor-first', self::page()->schema([['type' => 'unknown']]), 'unsupported_schema'];
     }
 
     public function testVersionRangeIsInclusiveExclusiveAndFailClosed(): void
     {
-        self::assertSame('1.0.0', $this->runtime->apiVersion());
+        self::assertSame('1.1.0', $this->runtime->apiVersion());
         self::assertTrue($this->runtime->supportsApi('1.0.0', '2.0.0'));
-        self::assertFalse($this->runtime->supportsApi('1.0.1', '2.0.0'));
+        self::assertFalse($this->runtime->supportsApi('1.1.1', '2.0.0'));
         self::assertFalse($this->runtime->supportsApi('0.9.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('1.0.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('^1.0', '2.0.0'));

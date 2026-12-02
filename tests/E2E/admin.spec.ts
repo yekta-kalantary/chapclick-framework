@@ -116,3 +116,40 @@ test("RTL locale and narrow viewport use the same local portal", async ({ page }
   await expect(dialog).toHaveCount(0);
   await expect(button).toBeFocused();
 });
+
+
+test("schema-driven controls, conditional visibility, validation and reset", async ({ page }) => {
+  await login(page, "chapclick-admin");
+  await goToAdmin(page, adminPath("chapclick-demo-plugin"));
+  const form = page.locator("[data-chapclick-form-preview]");
+  await expect(form).toBeVisible();
+  const name = form.getByLabel("Site name");
+  const enabled = form.getByRole("switch", { name: "Enabled" });
+  const mode = form.getByLabel("Mode");
+  await expect(name).toHaveValue("ChapClick");
+  await expect(enabled).toBeChecked();
+  await expect(mode).toHaveValue("basic");
+  await expect(form.getByLabel("Description")).toHaveCount(0);
+  await mode.selectOption("advanced");
+  await form.getByLabel("Description").fill("Transient preview");
+  await mode.selectOption("basic");
+  await expect(form.getByLabel("Description")).toHaveCount(0);
+  await mode.selectOption("advanced");
+  await expect(form.getByLabel("Description")).toHaveValue("Transient preview");
+  await enabled.uncheck();
+  await expect(mode).toHaveCount(0);
+  await enabled.check();
+  await expect(mode).toHaveValue("advanced");
+  await name.fill("");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await name.fill("😀".repeat(121));
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await name.fill("Updated");
+  await expect(name).toHaveAttribute("aria-invalid", "false");
+  await form.getByRole("button", { name: "Reset preview" }).click();
+  await expect(name).toHaveValue("ChapClick");
+  await expect(mode).toHaveValue("basic");
+  await name.fill("Not saved");
+  await page.reload();
+  await expect(page.locator("[data-chapclick-form-preview]").getByLabel("Site name")).toHaveValue("ChapClick");
+});

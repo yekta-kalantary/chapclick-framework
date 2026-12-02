@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 02 Admin UI candidate
+## Unreleased — Phase 03 Schema & Forms candidate
+
+- Add built-in text, textarea, toggle, select, section and grid builders and bounded PHP compiler.
+- Introduce additive API 1.1.0, immutable canonical schema snapshot, strict TS decoder, conditional form preview, reset and accessible validation messages.
+- Add shared fixtures, unit tests and browser form tests. No persistence yet.
+
+## Phase 02 Admin UI candidate
 
 - Add local React/TypeScript/Vite runtime, root-scoped Tailwind styles and adapted shadcn Button, Card and Dialog.
 - Resolve manifest and enqueue only on authorized owned admin screens; missing assets keep a safe PHP fallback.

@@ -11,7 +11,7 @@ use Chapclick\Contracts\Runtime;
 /** @internal */
 final class FrameworkRuntime implements Runtime
 {
-    private const API_VERSION = '1.0.0';
+    private const API_VERSION = '1.1.0';
 
     /** @var list<string> */
     private array $diagnostics = [];
