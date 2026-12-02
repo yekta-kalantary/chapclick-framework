@@ -59,6 +59,25 @@ final class ModuleRegistryTest extends TestCase
         self::assertNull($screens->page('index.php'));
     }
 
+    public function testScopedRegistryFailsClosedUntilOriginalSiteRestored(): void
+    {
+        $site = 1;
+        $registry = new ModuleRegistry(static function () use (&$site): bool {
+            return $site === 1;
+        });
+        $registry->open();
+        $registry->register('vendor-first', self::page());
+        $registry->freeze();
+        self::assertNotNull($registry->findPage('vendor-first', 'settings'));
+        $site = 2;
+        self::assertFalse($registry->hasModule('vendor-first'));
+        self::assertNull($registry->findPage('vendor-first', 'settings'));
+        self::assertSame([], $registry->pages());
+        $site = 1;
+        self::assertTrue($registry->hasModule('vendor-first'));
+        self::assertNotNull($registry->findPage('vendor-first', 'settings'));
+    }
+
     public function testDuplicateModuleDoesNotReplaceOriginal(): void
     {
         $this->registry->open();
@@ -183,14 +202,14 @@ final class ModuleRegistryTest extends TestCase
         yield 'capability' => ['vendor-first', self::page()->capability(''), 'invalid_capability'];
         yield 'version' => ['vendor-first', self::page()->settingsVersion(0), 'invalid_settings_version'];
         yield 'title' => ['vendor-first', self::page()->title(' '), 'invalid_page_schema'];
-        yield 'schema' => ['vendor-first', self::page()->schema([['type' => 'text']]), 'unsupported_schema'];
+        yield 'schema' => ['vendor-first', self::page()->schema([['type' => 'unknown']]), 'unsupported_schema'];
     }
 
     public function testVersionRangeIsInclusiveExclusiveAndFailClosed(): void
     {
-        self::assertSame('1.0.0', $this->runtime->apiVersion());
+        self::assertSame('1.1.0', $this->runtime->apiVersion());
         self::assertTrue($this->runtime->supportsApi('1.0.0', '2.0.0'));
-        self::assertFalse($this->runtime->supportsApi('1.0.1', '2.0.0'));
+        self::assertFalse($this->runtime->supportsApi('1.1.1', '2.0.0'));
         self::assertFalse($this->runtime->supportsApi('0.9.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('1.0.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('^1.0', '2.0.0'));

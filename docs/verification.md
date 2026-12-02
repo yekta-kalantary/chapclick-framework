@@ -31,3 +31,6 @@ Reviewed 2026-12-01. These sources justify platform constraints; design choices 
 ## Test matrix plan (not executed)
 
 PHP 8.3 + WP 6.9 minimum pair mandatory. Test minimum WP with newer supported PHP and latest stable WP with minimum PHP; select currently supported combinations from official compatibility table at implementation. Test clean and upgraded database, persistent cache, multisite site-local mode, plain and pretty permalinks, active theme and two consumers, missing/incompatible framework, RTL/LTR, major modern browsers, security failure paths. Record exact versions and pass/fail in release notes; do not infer support from declared minimums.
+
+## Phase 05 matrix update (2026-12-02)
+Minimum PHP 8.3/WP 6.9 remains mandatory. Added PHP 8.4 with WP 6.9, PHP 8.3 with WP 7.1.5 (official stable release: https://wordpress.org/news/2026/11/wordpress-7-1-5-release/), network-active multisite, and Playwright WebKit jobs. See docs/phase-05.md for scope and pending gates; record CI results before claiming compatibility.

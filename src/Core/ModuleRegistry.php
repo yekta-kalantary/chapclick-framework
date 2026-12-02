@@ -6,6 +6,8 @@ namespace Chapclick\Core;
 
 use Chapclick\Contracts\PageDefinition;
 use Chapclick\Contracts\RegistrationException;
+use Chapclick\Schema\Compiler;
+use Closure;
 
 /** @internal */
 final class ModuleRegistry
@@ -17,9 +19,19 @@ final class ModuleRegistry
     private bool $frozen = false;
     private bool $registering = false;
 
+    /** @param (Closure(): bool)|null $siteScope */
+    public function __construct(private readonly ?Closure $siteScope = null)
+    {
+    }
+
+    public function isCurrentSite(): bool
+    {
+        return $this->siteScope === null || ($this->siteScope)();
+    }
+
     public function open(): void
     {
-        if ($this->frozen || $this->open) {
+        if (! $this->isCurrentSite() || $this->frozen || $this->open) {
             throw new RegistrationException('registration_closed');
         }
         $this->open = true;
@@ -69,7 +81,7 @@ final class ModuleRegistry
 
     private function requireRegistrationOpen(): void
     {
-        if (! $this->open || $this->frozen) {
+        if (! $this->isCurrentSite() || ! $this->open || $this->frozen) {
             throw new RegistrationException('registration_closed');
         }
     }
@@ -96,7 +108,7 @@ final class ModuleRegistry
             if (preg_match('/\A[a-zA-Z0-9_-]{1,128}\z/', $capability) !== 1) {
                 throw new RegistrationException('invalid_capability');
             }
-            if ($version < 1) {
+            if ($version < 1 || $version > 9007199254740991) {
                 throw new RegistrationException('invalid_settings_version');
             }
             if (
@@ -111,25 +123,29 @@ final class ModuleRegistry
             ) {
                 throw new RegistrationException('invalid_page_schema');
             }
-            // Phase 01 deliberately accepts empty schema only. Phase 03 owns fields.
-            if (($schema['nodes'] ?? null) !== []) {
-                throw new RegistrationException('unsupported_schema');
-            }
-
-            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version);
+            $nodes = (new Compiler())->compile($schema['nodes'] ?? null);
+            $staged[$id] = new RegisteredPage($module, $id, $title, $capability, $version, $nodes);
         }
 
         return $staged;
     }
 
+    public function findPage(string $module, string $page): ?RegisteredPage
+    {
+        return $this->frozen && $this->isCurrentSite() ? ($this->modules[$module][$page] ?? null) : null;
+    }
+
     public function hasModule(string $id): bool
     {
-        return isset($this->modules[$id]);
+        return $this->isCurrentSite() && isset($this->modules[$id]);
     }
 
     /** @return list<RegisteredPage> */
     public function pages(): array
     {
+        if (! $this->isCurrentSite()) {
+            return [];
+        }
         $pages = [];
         foreach ($this->modules as $modulePages) {
             foreach ($modulePages as $page) {

@@ -10,6 +10,11 @@ use Chapclick\Assets\AdminAssets;
 use Chapclick\Assets\Manifest;
 use Chapclick\Core\FrameworkRuntime;
 use Chapclick\Core\ModuleRegistry;
+use Chapclick\Core\RegisteredPage;
+use Chapclick\Rest\SettingsController;
+use Chapclick\Settings\SettingsService;
+use Chapclick\Settings\ValueValidator;
+use Chapclick\Storage\OptionStore;
 
 /** @internal Explicit composition root. */
 final class Lifecycle
@@ -38,7 +43,10 @@ final class Lifecycle
         if ($this->runtime !== null) {
             return;
         }
-        $this->registry = new ModuleRegistry();
+        // switch_to_blog() does not load the target site's active consumers.
+        $siteId = get_current_blog_id();
+        $scope = static fn (): bool => get_current_blog_id() === $siteId;
+        $this->registry = new ModuleRegistry($scope);
         $this->runtime = new FrameworkRuntime($this->registry);
 
         $screens = new AdminScreens();
@@ -46,8 +54,20 @@ final class Lifecycle
         $assets = new AdminAssets(
             $screens,
             new Manifest($directory . '/dist'),
-            $directory . '/chapclick-framework.php'
+            $directory . '/chapclick-framework.php',
+            $scope
         );
+        $settings = new SettingsService(
+            new OptionStore(),
+            new ValueValidator(static fn (string $value, bool $multiline): string => $multiline
+                ? sanitize_textarea_field($value)
+                : sanitize_text_field($value)),
+            static fn (RegisteredPage $page): bool => $scope() && is_user_logged_in() && current_user_can($page->capability)
+        );
+        $controller = new SettingsController($this->registry, $settings);
+        add_action('rest_api_init', [$controller, 'register']);
+        add_filter('rest_post_dispatch', [$controller, 'noStore'], 10, 3);
+
         $menu = new AdminMenu($this->registry, $screens, $assets);
         add_action('admin_menu', [$menu, 'register']);
         add_action('admin_enqueue_scripts', [$assets, 'enqueue']);

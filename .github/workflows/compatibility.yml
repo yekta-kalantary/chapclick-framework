@@ -1,0 +1,123 @@
+name: Compatibility matrix
+
+on:
+  push:
+    branches:
+      - "feat/phase-05-hardening-sdk"
+  pull_request:
+    branches:
+      - main
+      - feat/phase-04-rest-storage
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: PHP ${{ matrix.php }} / WP ${{ matrix.wp }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: "8.4"
+            wp: "6.9"
+            mode: single
+          - php: "8.3"
+            wp: "7.1.5"
+            mode: single
+          - php: "8.3"
+            wp: "6.9"
+            mode: multisite
+          - php: "8.3"
+            wp: "6.9"
+            mode: rollback
+          - php: "8.3"
+            wp: "6.9"
+            mode: cache
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: chapclick_ci_only
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip, redis
+          tools: composer:2.11.3
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.23.5"
+      - name: Locked build
+        run: |
+          php -v
+          npm install --global npm@11.21.1 --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          composer install --prefer-dist --no-interaction --no-progress
+          composer test
+          npm run build
+          composer package
+          (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
+      - name: Build exact prior candidate for rollback
+        if: ${{ matrix.mode == 'rollback' }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/chapclick-previous" 3673e86b3b800ab2d003d497b2e70bd8bb7c2474
+          cd "$RUNNER_TEMP/chapclick-previous"
+          npm ci --no-audit --no-fund
+          npm run build
+          composer package
+          (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
+      - name: Verified WP-CLI
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          echo "ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c  $RUNNER_TEMP/wp-cli.phar" | sha256sum --check
+      - name: WordPress integration
+        env:
+          WP_CLI_PHAR: ${{ runner.temp }}/wp-cli.phar
+          WP_DB_HOST: 127.0.0.1:${{ job.services.mysql.ports[3306] }}
+          WP_DB_NAME: wordpress
+          WP_DB_USER: root
+          WP_DB_PASSWORD: chapclick_ci_only
+          CHAPCLICK_WP_VERSION: ${{ matrix.wp }}
+          CHAPCLICK_TEST_MODE: ${{ matrix.mode }}
+          CI_REDIS_PORT: ${{ job.services.redis.ports[6379] }}
+        run: |
+          if [ "$CHAPCLICK_TEST_MODE" = multisite ]; then
+            bash scripts/wordpress-multisite.sh
+          elif [ "$CHAPCLICK_TEST_MODE" = rollback ]; then
+            CHAPCLICK_ROLLBACK_ZIP="$RUNNER_TEMP/chapclick-previous/build/chapclick-framework-admin-ui.zip" bash scripts/wordpress-smoke.sh
+          elif [ "$CHAPCLICK_TEST_MODE" = cache ]; then
+            CHAPCLICK_REDIS_PORT="$CI_REDIS_PORT" bash scripts/wordpress-smoke.sh
+          else
+            bash scripts/wordpress-smoke.sh
+          fi

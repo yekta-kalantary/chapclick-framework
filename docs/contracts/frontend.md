@@ -1,6 +1,6 @@
 # Frontend and asset contract (draft 2 — Phase 02 candidate)
 
-Implemented subset and verification gates: [Phase 02](../phase-02.md). The future form renderer, REST URL/nonce, storage and public renderer SDK are not implemented. Bootstrap v1 carries IDs, title, locale, direction and PHP-localized messages only. PostCSS scopes all emitted selectors in addition to utility prefix; the build verifies the result. `dist/manifest.json` is the production manifest.
+Implemented subset and verification gates: [Phase 02](../phase-02.md). The Phase 04 candidate implements the built-in renderer, REST URL/nonce and site-local persistence. Public renderer SDK is not implemented. Bootstrap v1 carries IDs, title, locale, direction, canonical schema, endpoint, nonce and PHP-localized messages. PostCSS scopes all emitted selectors in addition to utility prefix; the build verifies the result. `dist/manifest.json` is the production manifest.
 
 ## Runtime choice
 
@@ -22,3 +22,6 @@ Use semantic labels, accessible errors, keyboard navigation, focus restoration, 
 ## JS extension policy
 
 Public renderer SDK not part of MVP. Built-in registry is internal. Future independent renderer assets must share one ChapClick-owned React instance (or use a non-React adapter boundary); they must not bundle their own React and then call hooks in ChapClick's renderer tree. Define version negotiation, module loading, asset integrity and failure isolation before exposing a public registration API.
+
+## Phase 04 transport
+See [Phase 04](../phase-04.md). Typed fetch client uses same-origin only and denies redirects; GET and PUT have 20s abort deadline, no replay of writes. UI disables during load/save, canonical response replaces baseline, field messages are plain text. No React Hook Form or TanStack Query dependency: native controlled form state remains sufficient.

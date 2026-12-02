@@ -1,6 +1,26 @@
 # Changelog
 
-## Unreleased — Phase 02 Admin UI candidate
+## Unreleased — Phase 05 Hardening & Developer SDK candidate
+
+- Bind registry and settings authorization to the bootstrapped site; reject switched-context operations.
+- Bound malformed stored documents and prevent overlapping browser save requests.
+- Add multisite integration and newer PHP/WP compatibility matrix, WebKit browser coverage, consumer quickstart and rollback runbook.
+- No new dependencies or public API changes. Verification and review required before release.
+
+## Phase 04 REST & Storage candidate
+
+- Add capability-protected REST GET/PUT, strict request shape, version and size guards and localized errors.
+- Add site-local option store, canonical validation and hidden-field retention, no-op and reread semantics, migration-required guard.
+- Connect React forms to real load/save with nonce, server errors, discard and canonical response handling.
+- Add pure service, WordPress integration and real browser transport tests. No new dependencies; no public release.
+
+## Phase 03 Schema & Forms candidate
+
+- Add built-in text, textarea, toggle, select, section and grid builders and bounded PHP compiler.
+- Introduce additive API 1.1.0, immutable canonical schema snapshot, strict TS decoder, conditional form preview, reset and accessible validation messages.
+- Add shared fixtures, unit tests and browser form tests. No persistence yet.
+
+## Phase 02 Admin UI candidate
 
 - Add local React/TypeScript/Vite runtime, root-scoped Tailwind styles and adapted shadcn Button, Card and Dialog.
 - Resolve manifest and enqueue only on authorized owned admin screens; missing assets keep a safe PHP fallback.

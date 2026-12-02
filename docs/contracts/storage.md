@@ -1,4 +1,4 @@
-# Storage contract (draft 1)
+# Storage contract (draft 2 — Phase 04 candidate)
 
 MVP stores one site-local option per module/page. Storage identity is derived solely from validated registered IDs, not user-supplied keys. Key: `chapclick_s_` + `sha256(module + ":" + page)` as lowercase hex. IDs exclude colon so identity encoding is unambiguous. PHP and tests use identical algorithm. Option value:
 
@@ -29,3 +29,8 @@ interface SettingsStore
 - Changing persisted field name/type/removing a field requires a consumer-owned migration, tests, backup/rollback instructions. Adding optional fields can be handled by defaults only if compatibility policy explicitly permits it.
 - Deactivate/reinstall preserves settings. Framework uninstall does not delete consumer-owned options. Consumer uninstall owns its data policy and may use a documented cleanup helper in a later release; never delete wildcard options from other consumers.
 - Site-local scope only. Network settings, meta adapters and custom tables deferred. No passwords/secrets in MVP, no encryption claims.
+
+## Implemented details
+The interface and readonly identity/document objects reside in Chapclick\\Contracts; the adapter is internal and not a public extension API. update_option creates a missing option with autoload disabled. Canonical arrays sorted by key for equality, preserving false and null. Distinct sentinel detects absence; malformed existing values return storage_failed. Missing known keys receive normalized defaults in memory (additive fields allowed); unknown persisted keys or version mismatch require migration, never deletion. Noncanonical stored text is treated as storage failure, not silently resanitized. Canonical JSON values are bounded to 250,000 bytes in addition to the 256 KiB raw request limit. No-op skips writes, including autoload changes to previously existing options. Readback equality is not a transaction/CAS or protection against arbitrary WordPress option filters. See [Phase 04](../phase-04.md).
+
+Phase 05 candidate: registry and settings authorization are scoped to the site that bootstrapped the runtime; switch_to_blog() does not confer access to a different site's registry. Stored values exceeding 200 fields or 250,000 canonical JSON bytes fail closed. See ADR 0008.

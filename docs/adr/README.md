@@ -12,4 +12,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 | [0006](0006-scope.md) | Vertical slice first, no speculative abstractions | Proposed |
 | [0007](0007-foundation-contract-correction.md) | Resolve impossible getter/setter signatures | Proposed; Phase 01 PR |
 
+| [0008](0008-site-scope.md) | Bootstrap-site registry and storage scope | Implemented candidate; review pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

@@ -1,6 +1,6 @@
-# Public PHP API contract (draft 2 — Foundation)
+# Public PHP API contract (draft 3 — Schema candidate)
 
-The Runtime, PageDefinition, RegistrationException and empty Page builder are implemented by the Phase 01 candidate; no release exists. Fields in the full example are future Phase 03 capabilities. The getter signature correction is recorded in ADR 0007. API contract version `1.0.0` is separate from product version `0.1.0`. Pre-1.0 product may refine draft contracts; publish changes and consumer migrations.
+The Runtime, PageDefinition, RegistrationException, Page builder and built-in field/layout builders are implemented in the Phase 03 candidate; no release exists. The getter signature correction is recorded in ADR 0007. API contract version `1.1.0` is separate from product version `0.1.0`. Pre-1.0 product may refine draft contracts; publish changes and consumer migrations.
 
 ## Consumer registration
 
@@ -21,7 +21,7 @@ use Chapclick\Fields\Toggle;
 
 add_action('chapclick/register', static function ($runtime): void {
     if (! $runtime instanceof Runtime || ! is_callable([$runtime, 'supportsApi'])
-        || ! $runtime->supportsApi('1.0.0', '2.0.0')) {
+        || ! $runtime->supportsApi('1.1.0', '2.0.0')) {
         return;
     }
     try {
@@ -43,7 +43,7 @@ add_action('chapclick/register', static function ($runtime): void {
 });
 ```
 
-`registerModule` is atomic per call. Register all pages for a module in one call; repeated module IDs are rejected, not merged. Registration is permitted only while `chapclick/register` is being dispatched. In Foundation, only an empty node list is accepted; explicit title, capability and positive settingsVersion are mandatory. Builders are mutable before registration; registry copies/freezes validated definitions to prevent later mutation. Public facade exposes read-only API version and status for diagnostics, not the DI container.
+`registerModule` is atomic per call. Register all pages for a module in one call; repeated module IDs are rejected, not merged. Registration is permitted only while `chapclick/register` is being dispatched. The compiler accepts built-in field/layout builders and equivalent declarative arrays; explicit title, capability and positive settingsVersion are mandatory. Builders are mutable before registration; registry copies/freezes validated definitions to prevent later mutation. Public facade exposes read-only API version and status for diagnostics, not the DI container.
 
 ```php
 namespace Chapclick\Contracts;
@@ -80,6 +80,11 @@ interface PageDefinition
 
 MVP: built-in fields only, consumers compose public builders. Later SDK: `FieldTypeDefinition` supplies a unique `vendor:type`, server normalizer/validator and schema descriptor; matching browser renderer uses a versioned registration API. Only locally installed trusted plugin assets may register. No user-supplied JavaScript, PHP callbacks in serialized JSON, global mutable renderer overrides, or remote script loading. Freeze extension registry before schema compilation. Public extension ABI is deferred until React dependency and loading-order spikes pass; do not implement a speculative npm SDK in 0.1.
 
-## Foundation implementation limits
+## Phase 03 schema builders
 
-The Phase 01 candidate accepts only empty node lists. Nonempty schema is rejected as unsupported until the schema compiler is implemented. Capabilities are 1–128 ASCII letters, digits, underscores or hyphens; titles must be valid nonblank UTF-8 of at most 1024 bytes. Runtime version ranges use three-component stable versions, with inclusive minimum and exclusive maximum. These limits are provisional and must be reviewed before a stable release. Use the independent demo plugin and theme for the implemented API only. The draft's complete form example is a future contract, not executable in Phase 01.
+- `Chapclick\\Fields\\TextInput::make(name)`, `Textarea::make(name)`: label, description, required(bool=true), maxLength(int), default(string), visibleWhen(field, value).
+- `Toggle::make(name)`: label, description, default(bool), visibleWhen; false is valid.
+- `Select::make(name)`: label, description, options(array of value => label), required, default(?string), visibleWhen. Numeric PHP keys are converted to strings; empty option keys are not permitted.
+- `Chapclick\\Layouts\\Section::make(label)` and `Grid::make(columns)`: schema(array of nodes).
+
+The public PageDefinition::toSchema() is a definition tree accepted by the registry (may contain NodeDefinition builders), not the browser wire projection. The compiler snapshots scalar-only data, bounds nested definitions, and rejects invalid definitions atomically. NodeDefinition is a composition contract, not an external field-renderer SDK: unsupported types/keys are rejected. Consumers using new builders must check API range 1.1.0–<2.0.0. Empty pages and existing API 1.0-compatible consumers still work. Runtime version ranges use stable three-component versions. The Phase 04 candidate persists registered page values via internal REST and Options API. The public builder API remains 1.1.0; no public PHP settings-reader contract or custom store API yet.

@@ -22,7 +22,7 @@ if (! defined('ABSPATH')) {
         if (
             ! $runtime instanceof \Chapclick\Contracts\Runtime
             || ! is_callable([$runtime, 'supportsApi'])
-            || ! $runtime->supportsApi('1.0.0', '2.0.0')
+            || ! $runtime->supportsApi('1.1.0', '2.0.0')
         ) {
             return;
         }
@@ -34,7 +34,11 @@ if (! defined('ABSPATH')) {
                     ->title(__('Demo Add-on', 'chapclick-demo-addon'))
                     ->capability('manage_options')
                     ->settingsVersion(1)
-                    ->schema([])
+                    ->schema([
+                    \Chapclick\Fields\TextInput::make('site_name')
+                        ->label(__('Site name', 'chapclick-demo-addon'))
+                        ->default('Add-on')->maxLength(120),
+                ])
             );
             $registered = true;
         } catch (\Chapclick\Contracts\RegistrationException $exception) {

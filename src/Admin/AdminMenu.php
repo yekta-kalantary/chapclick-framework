@@ -7,6 +7,7 @@ namespace Chapclick\Admin;
 use Chapclick\Assets\AdminAssets;
 use Chapclick\Core\ModuleRegistry;
 use Chapclick\Core\RegisteredPage;
+use Chapclick\Rest\SettingsController;
 
 /** @internal */
 final class AdminMenu
@@ -22,7 +23,7 @@ final class AdminMenu
 
     public function register(): void
     {
-        if ($this->registered || ! $this->registry->isFrozen() || is_network_admin()) {
+        if ($this->registered || ! $this->registry->isCurrentSite() || ! $this->registry->isFrozen() || is_network_admin()) {
             return;
         }
         $this->registered = true;
@@ -45,11 +46,14 @@ final class AdminMenu
 
     public function render(RegisteredPage $page): void
     {
-        if (current_user_can($page->capability) && ! is_network_admin()) {
+        if ($this->registry->isCurrentSite() && current_user_can($page->capability) && ! is_network_admin()) {
             echo '<div class="wrap"><h1>' . esc_html($page->title) . '</h1>';
             $direction = is_rtl() ? 'rtl' : 'ltr';
             $bootstrap = wp_json_encode([
                 'version' => 1,
+                'schema' => $page->schema(),
+                'endpoint' => SettingsController::url($page),
+                'nonce' => wp_create_nonce('wp_rest'),
                 'module' => $page->module,
                 'page' => $page->id,
                 'title' => $page->title,
@@ -62,11 +66,22 @@ final class AdminMenu
                     'page' => __('Page', 'chapclick-framework'),
                     'openDialog' => __('Runtime details', 'chapclick-framework'),
                     'dialogTitle' => __('About this runtime', 'chapclick-framework'),
-                    'dialogDescription' => __('Settings are not saved yet. This preview verifies the shared UI engine.', 'chapclick-framework'),
+                    'dialogDescription' => __('Settings are stored locally for this registered page.', 'chapclick-framework'),
                     'close' => __('Close', 'chapclick-framework'),
                     'error' => __('The ChapClick interface could not be loaded.', 'chapclick-framework'),
+                    'preview' => __('Changes are saved only when you select Save settings.', 'chapclick-framework'),
+                    'reset' => __('Discard changes', 'chapclick-framework'),
+                    'save' => __('Save settings', 'chapclick-framework'),
+                    'saving' => __('Saving settings…', 'chapclick-framework'),
+                    'saved' => __('Settings saved.', 'chapclick-framework'),
+                    'loading' => __('Loading settings…', 'chapclick-framework'),
+                    'reload' => __('Reload this page before continuing.', 'chapclick-framework'),
+                    'failed' => __('The request failed. Check your connection and reload before retrying.', 'chapclick-framework'),
+                    'required' => __('This field is required.', 'chapclick-framework'),
+                    'length' => __('The value is too long.', 'chapclick-framework'),
+                    'choose' => __('Choose an option', 'chapclick-framework'),
                 ],
-            ]);
+            ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
             echo '<div id="' . esc_attr($page->slug()) . '" data-chapclick-root="" data-module="'
                 . esc_attr($page->module) . '" data-page="' . esc_attr($page->id) . '" dir="'
                 . esc_attr($direction) . '">';

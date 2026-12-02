@@ -1,4 +1,4 @@
-# UI schema contract (draft 1)
+# UI schema contract (draft 2 — Phase 03 candidate)
 
 Version: `1`; root contains module/page identity, settingsVersion, title and ordered nodes. Schema is a projection for rendering; server recompiles trusted definitions and never accepts schema or validation rules from the client. JSON-compatible scalars, arrays and objects only; no PHP closures, HTML, expressions or executable JS. Use JSON Schema Draft 2020-12 as a design notation if machine-readable validation is later added; this document specifies the initial subset, not a claim of full JSON Schema support.
 
@@ -36,3 +36,9 @@ Conditions: equality against one field using strict type comparison; field must 
 Proposed defensive limits: max 200 fields, nesting depth 8, max 500 select options, max 256 KiB serialized request; registration rejects definitions above limits, controller rejects oversized requests. Confirm limits in integration tests.
 
 Unsupported field type, version or duplicate name fails registration; frontend unknown type displays a safe error and disables save. Renderers must not use `dangerouslySetInnerHTML` for schema or values. New optional properties are additive; breaking changes require a new schema major and migration plan. Fixtures must be shared between PHP compiler tests and TypeScript decoder tests.
+
+## Implemented compiler and preview limits
+
+The PHP compiler and TS decoder share tests/Fixtures/schema-v1.json. Raw PHP node definitions accept builder objects and arrays; browser projection is canonical scalar JSON with explicit defaults, required flags and maxLength. Required text/select with an omitted default starts blank/null; explicit invalid defaults are rejected. Settings version must be a positive JavaScript-safe integer (up to 9007199254740991). Text maxLength defaults to 4096 and ranges 1–4096 code points; PHP PCRE Unicode length and JS Array.from agree for valid UTF-8. Required blank uses PHP trim's ASCII whitespace set (space, tab, LF, CR, NUL, VT). Labels and option labels are at most 1024 UTF-8 bytes, descriptions 4096 bytes, option values 256 bytes and nonblank. Max 400 total nodes, 200 fields, 8 levels, 500 options, 256 KiB serialized node list; cycles (including cyclic layout builder objects) are rejected. Unknown properties are rejected in this pre-release compiler; additive properties need coordinated decoder support before being emitted.
+
+Phase 04 replaces the preview with a real REST-backed form. The browser projects hidden controllers from the last canonical document and sends only visible values. Server resolves dependencies independently, preserves stored/default hidden values, validates types and normalizes text through WordPress sanitizers before required/length and conditions. If normalization makes an omitted field visible, return 422 rather than guess a value. Browser validation remains advisory. Unknown fields always rejected. No sensitive field types, HTML injection or executable expressions.

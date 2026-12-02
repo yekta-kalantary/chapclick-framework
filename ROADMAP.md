@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. Phase 01 candidate implementation has started. Phase 00 remains a design baseline; the technical proposals and test results require review before merge. See [development workflow](docs/development.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Phase 01 is merged; Phase 02 and 03 passed final CI and await maintainer review. Phase 04 is a stacked candidate; see [Phase 04](docs/phase-04.md). Phase 00 remains a design baseline; the technical proposals and test results require review before merge. See [development workflow](docs/development.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
