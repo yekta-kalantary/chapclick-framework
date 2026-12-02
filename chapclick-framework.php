@@ -3,11 +3,12 @@
 /**
  * Plugin Name: ChapClick WordPress Development Framework
  * Description: Shared development runtime for WordPress plugins and themes.
- * Version: 0.1.0-alpha.5
+ * Version: 0.1.0-rc.1
  * Requires at least: 6.9
  * Requires PHP: 8.3
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Update URI: false
  * Text Domain: chapclick-framework
  */
 

@@ -3,11 +3,14 @@ name: Compatibility matrix
 on:
   push:
     branches:
+      - main
       - "feat/phase-05-hardening-sdk"
+      - "feat/phase-06-release-engineering"
   pull_request:
     branches:
       - main
       - feat/phase-04-rest-storage
+      - feat/phase-05-hardening-sdk
   workflow_dispatch:
 
 permissions:

@@ -8,7 +8,7 @@ GitHub Releases: `chapclick-framework-0.1.0.zip` (proposed filename). Archive ro
 
 Official FAQ currently excludes framework/library-only plugins. Ask Plugin Review for eligibility guidance before preparing directory submission. No assumption of approval or policy exception. If not eligible, remain GitHub-only and reconsider distribution architecture only if directory availability is a hard product requirement. Do not create fake end-user features, auto-download frameworks, or use repository distribution to bypass policies. A genuine separately designed standalone product could be considered only if it independently meets guidelines and team approval.
 
-If approved, maintain separate release packaging profiles: directory package uses WordPress.org updates, readme metadata and SVN tag workflow; GitHub package uses a verified `Update URI` to prevent slug collisions. Do not include an external updater in the directory package. GitHub MVP uses manual updates; `Update URI` alone does not provide updates. Define migration between channels before enabling both, one active copy per site. Verify slug availability and trademark/name concerns before submission. The external update URI is deferred until the permanent distribution location is confirmed; keep repository ownership out of public API identifiers and runtime contracts.
+If approved, maintain separate release packaging profiles: directory package uses WordPress.org updates, readme metadata and SVN tag workflow; GitHub package uses a verified `Update URI` to prevent slug collisions. Do not include an external updater in the directory package. GitHub MVP uses manual updates; `Update URI` alone does not provide updates. Define migration between channels before enabling both, one active copy per site. Verify slug availability and trademark/name concerns before submission. Phase 06 uses Update URI: false for the manual GitHub/external build to avoid slug collisions while the permanent repository is undecided. This does not implement an updater; a directory build would need a separate approved profile. Keep repository ownership out of public API identifiers and runtime contracts.
 
 ## CI release gates
 
@@ -20,3 +20,6 @@ If approved, maintain separate release packaging profiles: directory package use
 ## License
 
 Framework GPL-2.0-or-later (user decision). Retain notices for all included dependencies and copied UI code; verify GPL compatibility for exact locked versions and assets. `LICENSE` contains the GPL v2 license text (from the GNU GPL section of the WordPress source license); the project grants version 2 or later. Plugin headers must declare the SPDX identifier. License text is not a substitute for dependency license audit.
+
+## Phase 06 candidate pipeline
+See [Phase 06](phase-06.md) for exact artifact contract, reproducibility gate and owner-controlled publication checklist. No automatic release or tag is created. The candidate artifact is not an approval to publish.

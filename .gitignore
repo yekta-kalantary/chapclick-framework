@@ -25,3 +25,7 @@ Thumbs.db
 /.vscode/
 
 /build/
+
+# Python build-verifier test cache
+__pycache__/
+*.pyc

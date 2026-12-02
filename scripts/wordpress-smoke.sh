@@ -94,7 +94,7 @@ if [[ -n "${CHAPCLICK_ROLLBACK_ZIP:-}" ]]; then
     CHAPCLICK_ROLLBACK_MODE=old wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
     wp plugin install "$root/build/chapclick-framework-admin-ui.zip" --force
     if ! wp plugin is-active chapclick-framework; then wp plugin activate chapclick-framework; fi
-    test "$(wp plugin get chapclick-framework --field=version)" = "0.1.0-alpha.5"
+    test "$(wp plugin get chapclick-framework --field=version)" = "$(sed -n 's/^ \* Version: //p' "$root/chapclick-framework.php")"
     CHAPCLICK_ROLLBACK_MODE=new wp eval-file "$root/tests/Integration/rollback.php" --user=chapclick-admin
     echo "Candidate ZIP downgrade and re-upgrade preserved consumer settings."
 fi

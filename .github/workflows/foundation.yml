@@ -8,6 +8,7 @@ on:
       - "feat/phase-03-schema-forms"
       - "feat/phase-04-rest-storage"
       - "feat/phase-05-hardening-sdk"
+      - "feat/phase-06-release-engineering"
   pull_request:
     branches:
       - main
@@ -15,6 +16,7 @@ on:
       - feat/phase-02-admin-ui
       - feat/phase-03-schema-forms
       - feat/phase-04-rest-storage
+      - feat/phase-05-hardening-sdk
   workflow_dispatch:
 
 permissions:
@@ -104,10 +106,17 @@ jobs:
       - name: PHPUnit and compatibility guard
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: composer test
+      - name: Package verifier tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests/Packaging -v
       - name: Package clean development ZIP
         id: package
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.frontend.outcome == 'success' }}
         run: composer package
+      - name: Independent reproducibility and candidate preparation
+        id: candidate
+        if: ${{ success() && steps.package.outcome == 'success' }}
+        run: bash scripts/release-candidate.sh
       - name: Download verified WP-CLI
         id: wpcli
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
@@ -195,6 +204,15 @@ jobs:
             build/chapclick-framework-admin-ui.zip.sha256
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload verified release candidate (not public release)
+        if: ${{ success() && steps.candidate.outcome == 'success' && steps.pretty.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: chapclick-release-candidate
+          path: build/candidate/
+          if-no-files-found: error
+          retention-days: 14
 
   unsupported-php:
     name: PHP 8.2 guard (unsupported runtime)
