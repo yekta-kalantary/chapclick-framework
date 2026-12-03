@@ -48,8 +48,11 @@ final class Compiler
                     throw new RegistrationException('unknown_condition_field');
                 }
                 $controller = $this->fields[$target];
-                if ($controller['type'] === 'multiselect' || ! $this->validValue($controller, $condition['equals'], false)
-                    || ($controller['type'] === 'color' && $condition['equals'] !== strtoupper($condition['equals']))) {
+                if (
+                    $controller['type'] === 'multiselect'
+                    || ! $this->validValue($controller, $condition['equals'], false)
+                    || ($controller['type'] === 'color' && $condition['equals'] !== strtoupper($condition['equals']))
+                ) {
                     throw new RegistrationException('invalid_condition_value');
                 }
                 $cursor = $target;

@@ -30,7 +30,10 @@ final readonly class SettingsSnapshot
         return array_key_exists($field, $this->values);
     }
 
-    /** @return string|bool|int|float|list<string>|null @throws SettingsReadException */
+    /**
+     * @return string|bool|int|float|list<string>|null
+     * @throws SettingsReadException
+     */
     public function get(string $field): string|bool|int|float|array|null
     {
         if (! $this->has($field)) {
@@ -59,7 +62,10 @@ final readonly class SettingsSnapshot
         return $value;
     }
 
-    /** @return list<string> @throws SettingsReadException */
+    /**
+     * @return list<string>
+     * @throws SettingsReadException
+     */
     public function getStringList(string $field): array
     {
         $value = $this->get($field);

@@ -7,7 +7,9 @@ namespace Chapclick\Schema;
 /** @internal Shared bounded value rules for schema, storage, migration and REST. */
 final class ExtendedRules
 {
-    /** A flat list only. The option schema supplies the stricter membership/order rule.
+    /**
+     * A flat list only. The option schema supplies the stricter membership/order rule.
+     *
      * @phpstan-assert-if-true list<string> $value
      */
     public static function stringList(mixed $value): bool
@@ -77,8 +79,10 @@ final class ExtendedRules
         if ($field['type'] === 'color') {
             return strtoupper($value);
         }
-        if (($field['min'] !== null && strcmp($value, $field['min']) < 0)
-            || ($field['max'] !== null && strcmp($value, $field['max']) > 0)) {
+        if (
+            ($field['min'] !== null && strcmp($value, $field['min']) < 0)
+            || ($field['max'] !== null && strcmp($value, $field['max']) > 0)
+        ) {
             return null;
         }
         return $value;
