@@ -61,3 +61,17 @@ For actionable missing/incompatible dependency notices and graceful operation, c
 - Add optional fields with defaults only when the schema's compatibility policy permits. Increment settingsVersion for incompatible changes; the current framework blocks mismatches rather than migrating automatically. See [storage contract](../contracts/storage.md).
 
 No public release exists until the release gates are approved.
+
+## API 1.4.0 advanced fields
+
+Inside an API-negotiated registration callback (supportsApi('1.4.0', '2.0.0')), add 
+
+```php
+\Chapclick\Fields\Number::make('quantity')->label('Quantity')->min(0)->max(100)->step(1)->default(0),
+\Chapclick\Fields\Email::make('contact')->label('Contact email'),
+\Chapclick\Fields\Url::make('website')->label('Website'),
+\Chapclick\Fields\Radio::make('mode')->options(['basic' => 'Basic', 'advanced' => 'Advanced'])->default('basic'),
+\Chapclick\Fields\Checkbox::make('enabled')->default(false),
+```
+
+Read numeric values with SettingsSnapshot::getNumber/getNullableNumber. Localize consumer labels; see [advanced fields](../phase-07-3-1.md) for precise validation, compatibility and migration rules.

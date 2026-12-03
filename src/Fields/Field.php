@@ -28,7 +28,7 @@ abstract class Field implements NodeDefinition
         return $this;
     }
 
-    public function visibleWhen(string $field, string|bool|null $equals): static
+    public function visibleWhen(string $field, string|bool|int|float|null $equals): static
     {
         $this->node['visibleWhen'] = ['field' => $field, 'equals' => $equals];
         return $this;

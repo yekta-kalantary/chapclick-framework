@@ -213,3 +213,57 @@ test("actual settings REST save, canonical reload, authorization and nonce", asy
     expect((await page.request.put(endpoint, { headers, data: initial })).status()).toBe(200);
   }
 });
+
+
+test("advanced scalar fields use native accessible controls and persist canonical JSON", async ({ page }) => {
+  await login(page, "chapclick-admin");
+  await goToAdmin(page, adminPath("advanced-fields-fixture"));
+  const form = page.locator("[data-chapclick-settings-form]");
+  const amount = form.getByRole("spinbutton", { name: "Amount" });
+  const enabled = form.getByRole("checkbox", { name: "Enabled" });
+  const accept = form.getByRole("checkbox", { name: "Accept terms" });
+  const website = form.getByLabel("Website");
+  const email = form.getByLabel("Email");
+  const { endpoint, nonce } = await credentials(page);
+  try {
+    await expect(amount).toBeVisible();
+    await amount.fill("");
+    await amount.pressSequentially("-0.5");
+    await expect(amount).toHaveValue("-0.5");
+    await expect(amount).toHaveAttribute("aria-invalid", "false");
+    await form.getByRole("button", { name: "Discard changes" }).click();
+    await expect(amount).toHaveValue("0");
+    await amount.fill("0.3");
+    await expect(amount).toHaveAttribute("aria-invalid", "true");
+    await amount.fill("0.5");
+    await expect(form.getByLabel("Detail")).toBeVisible();
+    await form.getByLabel("Detail").fill("Retain");
+    await enabled.check();
+    await email.fill("person@example.test");
+    await website.fill("javascript:alert(1)");
+    await accept.check();
+    await form.getByRole("radio", { name: "Advanced", exact: true }).check();
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.getByRole("status")).toHaveText("Review the fields.");
+    await website.fill("https://example.test/path");
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.getByRole("status")).toHaveText("Settings saved.");
+    await goToAdmin(page, adminPath("advanced-fields-fixture"));
+    await expect(amount).toHaveValue("0.5");
+    await expect(email).toHaveValue("person@example.test");
+    await expect(form.getByRole("radio", { name: "Advanced", exact: true })).toBeChecked();
+    const response = await page.request.get(endpoint, { headers: { "X-WP-Nonce": nonce } });
+    expect(response.status()).toBe(200);
+    expect((await response.json()).values.amount).toBe(0.5);
+    await enabled.uncheck();
+    await expect(email).toHaveCount(0);
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.getByRole("status")).toHaveText("Settings saved.");
+    await enabled.check();
+    await expect(email).toHaveValue("person@example.test");
+  } finally {
+    const response = await page.request.put(endpoint, { headers: { "X-WP-Nonce": nonce },
+      data: { schemaVersion: 1, settingsVersion: 2, values: { amount: 0, website: "", mode: "basic", enabled: false, accept: true } } });
+    expect(response.status()).toBe(200);
+  }
+});

@@ -79,6 +79,7 @@ final class AdminMenu
                     'failed' => __('The request failed. Check your connection and reload before retrying.', 'chapclick-framework'),
                     'required' => __('This field is required.', 'chapclick-framework'),
                     'length' => __('The value is too long.', 'chapclick-framework'),
+                    'invalidValue' => __('Invalid field value.', 'chapclick-framework'),
                     'choose' => __('Choose an option', 'chapclick-framework'),
                 ],
             ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

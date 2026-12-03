@@ -4,7 +4,7 @@ This is the durable cross-agent execution ledger for ChapClick Framework. Read w
 
 ## Baseline and status vocabulary
 
-Snapshot: main `fb2b6b749039280be598e394ba920267d8d645ac` (0.2.0-alpha.5, PHP API 1.3.0). [PR #12](https://github.com/yekta-kalantary/chapclick-framework/pull/12) merged, exact tested tree verified. No public GitHub Release was found. Next branch `feat/phase-06-3-live-release-acceptance` proposes 0.2.0-alpha.6 and read-only public release acceptance. Refresh live facts at every handoff.
+Snapshot: main `d4af6a8e984f0a86802dc62af80a654bedccf297` (public 0.2.0-alpha.6, PHP API 1.3.0). [PR #13](https://github.com/yekta-kalantary/chapclick-framework/pull/13) merged; exact tested tree verified. Both alpha.5 and alpha.6 published and live acceptance passed. Branch `feat/phase-07-3-1-advanced-fields` proposes 0.2.0-alpha.7 / PHP API 1.4.0. Refresh live facts at every handoff.
 
 - **Merged:** changes integrated in main or a verified dependency chain reaching main. Does not mean public release or complete acceptance.
 - **Verified:** explicit tests passed on a recorded SHA; no inference for future commits.
@@ -22,17 +22,17 @@ Snapshot: main `fb2b6b749039280be598e394ba920267d8d645ac` (0.2.0-alpha.5, PHP AP
 | 04 | REST, canonical validation, site-local storage | Merged [#4](https://github.com/yekta-kalantary/chapclick-framework/pull/4), [phase notes](phase-04.md) | Preserve capability, nonce, no-write, no-op, hidden/default behavior |
 | 05 | Hardening, SDK, compatibility matrix | Merged [#5](https://github.com/yekta-kalantary/chapclick-framework/pull/5), [phase notes](phase-05.md) | Keep multisite, Redis, rollback, dependency/license and browser gates |
 | 06.0 | Deterministic candidate ZIP and source | Merged [#6](https://github.com/yekta-kalantary/chapclick-framework/pull/6), [phase notes](phase-06.md) | Independent byte-identical build; no public publication implied |
-| 06.1 | Tagged GitHub releases | Merged [#9](https://github.com/yekta-kalantary/chapclick-framework/pull/9) / [#10](https://github.com/yekta-kalantary/chapclick-framework/pull/10), [workflow](phase-06-1.md) | Explicit release dispatch; exact tested main SHA and all permanent assets; no release observed |
-| 06.2 | Native GitHub updater | Merged [#11](https://github.com/yekta-kalantary/chapclick-framework/pull/11), [contract](phase-06-2.md) | Stable default, preview opt-in, exact verified ZIP; actual remote acceptance still open |
-| 06.3 | Native update and rollback hardening | Merged native candidate [#12](https://github.com/yekta-kalantary/chapclick-framework/pull/12), [phase notes](phase-06-3.md) | Complete remaining tasks below; do not mark fully accepted until public release/staging evidence exists |
+| 06.1 | Tagged GitHub releases | Merged [#9](https://github.com/yekta-kalantary/chapclick-framework/pull/9) / [#10](https://github.com/yekta-kalantary/chapclick-framework/pull/10), [workflow](phase-06-1.md) | Explicit release dispatch; exact tested main SHA and all permanent assets; alpha.5/6 published |
+| 06.2 | Native GitHub updater | Merged [#11](https://github.com/yekta-kalantary/chapclick-framework/pull/11), [contract](phase-06-2.md) | Stable default, preview opt-in, exact verified ZIP; actual remote prerelease acceptance passed |
+| 06.3 | Native update and rollback hardening | Merged native candidate [#12](https://github.com/yekta-kalantary/chapclick-framework/pull/12), [phase notes](phase-06-3.md) | PR #13 merged and live prerelease acceptance passed; stable-only gates tracked in #14 |
 | 07.1 | Trusted PHP settings reader / typed snapshot | Merged [#7](https://github.com/yekta-kalantary/chapclick-framework/pull/7), [contract](contracts/settings-reader.md) | Preserve read-only behavior and site isolation |
 | 07.2 | Explicit bounded settings migration | Merged [#8](https://github.com/yekta-kalantary/chapclick-framework/pull/8), [contract](contracts/migrations.md) | Preserve dry run, guarded commit, locking and source on error |
-| 07.3.1 | Number, Email, URL, Radio, Checkbox | Planned; wait for 06.3 gates | Define scalar types, null/default/required/range semantics, validators, builders, TS decoder, accessible renderers, fixtures and persistence/reader/migration tests |
+| 07.3.1 | Number, Email, URL, Radio, Checkbox | Implementation candidate; final CI required | [Phase 07.3.1](phase-07-3-1.md), shared fixtures, REST/reader/migration/browser regression gates |
 | 07.3.2 | Multi Select, Color, Date, Time, Slider | Planned; depends on 07.3.1 | Specify typed arrays/scalars, constraints, canonical formats, conditional behavior and round-trip tests |
 | 07.3.3 | Image, File, Gallery | Planned; depends on 07.3.2 | Native WP media integration, attachment IDs/types/capability/site ownership, asset scope, deletion and lifecycle tests |
 | 07.4+ | Layouts, Repeater, meta/field groups, tables/CRUD, renderer SDK | Planned; split into separate scoped ADRs/PRs | Decide contracts, storage scope, limits, authorization, compatibility and tests per feature; do not introduce password/secrets without separate security ADR |
 
-07.1/07.2 were merged before the release/update priority revision; do not redo them. The 07.3 branch is not proof of a merged feature. Do not resume 07.3 until 06.1–06.3 acceptance is recorded.
+07.1/07.2 were merged before the release/update priority revision; do not redo them. The 07.3 branch is not proof of a merged feature. 06.1–06.3 prerelease acceptance is recorded below. Stable-only gates remain open; proceed with 07.3.1 as a prerelease candidate.
 
 ## Active phase 06.3 — work ledger
 
@@ -46,7 +46,7 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 | U04 | Actual WP-CLI plugin update command | Verified on final PR #12 head using simulated GitHub transport |
 | U05 | Native automatic update opt-in/out and failure after extraction | Verified on final PR #12 head; live single-site acceptance automated in next candidate; network cron live staging remains open |
 | U06 | Repository relocation | Verified denial fixtures on final PR #12 head; actual bridge/move needs approved destination |
-| U07 | Permanent tagged prerelease pair and real GitHub transport | Read-only live acceptance workflow implemented in alpha.6 candidate; blocked on explicit release approval, exact main CI and publication of two versions |
+| U07 | Permanent tagged prerelease pair and real GitHub transport | Verified public alpha.5 → alpha.6; see evidence below |
 | U08 | Maintainer security/license review and stable version | Open; no stable publication until explicit signoff and all release/update gates |
 
 ## Release and merge invariants
@@ -64,8 +64,15 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 3. Implement and test without unrelated changes. Record exact commit, commands, run links, pass/fail/unrun and remaining risks.
 4. Update this ledger and phase notes before handoff; report whether branch, main and public release actually changed. A pending CI or unavailable deployment action remains open, never silently waived.
 
-## Latest merge and next action
+## Verified prerelease acceptance (2026-12-03)
 
-Final PR #12 head `306abb958b0bd2fd34bc966bc482e29f72615ddd`: [Framework PR](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996686642), [Framework push](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996679366), [Compatibility PR](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996686632), [Compatibility push](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996679353) all success (14 jobs). Merged tree equals tested tree. Public release not observed; main-only publisher requires alpha.5 approval/dispatch before advancing main to alpha.6, otherwise select a new explicitly approved pair. See [live release acceptance](live-release-acceptance.md). No field expansion merge until the release/update gates are recorded.
+- Public [v0.2.0-alpha.5](https://github.com/yekta-kalantary/chapclick-framework/releases/tag/v0.2.0-alpha.5) points to `fb2b6b749039280be598e394ba920267d8d645ac`; 185695-byte install ZIP SHA-256 `f50d50a6dfcf144dee0a7f5273e37c354c694d6b0210796dbcd1dde257312201`. [Publish run 47047084085](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047084085) passed.
+- Public [v0.2.0-alpha.6](https://github.com/yekta-kalantary/chapclick-framework/releases/tag/v0.2.0-alpha.6) points to `d4af6a8e984f0a86802dc62af80a654bedccf297`; 185770-byte install ZIP SHA-256 `4bda76f20eb9ae4468bc15c8d344ffec9a84de10433e362d8fcd0b0ce828388e`. [Publish run 47049314084](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47049314084) passed; exact-main CI [47047630055](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047630055) and [47047630002](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047630002) passed. Both releases contain all 12 uploaded assets.
+- [Live run 47048553000 attempt 3](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/attempts/3) succeeded on exact alpha.6 main. [Single-site job 144058669242](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/job/144058669242) and [multisite job 144058671141](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/job/144058671141) logs verify real GitHub download, native bulk and WP-CLI update, rollback, exact installed bytes/activation/registration/settings, no-update, and single-site scheduled opt-in/out plus real local fatal-error loopback. Attempts 1/2 failed closed on missing alpha.6 and unauthenticated API rate limit. No bypass or synthetic transport in successful acceptance.
+- Maintainer authorized prerelease expansion. [Issue #14](https://github.com/yekta-kalantary/chapclick-framework/issues/14) remains open for stable-only security/license signoff, reviewed repository relocation/bridge, and actual network cron staging. No stable publication or relocation is authorized. No live production-host tests are claimed.
 
-Exact alpha.5 main push CI is now verified: [Framework CI](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47041581386), [Compatibility](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47041581442), both success. Candidate artifact ID 15687939937 (observed unexpired; expires 2026-12-17T05:22:22Z). Public release requires explicit approval and existing workflow dispatch before main advances if alpha.5 is the first intended tag.
+## Current Phase 07.3.1 candidate
+
+Implement Number, Email, Url, Radio, Checkbox end-to-end, numeric values and typed getters, API negotiation, shared contract cases, WordPress integration and browser tests. No dependencies or settings identity changes. Candidate alpha.7 requires all final-head/current-base CI and review. Prior CI failures on intermediate head 17c3188498514ad47cd51bdc728da54e2ee93511: TypeScript unchecked RegExp capture, WPCS dynamic exception string and stale API version assertion; corrected in subsequent commits. No final-head pass claimed yet. No publish without approved exact-main release gate.
+
+Intermediate compatibility push [47120900883](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47120900883) on d919c57cd5db79ea7cf478de2c50a4fdfe03a0ef passed all five jobs; logs show 129 PHP tests / 421 assertions and actual advanced-field REST, typed options, reader, no-op/denied writes and migration in single/cache and both multisite sites. The later head adds native edit-buffer handling, localized invalidValue, scaled binary64 arithmetic and keyboard coverage; all final-head checks must be repeated. [PR #15](https://github.com/yekta-kalantary/chapclick-framework/pull/15) is draft.

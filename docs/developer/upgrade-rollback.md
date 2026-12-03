@@ -17,3 +17,5 @@
 
 ## Current limitations
 The 0.1 candidates do not have a general migration runner, automatic updater, atomic CAS or public settings-reader SDK. An automated candidate-to-candidate ZIP rollback exercise is configured in the Phase 05 matrix and requires a passing result. A Redis persistent object-cache integration job is configured and also requires a passing result before release. Validate the actual cache backend used by your own host. This is a runbook, not evidence that every scenario passed.
+
+API 1.4.0 adds numeric values and advanced field types. Upgrade the framework before enabling consumer definitions that require this API. A framework downgrade alone cannot reverse a consumer migration or numeric document. Back up the database, negotiate the API and use explicit consumer migrations; restore matching consumer code and data if rolling back. See [advanced fields](../phase-07-3-1.md).

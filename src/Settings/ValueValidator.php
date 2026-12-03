@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chapclick\Settings;
 
 use Closure;
+use Chapclick\Schema\ScalarRules;
 
 /** @internal The normalizer is supplied by the WordPress composition root. */
 final readonly class ValueValidator
@@ -16,17 +17,40 @@ final readonly class ValueValidator
 
     /**
      * @param array<string, mixed> $field
-     * @return string|bool|null
+     * @return string|bool|int|float|null
      */
-    public function normalize(array $field, mixed $value, bool $required): string|bool|null
+    public function normalize(array $field, mixed $value, bool $required): string|bool|int|float|null
     {
-        if ($field['type'] === 'toggle') {
+        if ($field['type'] === 'toggle' || $field['type'] === 'checkbox') {
             if (! is_bool($value)) {
                 throw new SettingsException('type');
             }
+            if ($required && ! $value) {
+                throw new SettingsException('required');
+            }
             return $value;
         }
-        if ($field['type'] === 'select') {
+        if ($field['type'] === 'number') {
+            if ($value === null) {
+                if ($required) {
+                    throw new SettingsException('required');
+                }
+                return null;
+            }
+            $error = ScalarRules::numberError($field, $value);
+            $scaled = ScalarRules::scaled($value);
+            if ($error === 'range') {
+                throw new SettingsException('range');
+            }
+            if ($error === 'step') {
+                throw new SettingsException('step');
+            }
+            if ($error !== null || $scaled === null) {
+                throw new SettingsException('type');
+            }
+            return ScalarRules::canonical($scaled);
+        }
+        if ($field['type'] === 'select' || $field['type'] === 'radio') {
             if ($value === null) {
                 if ($required) {
                     throw new SettingsException('required');
@@ -44,7 +68,15 @@ final readonly class ValueValidator
         if (! is_string($value) || preg_match('//u', $value) !== 1) {
             throw new SettingsException('type');
         }
-        $normalized = ($this->sanitize)($value, $field['type'] === 'textarea');
+        if (in_array($field['type'], ['email', 'url'], true)) {
+            // Reject malformed addresses instead of silently turning them into a different address.
+            if (! ScalarRules::format($field['type'], $value)) {
+                throw new SettingsException('format');
+            }
+            $normalized = $value;
+        } else {
+            $normalized = ($this->sanitize)($value, $field['type'] === 'textarea');
+        }
         if (preg_match('//u', $normalized) !== 1) {
             throw new SettingsException('type');
         }

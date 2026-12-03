@@ -1,10 +1,14 @@
-export type FieldValue = string | boolean | null;
+import { scaled, numberFits, formatFits } from "./scalar-rules";
+
+export type FieldValue = string | boolean | number | null;
 export interface Condition { field: string; equals: FieldValue }
 interface FieldBase { name: string; label: string; description?: string; visibleWhen?: Condition }
 export type Field =
-  | (FieldBase & { type: "text" | "textarea"; required: boolean; maxLength: number; default: string })
+  | (FieldBase & { type: "text" | "textarea" | "email" | "url"; required: boolean; maxLength: number; default: string })
   | (FieldBase & { type: "toggle"; default: boolean })
-  | (FieldBase & { type: "select"; required: boolean; options: { value: string; label: string }[]; default: string | null });
+  | (FieldBase & { type: "checkbox"; required: boolean; default: boolean })
+  | (FieldBase & { type: "number"; required: boolean; min: number | null; max: number | null; step: number | null; default: number | null })
+  | (FieldBase & { type: "select" | "radio"; required: boolean; options: { value: string; label: string }[]; default: string | null });
 export type Node = Field | { type: "section"; label: string; children: Node[] } | { type: "grid"; columns: number; children: Node[] };
 export interface Schema { schemaVersion: 1; settingsVersion: number; module: string; page: string; title: string; nodes: Node[] }
 
@@ -20,9 +24,11 @@ function text(v: unknown, limit: number, nonblank = true): v is string {
 function keys(v: Record<string, unknown>, allowed: string[]) { return Object.keys(v).every((key) => allowed.includes(key)); }
 function invalid(): never { throw new Error("invalid_schema"); }
 export function valueFits(field: Field, value: unknown): value is FieldValue {
-  if (field.type === "toggle") return typeof value === "boolean";
-  if (field.type === "select") return value === null || (typeof value === "string" && field.options.some((o) => o.value === value));
-  return typeof value === "string" && length(value) <= field.maxLength;
+  if (field.type === "toggle" || field.type === "checkbox") return typeof value === "boolean";
+  if (field.type === "number") return value === null || numberFits(field, value);
+  if (field.type === "select" || field.type === "radio") return value === null || (typeof value === "string" && field.options.some((o) => o.value === value));
+  return "maxLength" in field && typeof value === "string" && length(value) <= field.maxLength &&
+    ((field.type !== "email" && field.type !== "url") || formatFits(field.type, value));
 }
 
 export function decodeSchema(raw: unknown): Schema | null {
@@ -53,7 +59,7 @@ export function decodeSchema(raw: unknown): Schema | null {
         }
         if (Object.hasOwn(node, "visibleWhen")) {
           if (!object(visibleWhen) || !keys(visibleWhen, ["field", "equals"]) || !validName(visibleWhen.field) ||
-              !(typeof visibleWhen.equals === "string" || typeof visibleWhen.equals === "boolean" || visibleWhen.equals === null)) return invalid();
+              !(typeof visibleWhen.equals === "string" || typeof visibleWhen.equals === "boolean" || (typeof visibleWhen.equals === "number" && scaled(visibleWhen.equals) !== null) || visibleWhen.equals === null)) return invalid();
           base.visibleWhen = { field: visibleWhen.field, equals: visibleWhen.equals };
         }
         const common = ["type", "name", "label", "description", "visibleWhen", "default"];
@@ -61,12 +67,24 @@ export function decodeSchema(raw: unknown): Schema | null {
         if (type === "toggle") {
           if (!keys(node, common) || typeof node.default !== "boolean") return invalid();
           field = { ...base, type, default: node.default };
-        } else if (type === "text" || type === "textarea") {
+        } else if (type === "checkbox") {
+          if (!keys(node, [...common, "required"]) || typeof node.default !== "boolean" || typeof node.required !== "boolean") return invalid();
+          field = { ...base, type, required: node.required, default: node.default };
+        } else if (type === "number") {
+          if (!keys(node, [...common, "required", "min", "max", "step"]) || typeof node.required !== "boolean") return invalid();
+          const { min, max, step } = node;
+          const constraint = (v: unknown): v is number | null => v === null || (typeof v === "number" && scaled(v) !== null);
+          if (!constraint(min) || !constraint(max) || !constraint(step) || (step !== null && step <= 0) ||
+              (min !== null && max !== null && min > max) ||
+              (node.default !== null && (typeof node.default !== "number" || !numberFits({ min, max, step }, node.default)))) return invalid();
+          field = { ...base, type, required: node.required, min, max, step, default: node.default };
+        } else if (type === "text" || type === "textarea" || type === "email" || type === "url") {
           if (!keys(node, [...common, "required", "maxLength"]) || typeof node.required !== "boolean" ||
               typeof node.maxLength !== "number" || !Number.isInteger(node.maxLength) || node.maxLength < 1 || node.maxLength > 4096 ||
-              typeof node.default !== "string" || length(node.default) > node.maxLength) return invalid();
+              typeof node.default !== "string" || length(node.default) > node.maxLength ||
+              ((type === "email" || type === "url") && !formatFits(type, node.default))) return invalid();
           field = { ...base, type, required: node.required, maxLength: node.maxLength, default: node.default };
-        } else if (type === "select") {
+        } else if (type === "select" || type === "radio") {
           if (!keys(node, [...common, "required", "options"]) || typeof node.required !== "boolean" ||
               !Array.isArray(node.options) || node.options.length < 1 || node.options.length > 500) return invalid();
           const seen = new Set<string>();
@@ -115,11 +133,11 @@ export function visible(field: Field, values: ReadonlyMap<string, FieldValue>): 
   return !field.visibleWhen || values.get(field.visibleWhen.field) === field.visibleWhen.equals;
 }
 
-export function fieldError(field: Field, value: FieldValue): "required" | "length" | null {
-  if (field.type === "toggle") return null;
-  if (field.required && (value === null || (typeof value === "string" && blank(value)))) return "required";
-  if ((field.type === "text" || field.type === "textarea") && typeof value === "string" && length(value) > field.maxLength) return "length";
-  return null;
+export function fieldError(field: Field, value: FieldValue): "required" | "length" | "invalidValue" | null {
+  if (field.type === "toggle") return typeof value === "boolean" ? null : "invalidValue";
+  if (field.required && (value === null || (field.type === "checkbox" && value === false) || (typeof value === "string" && blank(value)))) return "required";
+  if ("maxLength" in field && typeof value === "string" && length(value) > field.maxLength) return "length";
+  return valueFits(field, value) ? null : "invalidValue";
 }
 
 

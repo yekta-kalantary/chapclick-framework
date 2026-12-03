@@ -1,6 +1,6 @@
 # Phase 06.3 — Live GitHub release acceptance
 
-Status: implementation candidate, 0.2.0-alpha.6. No runtime API/dependency change. This is the next open gate after merged PR #12; Phase 07.3.1 remains behind public release acceptance. Do not equate merged or simulated transport tests with live acceptance.
+Status: verified public prerelease pair alpha.5 → alpha.6 (2026-12-03); exact evidence below. Stable-only staging and signoff remain open.
 
 ## Publication sequence (explicit maintainer action)
 
@@ -18,3 +18,10 @@ Status: implementation candidate, 0.2.0-alpha.6. No runtime API/dependency chang
 ## Evidence and signoff
 
 Record workflow/run links, both tags and commits, install asset hashes, exact single-site/network results and any failures in development-phases.md. Normal PR CI exercises the offline preflight unit tests and shell/PHP syntax, not the live dispatch. Actual public release transport remains unverified until the manual live workflow passes. Review security/license inventory and approved repository relocation bridge/manual fallback before stable release. No stable publication without explicit version and maintainer signoff.
+
+## Verified prerelease acceptance (2026-12-03)
+
+- Public [v0.2.0-alpha.5](https://github.com/yekta-kalantary/chapclick-framework/releases/tag/v0.2.0-alpha.5) points to `fb2b6b749039280be598e394ba920267d8d645ac`; 185695-byte install ZIP SHA-256 `f50d50a6dfcf144dee0a7f5273e37c354c694d6b0210796dbcd1dde257312201`. [Publish run 47047084085](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047084085) passed.
+- Public [v0.2.0-alpha.6](https://github.com/yekta-kalantary/chapclick-framework/releases/tag/v0.2.0-alpha.6) points to `d4af6a8e984f0a86802dc62af80a654bedccf297`; 185770-byte install ZIP SHA-256 `4bda76f20eb9ae4468bc15c8d344ffec9a84de10433e362d8fcd0b0ce828388e`. [Publish run 47049314084](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47049314084) passed; exact-main CI [47047630055](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047630055) and [47047630002](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47047630002) passed. Both releases contain all 12 uploaded assets.
+- [Live run 47048553000 attempt 3](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/attempts/3) succeeded on exact alpha.6 main. [Single-site job 144058669242](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/job/144058669242) and [multisite job 144058671141](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/job/144058671141) logs verify real GitHub download, native bulk and WP-CLI update, rollback, exact installed bytes/activation/registration/settings, no-update, and single-site scheduled opt-in/out plus real local fatal-error loopback. Attempts 1/2 failed closed on missing alpha.6 and unauthenticated API rate limit. No bypass or synthetic transport in successful acceptance.
+- Maintainer authorized prerelease expansion. [Issue #14](https://github.com/yekta-kalantary/chapclick-framework/issues/14) remains open for stable-only security/license signoff, reviewed repository relocation/bridge, and actual network cron staging. No stable publication or relocation is authorized. No live production-host tests are claimed.

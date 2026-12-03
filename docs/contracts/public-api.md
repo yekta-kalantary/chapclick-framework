@@ -91,3 +91,7 @@ The public PageDefinition::toSchema() is a definition tree accepted by the regis
 
 ## Phase 07.2
 API 1.3.0 adds optional MigrationRuntime extends SettingsRuntime, MigrationStep and MigratablePageDefinition. Page::migrations registers steps. Existing interfaces remain unchanged. Explicit authorized execution only; see [migration contract](migrations.md).
+
+## Phase 07.3.1
+
+API 1.4.0 adds Number, Email, Url, Radio, Checkbox and SettingsSnapshot::getNumber/getNullableNumber. Field::visibleWhen additionally accepts int/float; existing string/bool/null conditions unchanged. Guard new consumers with supportsApi('1.4.0', '2.0.0'). No new Runtime interface, route or arbitrary writer. [Advanced fields](../phase-07-3-1.md).

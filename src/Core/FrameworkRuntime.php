@@ -17,7 +17,7 @@ use Chapclick\Settings\MigrationService;
 final class FrameworkRuntime implements MigrationRuntime
 {
     /** @internal Build provenance uses this constant; consumers use apiVersion(). */
-    public const API_VERSION = '1.3.0';
+    public const API_VERSION = '1.4.0';
 
     /** @var list<string> */
     private array $diagnostics = [];

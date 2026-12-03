@@ -9,7 +9,7 @@ final readonly class SettingsSnapshot
 {
     /**
      * @internal Framework creates snapshots; consumers only read them.
-     * @param array<string, string|bool|null> $values
+     * @param array<string, string|bool|int|float|null> $values
      */
     public function __construct(
         public string $module,
@@ -19,7 +19,7 @@ final readonly class SettingsSnapshot
     ) {
     }
 
-    /** @return array<string, string|bool|null> */
+    /** @return array<string, string|bool|int|float|null> */
     public function all(): array
     {
         return $this->values;
@@ -31,7 +31,7 @@ final readonly class SettingsSnapshot
     }
 
     /** @throws SettingsReadException */
-    public function get(string $field): string|bool|null
+    public function get(string $field): string|bool|int|float|null
     {
         if (! $this->has($field)) {
             throw new SettingsReadException('unknown_field');
@@ -54,6 +54,26 @@ final readonly class SettingsSnapshot
     {
         $value = $this->get($field);
         if (! is_bool($value)) {
+            throw new SettingsReadException('type_mismatch');
+        }
+        return $value;
+    }
+
+    /** @throws SettingsReadException */
+    public function getNumber(string $field): int|float
+    {
+        $value = $this->get($field);
+        if (! is_int($value) && ! is_float($value)) {
+            throw new SettingsReadException('type_mismatch');
+        }
+        return $value;
+    }
+
+    /** @throws SettingsReadException */
+    public function getNullableNumber(string $field): int|float|null
+    {
+        $value = $this->get($field);
+        if ($value !== null && ! is_int($value) && ! is_float($value)) {
             throw new SettingsReadException('type_mismatch');
         }
         return $value;
