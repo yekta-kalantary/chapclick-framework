@@ -1,13 +1,20 @@
 import { scaled, numberFits, formatFits } from "./scalar-rules";
 
-export type FieldValue = string | boolean | number | null;
-export interface Condition { field: string; equals: FieldValue }
+import { formattedFits, formatValid, selectionFits } from "./extended-rules";
+
+export type ScalarValue = string | boolean | number | null;
+export type FieldValue = ScalarValue | string[];
+export interface Condition { field: string; equals: ScalarValue }
 interface FieldBase { name: string; label: string; description?: string; visibleWhen?: Condition }
 export type Field =
   | (FieldBase & { type: "text" | "textarea" | "email" | "url"; required: boolean; maxLength: number; default: string })
   | (FieldBase & { type: "toggle"; default: boolean })
   | (FieldBase & { type: "checkbox"; required: boolean; default: boolean })
   | (FieldBase & { type: "number"; required: boolean; min: number | null; max: number | null; step: number | null; default: number | null })
+  | (FieldBase & { type: "slider"; required: boolean; min: number; max: number; step: number; default: number })
+  | (FieldBase & { type: "multiselect"; required: boolean; options: { value: string; label: string }[]; minItems: number; maxItems: number; default: string[] })
+  | (FieldBase & { type: "color"; required: boolean; palette: string[]; default: string })
+  | (FieldBase & { type: "date" | "time"; required: boolean; min: string | null; max: string | null; default: string })
   | (FieldBase & { type: "select" | "radio"; required: boolean; options: { value: string; label: string }[]; default: string | null });
 export type Node = Field | { type: "section"; label: string; children: Node[] } | { type: "grid"; columns: number; children: Node[] };
 export interface Schema { schemaVersion: 1; settingsVersion: number; module: string; page: string; title: string; nodes: Node[] }
@@ -26,6 +33,9 @@ function invalid(): never { throw new Error("invalid_schema"); }
 export function valueFits(field: Field, value: unknown): value is FieldValue {
   if (field.type === "toggle" || field.type === "checkbox") return typeof value === "boolean";
   if (field.type === "number") return value === null || numberFits(field, value);
+  if (field.type === "slider") return numberFits(field, value);
+  if (field.type === "multiselect") return selectionFits(field, value);
+  if (field.type === "color" || field.type === "date" || field.type === "time") return formattedFits(field, value);
   if (field.type === "select" || field.type === "radio") return value === null || (typeof value === "string" && field.options.some((o) => o.value === value));
   return "maxLength" in field && typeof value === "string" && length(value) <= field.maxLength &&
     ((field.type !== "email" && field.type !== "url") || formatFits(field.type, value));
@@ -70,22 +80,36 @@ export function decodeSchema(raw: unknown): Schema | null {
         } else if (type === "checkbox") {
           if (!keys(node, [...common, "required"]) || typeof node.default !== "boolean" || typeof node.required !== "boolean") return invalid();
           field = { ...base, type, required: node.required, default: node.default };
-        } else if (type === "number") {
+        } else if (type === "number" || type === "slider") {
           if (!keys(node, [...common, "required", "min", "max", "step"]) || typeof node.required !== "boolean") return invalid();
           const { min, max, step } = node;
           const constraint = (v: unknown): v is number | null => v === null || (typeof v === "number" && scaled(v) !== null);
           if (!constraint(min) || !constraint(max) || !constraint(step) || (step !== null && step <= 0) ||
               (min !== null && max !== null && min > max) ||
               (node.default !== null && (typeof node.default !== "number" || !numberFits({ min, max, step }, node.default)))) return invalid();
-          field = { ...base, type, required: node.required, min, max, step, default: node.default };
+          if (type === "slider") {
+            if (min === null || max === null || step === null || min >= max || !numberFits({min,max,step}, max) || typeof node.default !== "number") return invalid();
+            field = { ...base, type, required: node.required, min, max, step, default: node.default };
+          } else field = { ...base, type, required: node.required, min, max, step, default: node.default };
+        } else if (type === "color") {
+          if (!keys(node, [...common, "required", "palette"]) || typeof node.required !== "boolean" ||
+              !Array.isArray(node.palette) || node.palette.length > 32 || !node.palette.every((v: unknown) => formatValid("color", v)) ||
+              new Set(node.palette).size !== node.palette.length || !formattedFits({type}, node.default)) return invalid();
+          field = { ...base, type, required: node.required, palette: node.palette, default: node.default };
+        } else if (type === "date" || type === "time") {
+          const { min, max } = node;
+          if (!keys(node, [...common, "required", "min", "max"]) || typeof node.required !== "boolean" ||
+              !(min === null || formatValid(type, min)) || !(max === null || formatValid(type, max)) ||
+              (min !== null && max !== null && min > max) || !formattedFits({type,min,max}, node.default)) return invalid();
+          field = { ...base, type, required: node.required, min, max, default: node.default };
         } else if (type === "text" || type === "textarea" || type === "email" || type === "url") {
           if (!keys(node, [...common, "required", "maxLength"]) || typeof node.required !== "boolean" ||
               typeof node.maxLength !== "number" || !Number.isInteger(node.maxLength) || node.maxLength < 1 || node.maxLength > 4096 ||
               typeof node.default !== "string" || length(node.default) > node.maxLength ||
               ((type === "email" || type === "url") && !formatFits(type, node.default))) return invalid();
           field = { ...base, type, required: node.required, maxLength: node.maxLength, default: node.default };
-        } else if (type === "select" || type === "radio") {
-          if (!keys(node, [...common, "required", "options"]) || typeof node.required !== "boolean" ||
+        } else if (type === "select" || type === "radio" || type === "multiselect") {
+          if (!keys(node, [...common, "required", "options", ...(type === "multiselect" ? ["minItems", "maxItems"] : [])]) || typeof node.required !== "boolean" ||
               !Array.isArray(node.options) || node.options.length < 1 || node.options.length > 500) return invalid();
           const seen = new Set<string>();
           const options = node.options.map((o: unknown) => {
@@ -93,8 +117,16 @@ export function decodeSchema(raw: unknown): Schema | null {
             seen.add(o.value);
             return { value: o.value, label: o.label };
           });
-          if (node.default !== null && (typeof node.default !== "string" || !seen.has(node.default))) return invalid();
-          field = { ...base, type, required: node.required, options, default: node.default };
+          if (type === "multiselect") {
+            const { minItems, maxItems } = node;
+            if (typeof minItems !== "number" || typeof maxItems !== "number" || !Number.isInteger(minItems) || !Number.isInteger(maxItems) ||
+                minItems < 0 || maxItems < 1 || minItems > maxItems || maxItems > options.length || (minItems > 0 && !node.required) ||
+                !selectionFits({options,minItems,maxItems}, node.default)) return invalid();
+            field = { ...base, type, required: node.required, options, minItems, maxItems, default: node.default };
+          } else {
+            if (node.default !== null && (typeof node.default !== "string" || !seen.has(node.default))) return invalid();
+            field = { ...base, type, required: node.required, options, default: node.default };
+          }
         } else return invalid();
         fields.set(name, field);
         return field;
@@ -108,7 +140,7 @@ export function decodeSchema(raw: unknown): Schema | null {
         if (seen.has(current.name)) return null;
         seen.add(current.name);
         const target = fields.get(current.visibleWhen.field);
-        if (!target || !valueFits(target, current.visibleWhen.equals)) return null;
+        if (!target || target.type === "multiselect" || !valueFits(target, current.visibleWhen.equals)) return null;
         current = target;
       }
     }
@@ -135,7 +167,7 @@ export function visible(field: Field, values: ReadonlyMap<string, FieldValue>): 
 
 export function fieldError(field: Field, value: FieldValue): "required" | "length" | "invalidValue" | null {
   if (field.type === "toggle") return typeof value === "boolean" ? null : "invalidValue";
-  if (field.required && (value === null || (field.type === "checkbox" && value === false) || (typeof value === "string" && blank(value)))) return "required";
+  if (field.required && (value === null || (field.type === "checkbox" && value === false) || (field.type === "multiselect" && Array.isArray(value) && value.length === 0) || (typeof value === "string" && blank(value)))) return "required";
   if ("maxLength" in field && typeof value === "string" && length(value) > field.maxLength) return "length";
   return valueFits(field, value) ? null : "invalidValue";
 }

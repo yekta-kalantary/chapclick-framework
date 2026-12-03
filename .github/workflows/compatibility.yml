@@ -13,6 +13,7 @@ on:
       - "feat/phase-06-3-update-hardening"
       - "feat/phase-06-3-live-release-acceptance"
       - "feat/phase-07-3-1-advanced-fields"
+      - "feat/phase-07-3-2-extended-fields"
   pull_request:
     branches:
       - main
