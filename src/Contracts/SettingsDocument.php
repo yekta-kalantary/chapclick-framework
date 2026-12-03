@@ -7,12 +7,12 @@ namespace Chapclick\Contracts;
 /** @internal Immutable site-local settings document. */
 final readonly class SettingsDocument
 {
-    /** @param array<string, string|bool|null> $values */
+    /** @param array<string, string|bool|int|float|null> $values */
     public function __construct(public int $settingsVersion, public array $values)
     {
     }
 
-    /** @return array{settingsVersion: int, values: array<string, string|bool|null>} */
+    /** @return array{settingsVersion: int, values: array<string, string|bool|int|float|null>} */
     public function toArray(): array
     {
         $values = $this->values;

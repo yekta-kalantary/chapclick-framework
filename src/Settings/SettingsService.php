@@ -34,7 +34,7 @@ final readonly class SettingsService
         }
     }
 
-    /** @return array<string, string|bool|null> */
+    /** @return array<string, string|bool|int|float|null> */
     public function read(RegisteredPage $page): array
     {
         $this->requireAccess($page);
@@ -45,7 +45,7 @@ final readonly class SettingsService
 
     /**
      * @param array<string, mixed> $submitted
-     * @return array<string, string|bool|null>
+     * @return array<string, string|bool|int|float|null>
      */
     public function save(RegisteredPage $page, array $submitted): array
     {
@@ -80,7 +80,7 @@ final readonly class SettingsService
     /**
      * @param array<string, array<string, mixed>> $fields
      * @param array<string, mixed> $submitted
-     * @param array<string, string|bool|null> $values
+     * @param array<string, string|bool|int|float|null> $values
      * @param array<string, list<string>> $errors
      * @param array<string, bool> $visited
      */

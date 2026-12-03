@@ -35,7 +35,7 @@ final readonly class CanonicalSettingsReader
 
     /**
      * @param Closure(): void $guard
-     * @return array<string, string|bool|null>
+     * @return array<string, string|bool|int|float|null>
      */
     public function read(RegisteredPage $page, Closure $guard): array
     {

@@ -87,7 +87,7 @@ final class Compiler
                     'children' => $this->nodes($node['children'] ?? null, $depth + 1)];
                 continue;
             }
-            if (! in_array($type, ['text', 'textarea', 'toggle', 'select'], true)) {
+            if (! in_array($type, ['text', 'textarea', 'toggle', 'select', 'number', 'email', 'url', 'radio', 'checkbox'], true)) {
                 throw new RegistrationException('unsupported_schema');
             }
             $result[] = $this->field($node, $type);
@@ -100,8 +100,10 @@ final class Compiler
     {
         $common = ['type', 'name', 'label', 'description', 'default', 'visibleWhen'];
         $extra = match ($type) {
-            'text', 'textarea' => ['required', 'maxLength'],
-            'select' => ['required', 'options'],
+            'text', 'textarea', 'email', 'url' => ['required', 'maxLength'],
+            'select', 'radio' => ['required', 'options'],
+            'number' => ['required', 'min', 'max', 'step'],
+            'checkbox' => ['required'],
             default => [],
         };
         $this->keys($node, [...$common, ...$extra]);
@@ -126,14 +128,26 @@ final class Compiler
             }
             $field['required'] = $required;
         }
-        if ($type === 'text' || $type === 'textarea') {
+        if (in_array($type, ['text', 'textarea', 'email', 'url'], true)) {
             $max = array_key_exists('maxLength', $node) ? $node['maxLength'] : 4096;
             if (! is_int($max) || $max < 1 || $max > 4096) {
                 throw new RegistrationException('invalid_max_length');
             }
             $field['maxLength'] = $max;
         }
-        if ($type === 'select') {
+        if ($type === 'number') {
+            foreach (['min', 'max', 'step'] as $key) {
+                $scaled = ScalarRules::scaled($node[$key] ?? null);
+                if (array_key_exists($key, $node) && ($scaled === null || ($key === 'step' && $scaled <= 0))) {
+                    throw new RegistrationException('invalid_number_constraint');
+                }
+                $field[$key] = $scaled === null ? null : ScalarRules::canonical($scaled);
+            }
+            if ($field['min'] !== null && $field['max'] !== null && $field['min'] > $field['max']) {
+                throw new RegistrationException('invalid_number_constraint');
+            }
+        }
+        if ($type === 'select' || $type === 'radio') {
             $options = $node['options'] ?? null;
             if (! is_array($options) || ! array_is_list($options) || $options === [] || count($options) > 500) {
                 throw new RegistrationException('invalid_select_options');
@@ -155,14 +169,15 @@ final class Compiler
         }
         $hasDefault = array_key_exists('default', $node);
         $default = $hasDefault ? $node['default'] : match ($type) {
-            'toggle' => false,
-            'select' => null,
+            'toggle', 'checkbox' => false,
+            'select', 'radio', 'number' => null,
             default => '',
         };
         if ($hasDefault && ! $this->validValue($field, $default, true)) {
             throw new RegistrationException('invalid_default');
         }
-        $field['default'] = $default;
+        $scaledDefault = $type === 'number' ? ScalarRules::scaled($default) : null;
+        $field['default'] = $scaledDefault === null ? $default : ScalarRules::canonical($scaledDefault);
         if (array_key_exists('visibleWhen', $node)) {
             $condition = $node['visibleWhen'];
             if (! is_array($condition)) {
@@ -174,11 +189,12 @@ final class Compiler
                 ! is_string($target)
                 || preg_match('/\A[a-z][a-z0-9_]{0,63}\z/', $target) !== 1
                 || ! array_key_exists('equals', $condition)
-                || (! is_string($condition['equals']) && ! is_bool($condition['equals']) && $condition['equals'] !== null)
+                || (! is_string($condition['equals']) && ! is_bool($condition['equals']) && $condition['equals'] !== null && ScalarRules::scaled($condition['equals']) === null)
             ) {
                 throw new RegistrationException('invalid_condition');
             }
-            $field['visibleWhen'] = ['field' => $target, 'equals' => $condition['equals']];
+            $scaledEquals = ScalarRules::scaled($condition['equals']);
+            $field['visibleWhen'] = ['field' => $target, 'equals' => $scaledEquals === null ? $condition['equals'] : ScalarRules::canonical($scaledEquals)];
         }
         $this->fields[$name] = $field;
         return $field;
@@ -187,10 +203,13 @@ final class Compiler
     /** @param array<string, mixed> $field */
     private function validValue(array $field, mixed $value, bool $explicit): bool
     {
-        if ($field['type'] === 'toggle') {
-            return is_bool($value);
+        if ($field['type'] === 'toggle' || $field['type'] === 'checkbox') {
+            return is_bool($value) && (! $explicit || ! ($field['required'] ?? false) || $value);
         }
-        if ($field['type'] === 'select') {
+        if ($field['type'] === 'number') {
+            return $value === null ? ! $explicit || ! $field['required'] : ScalarRules::numberError($field, $value) === null;
+        }
+        if ($field['type'] === 'select' || $field['type'] === 'radio') {
             if ($value === null) {
                 return ! $explicit || ! $field['required'];
             }
@@ -202,7 +221,8 @@ final class Compiler
         if ($explicit && $field['required'] && trim($value, " \t\n\r\0\x0B") === '') {
             return false;
         }
-        return preg_match_all('/./us', $value) <= $field['maxLength'];
+        return preg_match_all('/./us', $value) <= $field['maxLength']
+            && (! in_array($field['type'], ['email', 'url'], true) || ScalarRules::format($field['type'], $value));
     }
 
     private function text(mixed $value, int $limit, bool $nonblank): string
