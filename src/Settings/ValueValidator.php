@@ -6,6 +6,7 @@ namespace Chapclick\Settings;
 
 use Closure;
 use Chapclick\Schema\ScalarRules;
+use Chapclick\Schema\ExtendedRules;
 
 /** @internal The normalizer is supplied by the WordPress composition root. */
 final readonly class ValueValidator
@@ -17,9 +18,9 @@ final readonly class ValueValidator
 
     /**
      * @param array<string, mixed> $field
-     * @return string|bool|int|float|null
+     * @return string|bool|int|float|list<string>|null
      */
-    public function normalize(array $field, mixed $value, bool $required): string|bool|int|float|null
+    public function normalize(array $field, mixed $value, bool $required): string|bool|int|float|array|null
     {
         if ($field['type'] === 'toggle' || $field['type'] === 'checkbox') {
             if (! is_bool($value)) {
@@ -30,9 +31,9 @@ final readonly class ValueValidator
             }
             return $value;
         }
-        if ($field['type'] === 'number') {
+        if ($field['type'] === 'number' || $field['type'] === 'slider') {
             if ($value === null) {
-                if ($required) {
+                if ($field['type'] === 'slider' || $required) {
                     throw new SettingsException('required');
                 }
                 return null;
@@ -49,6 +50,32 @@ final readonly class ValueValidator
                 throw new SettingsException('type');
             }
             return ScalarRules::canonical($scaled);
+        }
+        if ($field['type'] === 'multiselect') {
+            if (! ExtendedRules::stringList($value)) {
+                throw new SettingsException('type');
+            }
+            if ($required && count($value) < max(1, $field['minItems'])) {
+                throw new SettingsException('selection_count');
+            }
+            $selection = ExtendedRules::selection($field, $value, $required);
+            if ($selection === null) {
+                throw new SettingsException('selection');
+            }
+            return $selection;
+        }
+        if (in_array($field['type'], ['color', 'date', 'time'], true)) {
+            if (! is_string($value)) {
+                throw new SettingsException('type');
+            }
+            if ($required && $value === '') {
+                throw new SettingsException('required');
+            }
+            $formatted = ExtendedRules::formatted($field, $value, $required);
+            if ($formatted === null) {
+                throw new SettingsException('field_format');
+            }
+            return $formatted;
         }
         if ($field['type'] === 'select' || $field['type'] === 'radio') {
             if ($value === null) {
