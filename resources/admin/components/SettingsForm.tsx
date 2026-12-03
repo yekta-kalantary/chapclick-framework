@@ -22,11 +22,30 @@ function FieldControl({ field, values, change, messages, errors }: RenderProps &
   const describedBy = [field.description ? id + "-description" : "", error ? id + "-error" : ""].filter(Boolean).join(" ") || undefined;
   const required = field.type !== "toggle" && field.required;
   const props = { id, "aria-describedby": describedBy, "aria-invalid": !!error, "aria-required": required };
+  if (field.type === "radio") {
+    return (
+      <fieldset className="cc-field cc-radio-group" data-field={field.name} aria-describedby={describedBy} aria-invalid={!!error}>
+        <legend className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</legend>
+        {!required && <label className="cc-radio-option"><input type="radio" name={id} checked={value === null} onChange={() => change(field.name, null)} />{messages.choose}</label>}
+        {field.options.map((o) => <label key={o.value} className="cc-radio-option">
+          <input type="radio" name={id} checked={value === o.value} aria-required={required} onChange={() => change(field.name, o.value)} />{o.label}
+        </label>)}
+        {field.description && <p id={id + "-description"} className="cc-field-help">{field.description}</p>}
+        {error && <p id={id + "-error"} className="cc-field-error" aria-live="polite">{error}</p>}
+      </fieldset>
+    );
+  }
   return (
     <div className="cc-field" data-field={field.name}>
       <label htmlFor={id} className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</label>
       {field.type === "toggle" ? (
         <Switch {...props} checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
+      ) : field.type === "checkbox" ? (
+        <input {...props} type="checkbox" className="cc-native-checkbox" checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
+      ) : field.type === "number" ? (
+        <Input {...props} type="number" min={field.min ?? undefined} max={field.max ?? undefined} step={field.step ?? "any"}
+          value={typeof value === "number" && Number.isFinite(value) ? value : ""}
+          onChange={(e) => change(field.name, e.target.validity.badInput ? Number.NaN : e.target.value === "" ? null : e.target.valueAsNumber)} />
       ) : field.type === "select" ? (
         <Select {...props} value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value || null)}>
           <option value="">{messages.choose}</option>
@@ -35,7 +54,7 @@ function FieldControl({ field, values, change, messages, errors }: RenderProps &
       ) : field.type === "textarea" ? (
         <Textarea {...props} value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value)} />
       ) : (
-        <Input {...props} type="text" value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value)} />
+        <Input {...props} type={field.type === "email" || field.type === "url" ? field.type : "text"} value={typeof value === "string" ? value : ""} onChange={(e) => change(field.name, e.target.value)} />
       )}
       {field.description && <p id={id + "-description"} className="cc-field-help">{field.description}</p>}
       {error && <p id={id + "-error"} className="cc-field-error" aria-live="polite">{error}</p>}
@@ -102,6 +121,11 @@ export function SettingsForm({ config }: { config: Bootstrap }) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving || blocked || !document || request.current !== null) return;
+    // JSON.stringify would turn NaN into null. Never send a malformed numeric draft as an empty value.
+    if ([...current.active.values()].some((value) => typeof value === "number" && !Number.isFinite(value))) {
+      setStatus(config.messages.error);
+      return;
+    }
     setSaving(true);
     setStatus(config.messages.saving);
     setErrors(new Map());

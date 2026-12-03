@@ -3,7 +3,7 @@
 /**
  * Plugin Name: ChapClick WordPress Development Framework
  * Description: Shared development runtime for WordPress plugins and themes.
- * Version: 0.2.0-alpha.6
+ * Version: 0.2.0-alpha.7
  * Requires at least: 6.9
  * Requires PHP: 8.3
  * License: GPL-2.0-or-later
