@@ -17,7 +17,7 @@ The existing Runtime interface is unchanged; the actual framework runtime implem
 SettingsSnapshot is a final readonly class. Its public properties are module, page, settingsVersion. Methods:
 - all(): array — copy of all declared field values (string, bool, or null).
 - has(string $field): bool — whether the field exists, including null.
-- get(string $field): string|bool|null — exact canonical value, unknown field throws.
+- get(string $field): string|bool|int|float|null (API 1.4.0; earlier API returns string|bool|null) — exact canonical value, unknown field throws.
 - getString(string $field): string; getBoolean(string $field): bool; getNullableString(string $field): ?string — strict getters without coercion.
 
 Each call reads the current canonical document through the native site-local Options API, applying normalized defaults only to absent keys. No extra framework cache; existing WordPress object cache semantics apply. Snapshots are point-in-time immutable values, not live handles; read again after writes. Required fields can be blank before their first valid save. Hidden values remain readable; visibility is an editing rule, not confidentiality. Null and false are distinct from missing. No arbitrary option keys or raw document access.
@@ -70,3 +70,5 @@ add_action('chapclick/ready', static function ($runtime): void {
 The caller's fallback when the filter is not installed must also be false. The demo plugin implements the same pattern while retaining compatibility with older admin-only runtimes.
 
 See ADR 0010 and the Phase 07.1 acceptance gates. WordPress references: https://developer.wordpress.org/reference/functions/get_option/ ; https://developer.wordpress.org/reference/functions/switch_to_blog/ ; https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/ .
+
+API 1.4.0 adds getNumber(string $field): int|float and getNullableNumber(string $field): int|float|null. Non-numeric types throw type_mismatch, unknown fields throw unknown_field. Integral values canonicalize to int; earlier typed getters remain strict. See [advanced fields](../phase-07-3-1.md).

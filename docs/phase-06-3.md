@@ -28,3 +28,7 @@ References: https://developer.wordpress.org/reference/classes/wp_automatic_updat
 ## Merge evidence and live continuation
 
 PR #12 merged at `fb2b6b749039280be598e394ba920267d8d645ac`; its tree equals tested head `306abb958b0bd2fd34bc966bc482e29f72615ddd`. Both Framework CI runs (46996679366, 46996686642) and both compatibility runs (46996679353, 46996686632) passed. This is not a public release. The next increment adds [live release acceptance](live-release-acceptance.md) and proposes alpha.6 as the second release; do not skip actual publication and verification.
+
+## Final prerelease acceptance
+
+The actual alpha.5 → alpha.6 public prerelease acceptance passed on 2026-12-03, [workflow run 47048553000 attempt 3](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47048553000/attempts/3). Both single and multisite passed. See [live release evidence](live-release-acceptance.md) for exact commits, digests and job links. Stable-only security/license signoff, actual network cron and reviewed repository relocation/bridge remain open in [#14](https://github.com/yekta-kalantary/chapclick-framework/issues/14).
