@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. As of the roadmap revision, main contains product 0.2.0-alpha.4; Phase 06.3 proposes 0.2.0-alpha.5. Phase 06 candidate packaging exists; permanent tagged releases and GitHub updates are mandatory additional release gates. Prior 0.1.0 release planning is historical; select the first stable version explicitly, without downgrading an installed version. Phase 06.1–06.3 take priority before Phase 07.3. See [release and update plan](docs/release-update-plan.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. As of the roadmap revision, main contains product 0.2.0-alpha.5; Phase 06.3 live acceptance tooling proposes 0.2.0-alpha.6. Phase 06 candidate packaging exists; permanent tagged releases and GitHub updates are mandatory additional release gates. Prior 0.1.0 release planning is historical; select the first stable version explicitly, without downgrading an installed version. Phase 06.1–06.3 take priority before Phase 07.3. Native hardening merged in PR #12; public release acceptance remains open and is automated by the [live acceptance plan](docs/live-release-acceptance.md). See [release and update plan](docs/release-update-plan.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|

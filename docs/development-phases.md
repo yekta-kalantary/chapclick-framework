@@ -4,7 +4,7 @@ This is the durable cross-agent execution ledger for ChapClick Framework. Read w
 
 ## Baseline and status vocabulary
 
-Snapshot: main `3fe04253beec3ad1c7e148dbaeba05597e3f5d33` (0.2.0-alpha.4, PHP API 1.3.0). Active [PR #12](https://github.com/yekta-kalantary/chapclick-framework/pull/12), branch `feat/phase-06-3-update-hardening`, candidate 0.2.0-alpha.5. At its observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`, all four push/PR CI workflows completed successfully. No public GitHub Release was found. Refresh these facts at every handoff.
+Snapshot: main `fb2b6b749039280be598e394ba920267d8d645ac` (0.2.0-alpha.5, PHP API 1.3.0). [PR #12](https://github.com/yekta-kalantary/chapclick-framework/pull/12) merged, exact tested tree verified. No public GitHub Release was found. Next branch `feat/phase-06-3-live-release-acceptance` proposes 0.2.0-alpha.6 and read-only public release acceptance. Refresh live facts at every handoff.
 
 - **Merged:** changes integrated in main or a verified dependency chain reaching main. Does not mean public release or complete acceptance.
 - **Verified:** explicit tests passed on a recorded SHA; no inference for future commits.
@@ -24,7 +24,7 @@ Snapshot: main `3fe04253beec3ad1c7e148dbaeba05597e3f5d33` (0.2.0-alpha.4, PHP AP
 | 06.0 | Deterministic candidate ZIP and source | Merged [#6](https://github.com/yekta-kalantary/chapclick-framework/pull/6), [phase notes](phase-06.md) | Independent byte-identical build; no public publication implied |
 | 06.1 | Tagged GitHub releases | Merged [#9](https://github.com/yekta-kalantary/chapclick-framework/pull/9) / [#10](https://github.com/yekta-kalantary/chapclick-framework/pull/10), [workflow](phase-06-1.md) | Explicit release dispatch; exact tested main SHA and all permanent assets; no release observed |
 | 06.2 | Native GitHub updater | Merged [#11](https://github.com/yekta-kalantary/chapclick-framework/pull/11), [contract](phase-06-2.md) | Stable default, preview opt-in, exact verified ZIP; actual remote acceptance still open |
-| 06.3 | Native update and rollback hardening | Candidate [#12](https://github.com/yekta-kalantary/chapclick-framework/pull/12), [phase notes](phase-06-3.md) | Complete remaining tasks below; do not mark fully accepted until public release/staging evidence exists |
+| 06.3 | Native update and rollback hardening | Merged native candidate [#12](https://github.com/yekta-kalantary/chapclick-framework/pull/12), [phase notes](phase-06-3.md) | Complete remaining tasks below; do not mark fully accepted until public release/staging evidence exists |
 | 07.1 | Trusted PHP settings reader / typed snapshot | Merged [#7](https://github.com/yekta-kalantary/chapclick-framework/pull/7), [contract](contracts/settings-reader.md) | Preserve read-only behavior and site isolation |
 | 07.2 | Explicit bounded settings migration | Merged [#8](https://github.com/yekta-kalantary/chapclick-framework/pull/8), [contract](contracts/migrations.md) | Preserve dry run, guarded commit, locking and source on error |
 | 07.3.1 | Number, Email, URL, Radio, Checkbox | Planned; wait for 06.3 gates | Define scalar types, null/default/required/range semantics, validators, builders, TS decoder, accessible renderers, fixtures and persistence/reader/migration tests |
@@ -43,10 +43,10 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 | U01 | Exact build, stable default, core discovery and bulk upgrade | Verified at observed head with simulated transport |
 | U02 | Offline/rate limit/missing asset/malformed metadata/incompatible/digest/redirect/bad ZIP | Verified at observed head, exact old files and options preserved |
 | U03 | Multisite, reader/REST registration, activation, manual rollback | Verified at observed head |
-| U04 | Actual WP-CLI plugin update command | Implemented CI follow-up; real command and exact ZIP proof; final-head result pending |
-| U05 | Native automatic update opt-in/out and failure after extraction | Implemented core decision, post-install failure injection and scheduled core update on single-site CI with real local fatal-error loopback; final-head CI pending; network cron live staging remains open |
-| U06 | Repository relocation | Implemented repository/API and asset relocation denial fixtures; final-head CI pending; actual bridge/move needs approved destination |
-| U07 | Permanent tagged prerelease pair and real GitHub transport | Blocked until explicitly approved versions, exact main CI, available artifacts and release dispatch; use staging only |
+| U04 | Actual WP-CLI plugin update command | Verified on final PR #12 head using simulated GitHub transport |
+| U05 | Native automatic update opt-in/out and failure after extraction | Verified on final PR #12 head; live single-site acceptance automated in next candidate; network cron live staging remains open |
+| U06 | Repository relocation | Verified denial fixtures on final PR #12 head; actual bridge/move needs approved destination |
+| U07 | Permanent tagged prerelease pair and real GitHub transport | Read-only live acceptance workflow implemented in alpha.6 candidate; blocked on explicit release approval, exact main CI and publication of two versions |
 | U08 | Maintainer security/license review and stable version | Open; no stable publication until explicit signoff and all release/update gates |
 
 ## Release and merge invariants
@@ -63,3 +63,7 @@ Evidence on observed head `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f`: [Framework
 2. Select the first open dependency gate; continue its existing branch or create a scoped PR. Identify acceptance tests and blockers first.
 3. Implement and test without unrelated changes. Record exact commit, commands, run links, pass/fail/unrun and remaining risks.
 4. Update this ledger and phase notes before handoff; report whether branch, main and public release actually changed. A pending CI or unavailable deployment action remains open, never silently waived.
+
+## Latest merge and next action
+
+Final PR #12 head `306abb958b0bd2fd34bc966bc482e29f72615ddd`: [Framework PR](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996686642), [Framework push](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996679366), [Compatibility PR](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996686632), [Compatibility push](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/46996679353) all success (14 jobs). Merged tree equals tested tree. Public release not observed; main-only publisher requires alpha.5 approval/dispatch before advancing main to alpha.6, otherwise select a new explicitly approved pair. See [live release acceptance](live-release-acceptance.md). No field expansion merge until the release/update gates are recorded.

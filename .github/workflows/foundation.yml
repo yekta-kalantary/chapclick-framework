@@ -14,6 +14,7 @@ on:
       - "feat/phase-06-1-github-release"
       - "feat/phase-06-2-github-updater"
       - "feat/phase-06-3-update-hardening"
+      - "feat/phase-06-3-live-release-acceptance"
   pull_request:
     branches:
       - main
@@ -117,6 +118,9 @@ jobs:
       - name: Package verifier tests
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s tests/Packaging -v
+      - name: Live acceptance harness shell syntax
+        if: ${{ !cancelled() }}
+        run: bash -n scripts/wordpress-live-release.sh
       - name: Package clean development ZIP
         id: package
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.frontend.outcome == 'success' }}

@@ -11,6 +11,7 @@ on:
       - "feat/phase-06-1-github-release"
       - "feat/phase-06-2-github-updater"
       - "feat/phase-06-3-update-hardening"
+      - "feat/phase-06-3-live-release-acceptance"
   pull_request:
     branches:
       - main

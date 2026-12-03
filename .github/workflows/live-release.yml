@@ -1,0 +1,99 @@
+name: Live GitHub release acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      prior_version:
+        description: "Published updater-capable alpha (e.g. 0.2.0-alpha.5)"
+        required: true
+        type: string
+      prior_commit:
+        description: "Full approved source commit for prior tag"
+        required: true
+        type: string
+      target_version:
+        description: "Published newer alpha (e.g. 0.2.0-alpha.6)"
+        required: true
+        type: string
+      target_commit:
+        description: "Full approved source commit for target tag"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chapclick-live-release-acceptance
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/main'
+    name: Live GitHub / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        mode: [single, multisite]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: chapclick_ci_only
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, xml, xmlwriter, curl, mysqli, zip
+          coverage: none
+      - name: Verify the two actual public releases
+        env:
+          PRIOR_VERSION: ${{ inputs.prior_version }}
+          PRIOR_COMMIT: ${{ inputs.prior_commit }}
+          TARGET_VERSION: ${{ inputs.target_version }}
+          TARGET_COMMIT: ${{ inputs.target_commit }}
+        run: python3 scripts/live_release.py "$PRIOR_VERSION" "$PRIOR_COMMIT" "$TARGET_VERSION" "$TARGET_COMMIT" "$RUNNER_TEMP/chapclick-release-pair"
+      - name: Verified WP-CLI
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          echo "ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c  $RUNNER_TEMP/wp-cli.phar" | sha256sum --check
+      - name: Real GitHub update acceptance
+        env:
+          CHAPCLICK_LIVE_DISPOSABLE: "1"
+          CHAPCLICK_LIVE_PAIR: ${{ runner.temp }}/chapclick-release-pair
+          CHAPCLICK_LIVE_PRIOR_VERSION: ${{ inputs.prior_version }}
+          CHAPCLICK_LIVE_PRIOR_COMMIT: ${{ inputs.prior_commit }}
+          CHAPCLICK_LIVE_TARGET_VERSION: ${{ inputs.target_version }}
+          CHAPCLICK_LIVE_TARGET_COMMIT: ${{ inputs.target_commit }}
+          CHAPCLICK_TEST_MODE: ${{ matrix.mode }}
+          CHAPCLICK_WP_VERSION: "6.9"
+          WP_CLI_PHAR: ${{ runner.temp }}/wp-cli.phar
+          WP_DB_HOST: 127.0.0.1:${{ job.services.mysql.ports[3306] }}
+          WP_DB_NAME: wordpress
+          WP_DB_USER: root
+          WP_DB_PASSWORD: chapclick_ci_only
+        run: bash scripts/wordpress-live-release.sh
+      - name: Record acceptance scope
+        env:
+          PRIOR_VERSION: ${{ inputs.prior_version }}
+          PRIOR_COMMIT: ${{ inputs.prior_commit }}
+          TARGET_VERSION: ${{ inputs.target_version }}
+          TARGET_COMMIT: ${{ inputs.target_commit }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          printf 'Verified real public releases %s (%s) -> %s (%s), %s; WP-CLI and native bulk, exact installed files and data. Single-site also exercises scheduled auto-update. No release write.\n' "$PRIOR_VERSION" "$PRIOR_COMMIT" "$TARGET_VERSION" "$TARGET_COMMIT" "$MODE" >> "$GITHUB_STEP_SUMMARY"

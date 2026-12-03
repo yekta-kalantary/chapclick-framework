@@ -11,7 +11,7 @@ Product 0.2.0-alpha.5; API 1.3.0 unchanged. This first increment tests the real 
 
 ## Outstanding release gates
 
-The transport fixture is not a real GitHub release. Public alpha.4 and alpha.5 tags/assets, real GitHub API and redirect/download behavior, wp plugin update command, WordPress automatic update opt-in/out scheduling, failure after extraction/rollback, repository relocation/bridge and maintainer security/license review remain outstanding. Use staging and verified database/file backups; no automatic stable publication, no synthetic public release, no claims of independent publisher authentication. No production host mutation in CI.
+The transport fixture is not a real GitHub release. Public tagged prerelease pair, real GitHub API and redirect/download behavior, live network scheduling, repository relocation/bridge and maintainer security/license review remain outstanding. WP-CLI, scheduled single-site auto-update and post-install rollback passed in CI with simulated GitHub transport at the final PR #12 head. Use staging and verified database/file backups; no automatic stable publication, no synthetic public release, no claims of independent publisher authentication. No production host mutation in CI.
 
 ## Maintainer verification
 
@@ -24,3 +24,7 @@ The initial implementation at `5fd84fda237abe1267e635d8f4ca8e47dd5daa0f` passed 
 The main-only publisher cannot publish historical alpha.4 after main advances. Use an explicitly approved alpha.5 first install and a subsequent higher approved alpha as the staging pair; do not bypass the existing publisher gate. No release will be published by these CI fixtures.
 
 References: https://developer.wordpress.org/reference/classes/wp_automatic_updater/should_update/ ; https://developer.wordpress.org/reference/classes/wp_upgrader/install_package/ ; https://developer.wordpress.org/cli/commands/plugin/update/ .
+
+## Merge evidence and live continuation
+
+PR #12 merged at `fb2b6b749039280be598e394ba920267d8d645ac`; its tree equals tested head `306abb958b0bd2fd34bc966bc482e29f72615ddd`. Both Framework CI runs (46996679366, 46996686642) and both compatibility runs (46996679353, 46996686632) passed. This is not a public release. The next increment adds [live release acceptance](live-release-acceptance.md) and proposes alpha.6 as the second release; do not skip actual publication and verification.
