@@ -11,18 +11,19 @@ final class ScalarRules
     private const LIMIT = 1000000000;
     private const DOMAIN_LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
 
-    public static function scaled(mixed $value): ?int
+    public static function scaled(mixed $value): ?float
     {
         if ((! is_int($value) && ! is_float($value)) || ! is_finite((float) $value) || abs($value) > self::LIMIT) {
             return null;
         }
-        $scaled = (int) round($value * self::SCALE);
-        return (float) ($scaled / self::SCALE) === (float) $value ? $scaled : null;
+        // Scaled integers are exact in binary64, even on 32-bit PHP. Never cast them to native int.
+        $scaled = round($value * self::SCALE);
+        return $scaled / self::SCALE === (float) $value ? $scaled : null;
     }
 
-    public static function canonical(int $scaled): int|float
+    public static function canonical(float $scaled): int|float
     {
-        return $scaled % self::SCALE === 0 ? intdiv($scaled, self::SCALE) : $scaled / self::SCALE;
+        return fmod($scaled, self::SCALE) === 0.0 ? (int) ($scaled / self::SCALE) : $scaled / self::SCALE;
     }
 
     /** @param array<string, mixed> $field */
@@ -38,7 +39,7 @@ final class ScalarRules
         if (($min !== null && $scaled < $min) || ($max !== null && $scaled > $max)) {
             return 'range';
         }
-        if ($step !== null && ($step <= 0 || ($scaled - ($min ?? 0)) % $step !== 0)) {
+        if ($step !== null && ($step <= 0 || fmod($scaled - ($min ?? 0), $step) !== 0.0)) {
             return 'step';
         }
         return null;

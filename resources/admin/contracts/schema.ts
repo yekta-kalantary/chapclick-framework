@@ -133,11 +133,11 @@ export function visible(field: Field, values: ReadonlyMap<string, FieldValue>): 
   return !field.visibleWhen || values.get(field.visibleWhen.field) === field.visibleWhen.equals;
 }
 
-export function fieldError(field: Field, value: FieldValue): "required" | "length" | "error" | null {
-  if (field.type === "toggle") return typeof value === "boolean" ? null : "error";
+export function fieldError(field: Field, value: FieldValue): "required" | "length" | "invalidValue" | null {
+  if (field.type === "toggle") return typeof value === "boolean" ? null : "invalidValue";
   if (field.required && (value === null || (field.type === "checkbox" && value === false) || (typeof value === "string" && blank(value)))) return "required";
   if ("maxLength" in field && typeof value === "string" && length(value) > field.maxLength) return "length";
-  return valueFits(field, value) ? null : "error";
+  return valueFits(field, value) ? null : "invalidValue";
 }
 
 

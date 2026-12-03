@@ -19,3 +19,5 @@ Use Chapclick\\Fields\\Number, Email, Url, Radio and Checkbox inside a registrat
 ## Acceptance
 
 Shared advanced-fields-v1.json exercises compiled schema, valid/invalid values, strict equality, step, limits, address grammar, null/false/zero. PHPUnit and Vitest consume it; real disposable WordPress integration exercises REST no-write/no-op, typed Options API, reader, hidden values, migration dry-run/commit and both multisite sites. Browser matrix tests real input controls, error and save/reload. Keep prior compatibility, audit, reproducibility, native-upgrade and all CI gates. Record actual final-head results before merge. Alpha.7 is not released yet.
+
+Numeric UI retains the native browser edit buffer for incomplete negative or decimal input; invalid/nonfinite draft state is never serialized as null. Localized field errors use the distinct invalidValue bootstrap message. Scaled integer arithmetic is represented exactly in binary64 in PHP (no 32-bit native integer overflow); supported CI runners are 64-bit, so 32-bit execution itself is not claimed tested.

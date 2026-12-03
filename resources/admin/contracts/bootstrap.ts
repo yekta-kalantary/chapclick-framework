@@ -2,7 +2,7 @@ import { decodeSchema, type Schema } from "./schema";
 
 export const messageKeys = [
   "status", "description", "module", "page", "openDialog", "dialogTitle",
-  "dialogDescription", "close", "error", "preview", "reset", "required", "length", "choose", "save", "saving", "saved", "loading", "reload", "failed",
+  "dialogDescription", "close", "error", "preview", "reset", "required", "length", "invalidValue", "choose", "save", "saving", "saved", "loading", "reload", "failed",
 ] as const;
 type MessageKey = (typeof messageKeys)[number];
 

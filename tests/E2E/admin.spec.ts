@@ -227,6 +227,12 @@ test("advanced scalar fields use native accessible controls and persist canonica
   const { endpoint, nonce } = await credentials(page);
   try {
     await expect(amount).toBeVisible();
+    await amount.fill("");
+    await amount.pressSequentially("-0.5");
+    await expect(amount).toHaveValue("-0.5");
+    await expect(amount).toHaveAttribute("aria-invalid", "false");
+    await form.getByRole("button", { name: "Discard changes" }).click();
+    await expect(amount).toHaveValue("0");
     await amount.fill("0.3");
     await expect(amount).toHaveAttribute("aria-invalid", "true");
     await amount.fill("0.5");
