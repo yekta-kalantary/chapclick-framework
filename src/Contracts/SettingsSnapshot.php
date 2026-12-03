@@ -30,7 +30,7 @@ final readonly class SettingsSnapshot
         return array_key_exists($field, $this->values);
     }
 
-    /** @throws SettingsReadException */
+    /** @return string|bool|int|float|list<string>|null @throws SettingsReadException */
     public function get(string $field): string|bool|int|float|array|null
     {
         if (! $this->has($field)) {

@@ -1,0 +1,958 @@
+{
+  "input": [
+    {
+      "type": "multiselect",
+      "name": "tags",
+      "label": "Technologies",
+      "required": true,
+      "options": [
+        {
+          "value": "php",
+          "label": "PHP"
+        },
+        {
+          "value": "react",
+          "label": "REACT"
+        },
+        {
+          "value": "wordpress",
+          "label": "WORDPRESS"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 2,
+      "default": [
+        "react",
+        "php"
+      ]
+    },
+    {
+      "type": "multiselect",
+      "name": "optional_tags",
+      "label": "Optional",
+      "required": false,
+      "options": [
+        {
+          "value": "php",
+          "label": "PHP"
+        },
+        {
+          "value": "react",
+          "label": "REACT"
+        },
+        {
+          "value": "wordpress",
+          "label": "WORDPRESS"
+        }
+      ],
+      "minItems": 0,
+      "maxItems": 3,
+      "default": []
+    },
+    {
+      "type": "color",
+      "name": "color",
+      "label": "Color",
+      "required": false,
+      "palette": [
+        "#2563eb",
+        "#000000"
+      ],
+      "default": "#2563eb"
+    },
+    {
+      "type": "date",
+      "name": "date",
+      "label": "Date",
+      "required": true,
+      "min": "2024-01-01",
+      "max": "2028-12-31"
+    },
+    {
+      "type": "time",
+      "name": "time",
+      "label": "Time",
+      "required": false,
+      "min": "09:00",
+      "max": "17:30",
+      "default": "09:30"
+    },
+    {
+      "type": "slider",
+      "name": "slider",
+      "label": "Slider",
+      "required": false,
+      "min": -1,
+      "max": 1,
+      "step": 0.25,
+      "default": 0
+    },
+    {
+      "type": "toggle",
+      "name": "enabled",
+      "label": "Enabled",
+      "default": true
+    },
+    {
+      "type": "multiselect",
+      "name": "hidden",
+      "label": "Hidden",
+      "required": false,
+      "options": [
+        {
+          "value": "php",
+          "label": "PHP"
+        },
+        {
+          "value": "react",
+          "label": "REACT"
+        },
+        {
+          "value": "wordpress",
+          "label": "WORDPRESS"
+        }
+      ],
+      "minItems": 0,
+      "maxItems": 3,
+      "default": [],
+      "visibleWhen": {
+        "field": "enabled",
+        "equals": true
+      }
+    },
+    {
+      "type": "text",
+      "name": "note",
+      "label": "Note",
+      "required": false,
+      "maxLength": 4096,
+      "default": "",
+      "visibleWhen": {
+        "field": "slider",
+        "equals": 0.5
+      }
+    }
+  ],
+  "compiled": {
+    "schemaVersion": 1,
+    "settingsVersion": 1,
+    "module": "extended-fixture",
+    "page": "settings",
+    "title": "Extended fixture",
+    "nodes": [
+      {
+        "type": "multiselect",
+        "name": "tags",
+        "label": "Technologies",
+        "required": true,
+        "options": [
+          {
+            "value": "php",
+            "label": "PHP"
+          },
+          {
+            "value": "react",
+            "label": "REACT"
+          },
+          {
+            "value": "wordpress",
+            "label": "WORDPRESS"
+          }
+        ],
+        "minItems": 1,
+        "maxItems": 2,
+        "default": [
+          "php",
+          "react"
+        ]
+      },
+      {
+        "type": "multiselect",
+        "name": "optional_tags",
+        "label": "Optional",
+        "required": false,
+        "options": [
+          {
+            "value": "php",
+            "label": "PHP"
+          },
+          {
+            "value": "react",
+            "label": "REACT"
+          },
+          {
+            "value": "wordpress",
+            "label": "WORDPRESS"
+          }
+        ],
+        "minItems": 0,
+        "maxItems": 3,
+        "default": []
+      },
+      {
+        "type": "color",
+        "name": "color",
+        "label": "Color",
+        "required": false,
+        "palette": [
+          "#2563EB",
+          "#000000"
+        ],
+        "default": "#2563EB"
+      },
+      {
+        "type": "date",
+        "name": "date",
+        "label": "Date",
+        "required": true,
+        "min": "2024-01-01",
+        "max": "2028-12-31",
+        "default": ""
+      },
+      {
+        "type": "time",
+        "name": "time",
+        "label": "Time",
+        "required": false,
+        "min": "09:00",
+        "max": "17:30",
+        "default": "09:30"
+      },
+      {
+        "type": "slider",
+        "name": "slider",
+        "label": "Slider",
+        "required": false,
+        "min": -1,
+        "max": 1,
+        "step": 0.25,
+        "default": 0
+      },
+      {
+        "type": "toggle",
+        "name": "enabled",
+        "label": "Enabled",
+        "default": true
+      },
+      {
+        "type": "multiselect",
+        "name": "hidden",
+        "label": "Hidden",
+        "required": false,
+        "options": [
+          {
+            "value": "php",
+            "label": "PHP"
+          },
+          {
+            "value": "react",
+            "label": "REACT"
+          },
+          {
+            "value": "wordpress",
+            "label": "WORDPRESS"
+          }
+        ],
+        "minItems": 0,
+        "maxItems": 3,
+        "default": [],
+        "visibleWhen": {
+          "field": "enabled",
+          "equals": true
+        }
+      },
+      {
+        "type": "text",
+        "name": "note",
+        "label": "Note",
+        "required": false,
+        "maxLength": 4096,
+        "default": "",
+        "visibleWhen": {
+          "field": "slider",
+          "equals": 0.5
+        }
+      }
+    ]
+  },
+  "values": [
+    {
+      "field": "tags",
+      "value": [
+        "php"
+      ],
+      "normalized": [
+        "php"
+      ],
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "tags",
+      "value": [
+        "react",
+        "php"
+      ],
+      "normalized": [
+        "php",
+        "react"
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [],
+      "normalized": [],
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        "php",
+        "php"
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        "unknown"
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        "php",
+        "react",
+        "wordpress"
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        [
+          "php"
+        ]
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": {
+        "0": "php"
+      },
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": "php",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": null,
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        0
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "tags",
+      "value": [
+        true
+      ],
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "optional_tags",
+      "value": [],
+      "normalized": [],
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "optional_tags",
+      "value": [
+        "php",
+        "wordpress"
+      ],
+      "normalized": [
+        "php",
+        "wordpress"
+      ],
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "color",
+      "value": "#2563eb",
+      "normalized": "#2563EB",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "color",
+      "value": "#000000",
+      "normalized": "#000000",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "color",
+      "value": "",
+      "normalized": "",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "color",
+      "value": "#abc",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "color",
+      "value": "#00000000",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "color",
+      "value": "url(x)",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "color",
+      "value": "#123456\n",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2024-02-29",
+      "normalized": "2024-02-29",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "date",
+      "value": "2025-02-29",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2024-02-30",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2024-04-31",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2024-2-01",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "0000-01-01",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2023-12-31",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2029-01-01",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "2024-01-01T00:00:00Z",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "date",
+      "value": "",
+      "normalized": "",
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "09:00",
+      "normalized": "09:00",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "time",
+      "value": "17:30",
+      "normalized": "17:30",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "time",
+      "value": "17:31",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "24:00",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "12:60",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "9:00",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "09:00:00",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "08:59",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "time",
+      "value": "",
+      "normalized": "",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "slider",
+      "value": 0,
+      "normalized": 0,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "slider",
+      "value": 0.5,
+      "normalized": 0.5,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "slider",
+      "value": -1,
+      "normalized": -1,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "slider",
+      "value": 1,
+      "normalized": 1,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "slider",
+      "value": 0.1,
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "slider",
+      "value": 2,
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "slider",
+      "value": null,
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "slider",
+      "value": "0.5",
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "slider",
+      "value": true,
+      "normalized": null,
+      "canonical": false,
+      "visible": false
+    }
+  ],
+  "invalid": [
+    {
+      "reason": "invalid_selection_constraint",
+      "nodes": [
+        {
+          "type": "multiselect",
+          "name": "tags",
+          "label": "Technologies",
+          "required": true,
+          "options": [
+            {
+              "value": "php",
+              "label": "PHP"
+            },
+            {
+              "value": "react",
+              "label": "REACT"
+            },
+            {
+              "value": "wordpress",
+              "label": "WORDPRESS"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 2,
+          "default": [
+            "php",
+            "react"
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_selection_constraint",
+      "nodes": [
+        {
+          "type": "multiselect",
+          "name": "tags",
+          "label": "Technologies",
+          "required": true,
+          "options": [
+            {
+              "value": "php",
+              "label": "PHP"
+            },
+            {
+              "value": "react",
+              "label": "REACT"
+            },
+            {
+              "value": "wordpress",
+              "label": "WORDPRESS"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 4,
+          "default": [
+            "php",
+            "react"
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "multiselect",
+          "name": "tags",
+          "label": "Technologies",
+          "required": true,
+          "options": [
+            {
+              "value": "php",
+              "label": "PHP"
+            },
+            {
+              "value": "react",
+              "label": "REACT"
+            },
+            {
+              "value": "wordpress",
+              "label": "WORDPRESS"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 2,
+          "default": [
+            "php",
+            "php"
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "multiselect",
+          "name": "tags",
+          "label": "Technologies",
+          "required": true,
+          "options": [
+            {
+              "value": "php",
+              "label": "PHP"
+            },
+            {
+              "value": "react",
+              "label": "REACT"
+            },
+            {
+              "value": "wordpress",
+              "label": "WORDPRESS"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 2,
+          "default": [
+            "unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_palette",
+      "nodes": [
+        {
+          "type": "color",
+          "name": "color",
+          "label": "Color",
+          "required": false,
+          "palette": [
+            "#2563EB",
+            "#2563EB"
+          ],
+          "default": "#2563EB"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "color",
+          "name": "color",
+          "label": "Color",
+          "required": false,
+          "palette": [
+            "#2563EB",
+            "#000000"
+          ],
+          "default": "red"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_format_constraint",
+      "nodes": [
+        {
+          "type": "date",
+          "name": "date",
+          "label": "Date",
+          "required": true,
+          "min": "2025-02-29",
+          "max": "2028-12-31"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_format_constraint",
+      "nodes": [
+        {
+          "type": "time",
+          "name": "time",
+          "label": "Time",
+          "required": false,
+          "min": "18:00",
+          "max": "17:30",
+          "default": "09:30"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_number_constraint",
+      "nodes": [
+        {
+          "type": "slider",
+          "name": "slider",
+          "label": "Slider",
+          "required": false,
+          "min": -1,
+          "max": 1,
+          "step": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "reason": "invalid_number_constraint",
+      "nodes": [
+        {
+          "type": "slider",
+          "name": "slider",
+          "label": "Slider",
+          "required": false,
+          "min": -1,
+          "max": 1,
+          "step": 0.3,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "slider",
+          "name": "slider",
+          "label": "Slider",
+          "required": false,
+          "min": -1,
+          "max": 1,
+          "step": 0.25,
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "multiselect",
+          "name": "tags",
+          "label": "Technologies",
+          "required": true,
+          "options": [
+            {
+              "value": "php",
+              "label": "PHP"
+            },
+            {
+              "value": "react",
+              "label": "REACT"
+            },
+            {
+              "value": "wordpress",
+              "label": "WORDPRESS"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 2,
+          "default": [
+            "php",
+            "react"
+          ]
+        },
+        {
+          "type": "text",
+          "name": "note",
+          "label": "Note",
+          "required": false,
+          "maxLength": 4096,
+          "default": "",
+          "visibleWhen": {
+            "field": "tags",
+            "equals": "php"
+          }
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "color",
+          "name": "color",
+          "label": "Color",
+          "required": false,
+          "palette": [
+            "#2563EB",
+            "#000000"
+          ],
+          "default": "#2563EB"
+        },
+        {
+          "type": "text",
+          "name": "note",
+          "label": "Note",
+          "required": false,
+          "maxLength": 4096,
+          "default": "",
+          "visibleWhen": {
+            "field": "color",
+            "equals": "#2563eb"
+          }
+        }
+      ]
+    }
+  ]
+}

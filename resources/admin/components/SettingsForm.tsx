@@ -40,6 +40,25 @@ function NumberControl({ field, value, change, control }: {
     }} />;
 }
 
+// Preserve the native partial date/time editing buffer instead of coercing badInput to empty.
+function TemporalControl({ field, value, change, control }: {
+  field: Extract<Field, { type: "date" | "time" }>;
+  value: FieldValue;
+  change: (value: FieldValue) => void;
+  control: ComponentProps<"input">;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const initial = useRef(typeof value === "string" && value !== "!" ? value : "");
+  useEffect(() => {
+    const input = ref.current;
+    if (!input || typeof value !== "string" || value === "!") return;
+    if (input.value !== value || input.validity.badInput) input.value = value;
+  }, [value]);
+  return <Input {...control} ref={ref} type={field.type} min={field.min ?? undefined} max={field.max ?? undefined}
+    step={field.type === "time" ? 60 : undefined} defaultValue={initial.current}
+    onInput={e => change(e.currentTarget.validity.badInput ? "!" : e.currentTarget.value)} />;
+}
+
 function FieldControl({ field, values, change, messages, errors }: RenderProps & { field: Field }) {
   const id = useId();
   if (!visible(field, values)) return null;
@@ -97,7 +116,7 @@ function FieldControl({ field, values, change, messages, errors }: RenderProps &
         </div>
       ) : field.type === "color" ? (
         <div className="cc-color-controls">
-          <input type="color" aria-label={field.label} value={typeof value === "string" && /^#[0-9A-F]{6}$/.test(value) ? value.toLowerCase() : "#000000"}
+          <input type="color" aria-label={field.label + " — " + messages.choose} value={typeof value === "string" && /^#[0-9A-F]{6}$/.test(value) ? value.toLowerCase() : "#000000"}
             onChange={e => change(field.name, e.target.value.toUpperCase())} />
           <Input {...props} type="text" placeholder="#000000" value={typeof value === "string" ? value : ""}
             onChange={e => change(field.name, e.target.value.toUpperCase())} />
@@ -105,10 +124,7 @@ function FieldControl({ field, values, change, messages, errors }: RenderProps &
             aria-pressed={value === color} style={{backgroundColor: color}} onClick={() => change(field.name, color)} />)}
         </div>
       ) : field.type === "date" || field.type === "time" ? (
-        <Input {...props} type={field.type} min={field.min ?? undefined} max={field.max ?? undefined}
-          step={field.type === "time" ? 60 : undefined}
-          value={typeof value === "string" && value !== "!" ? value : ""}
-          onInput={e => change(field.name, e.currentTarget.validity.badInput ? "!" : e.currentTarget.value)} />
+        <TemporalControl field={field} value={value} control={props} change={next => change(field.name, next)} />
       ) : field.type === "number" ? (
         <NumberControl field={field} value={value} control={props} change={(next) => change(field.name, next)} />
       ) : field.type === "select" ? (
