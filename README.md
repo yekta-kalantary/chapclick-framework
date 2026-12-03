@@ -1,10 +1,10 @@
 # ChapClick WordPress Development Framework
 
-**Phase 07.3.1 — Advanced Fields (0.2.0-alpha.7 candidate)**
+**Phase 07.3.2 — Extended Fields (0.2.0-alpha.8 candidate)**
 
 ChapClick is a proposed open-source, shared-runtime WordPress development framework. It lets plugins and themes define administrative interfaces in PHP and renders them through a single React/TypeScript runtime using shadcn/ui. Consumers do not need Composer or Node.js at runtime.
 
-This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Phase 04 adds a REST-backed schema-driven settings form, server validation and site-local option storage. See [Phase 05](docs/phase-05.md) for hardening and compatibility gates, the [consumer quickstart](docs/developer/quickstart.md) and [upgrade/rollback runbook](docs/developer/upgrade-rollback.md). See [release candidate workflow](docs/phase-06.md) for package verification, exact source and publication gates. Phase 07.1 adds the additive [public settings reader](docs/contracts/settings-reader.md) and typed immutable snapshots for trusted PHP. Phase 07.2 adds explicit [settings migrations](docs/contracts/migrations.md) with default dry run and guarded commit. Phase 07.3.1 adds [Number, Email, Url, Radio and Checkbox](docs/phase-07-3-1.md), typed numeric snapshots and API 1.4.0. Public alpha.5/6 live prerelease acceptance passed; alpha.7 is not published. The initial 0.1.0 candidate remains separate. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
+This branch adds a private React admin runtime with shadcn-derived components, scoped Tailwind CSS, production assets and a versioned bootstrap contract. Phase 04 adds a REST-backed schema-driven settings form, server validation and site-local option storage. See [Phase 05](docs/phase-05.md) for hardening and compatibility gates, the [consumer quickstart](docs/developer/quickstart.md) and [upgrade/rollback runbook](docs/developer/upgrade-rollback.md). See [release candidate workflow](docs/phase-06.md) for package verification, exact source and publication gates. Phase 07.1 adds the additive [public settings reader](docs/contracts/settings-reader.md) and typed immutable snapshots for trusted PHP. Phase 07.2 adds explicit [settings migrations](docs/contracts/migrations.md) with default dry run and guarded commit. Phase 07.3.1 adds [Number, Email, Url, Radio and Checkbox](docs/phase-07-3-1.md), typed numeric snapshots and API 1.4.0. Public alpha.5/6 live prerelease acceptance passed; alpha.7 is publicly released. Phase 07.3.2 adds [MultiSelect, ColorPicker, DatePicker, TimePicker and Slider](docs/phase-07-3-2.md), bounded string lists and API 1.5.0. Alpha.8 remains an unpublished candidate. The initial 0.1.0 candidate remains separate. User-approved constraints: PHP >=8.3, WordPress >=6.9, namespace `Chapclick`, GPL-2.0-or-later, plugin-first distribution with GitHub Releases and a conditional WordPress.org target.
 
 ## Start here
 
@@ -29,7 +29,7 @@ This branch adds a private React admin runtime with shadcn-derived components, s
 | Hooks | `chapclick/…` |
 | Asset handles | `chapclick-…` |
 | CSS scope / utility prefix | `[data-chapclick-root]` / `cc` |
-| Current candidate | `0.2.0-alpha.7` |
+| Current candidate | `0.2.0-alpha.8` |
 
 Identifiers are proposed, not reserved. The public documentation is in English to serve an international developer audience. Development is hosted in this repository. See [tagged release workflow](docs/phase-06-1.md) for publication and [release/update plan](docs/release-update-plan.md) for [native GitHub updates](docs/phase-06-2.md). Install the first approved updater-capable release manually; see [Phase 06.3](docs/phase-06-3.md) and [live release acceptance](docs/live-release-acceptance.md) for CI evidence and public release gates. The hosting repository may be transferred without changing the product identifiers.
 

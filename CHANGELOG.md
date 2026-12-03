@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 07.3.2 Extended fields 0.2.0-alpha.8
+
+- Add MultiSelect, ColorPicker, DatePicker, TimePicker and Slider, API 1.5.0.
+- Add bounded flat unique string lists, canonical selection ordering, typed snapshot getter, strict date/time/HEX/range validation, shared PHP/TS fixtures and WordPress integration/browser tests. No new dependencies or automatic migrations.
+
 ## Unreleased — Phase 07.3.1 Advanced fields 0.2.0-alpha.7
 
 - Add Number, Email, Url, Radio and Checkbox builders, strict schema/REST validation and native accessible React controls.

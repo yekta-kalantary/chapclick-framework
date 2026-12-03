@@ -135,7 +135,7 @@ final readonly class SettingsController
         return $this->registry->findPage((string) ($url['module'] ?? ''), (string) ($url['page'] ?? ''));
     }
 
-    /** @param array<string, string|bool|int|float|null> $values */
+    /** @param array<string, string|bool|int|float|list<string>|null> $values */
     private function response(RegisteredPage $page, array $values, bool $includeSchema): WP_REST_Response
     {
         $data = ['schemaVersion' => 1, 'settingsVersion' => $page->settingsVersion, 'values' => (object) $values];
@@ -179,6 +179,9 @@ final readonly class SettingsController
                         'format' => __('Enter a valid address.', 'chapclick-framework'),
                         'range' => __('The number is outside the allowed range.', 'chapclick-framework'),
                         'step' => __('The number does not match the allowed increment.', 'chapclick-framework'),
+                        'selection' => __('Choose valid options within the allowed selection count.', 'chapclick-framework'),
+                        'selection_count' => __('Choose the required number of options.', 'chapclick-framework'),
+                        'field_format' => __('Enter a valid value within the allowed range.', 'chapclick-framework'),
                         default => __('Invalid field value.', 'chapclick-framework'),
                     }];
                 }

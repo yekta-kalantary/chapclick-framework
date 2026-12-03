@@ -75,3 +75,17 @@ Inside an API-negotiated registration callback (supportsApi('1.4.0', '2.0.0')), 
 ```
 
 Read numeric values with SettingsSnapshot::getNumber/getNullableNumber. Localize consumer labels; see [advanced fields](../phase-07-3-1.md) for precise validation, compatibility and migration rules.
+
+## API 1.5.0 extended fields
+
+Inside an API-negotiated registration callback (supportsApi('1.5.0', '2.0.0')):
+
+```php
+\Chapclick\Fields\MultiSelect::make('technologies')->options(['php' => 'PHP', 'react' => 'React'])->minItems(1)->maxItems(2)->default(['php']),
+\Chapclick\Fields\ColorPicker::make('primary_color')->palette(['#2563EB', '#000000'])->default('#2563EB'),
+\Chapclick\Fields\DatePicker::make('start_date')->min('2026-01-01')->max('2027-12-31'),
+\Chapclick\Fields\TimePicker::make('opening_time')->default('09:00'),
+\Chapclick\Fields\Slider::make('opacity')->min(0)->max(100)->step(5)->default(50),
+```
+
+Read selections with getStringList(), dates/times/colors with getString(), sliders with getNumber(). See [extended fields](../phase-07-3-2.md) for canonical semantics and migration rules.

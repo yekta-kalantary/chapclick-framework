@@ -267,3 +267,52 @@ test("advanced scalar fields use native accessible controls and persist canonica
     expect(response.status()).toBe(200);
   }
 });
+
+
+test("extended fields preserve canonical lists and use native keyboard-accessible controls", async ({ page }) => {
+  await login(page, "chapclick-admin");
+  await goToAdmin(page, adminPath("extended-fields-fixture"));
+  const form = page.locator("[data-chapclick-settings-form]");
+  const tags = form.getByRole("group", { name: "Technologies" });
+  const color = form.locator('[data-field="color"] input[type="text"]');
+  const date = form.getByLabel("Start date");
+  const time = form.getByLabel("Opening time");
+  const opacity = form.getByRole("slider", { name: "Opacity" });
+  const enabled = form.getByRole("switch", { name: "Enable technologies" });
+  const { endpoint, nonce } = await credentials(page);
+  try {
+    await expect(tags).toBeVisible();
+    await tags.getByRole("checkbox", { name: "React" }).check();
+    await tags.getByRole("checkbox", { name: "WordPress" }).check();
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.locator(".cc-settings-status")).toHaveText("Review the fields.");
+    await tags.getByRole("checkbox", { name: "WordPress" }).uncheck();
+    await form.getByRole("button", { name: "#000000", exact: true }).click();
+    await expect(color).toHaveValue("#000000");
+    await date.fill("2024-02-29");
+    await time.fill("12:30");
+    await opacity.focus();
+    await opacity.press("ArrowRight");
+    await expect(opacity).toHaveValue("55");
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.locator(".cc-settings-status")).toHaveText("Settings saved.");
+    await goToAdmin(page, adminPath("extended-fields-fixture"));
+    await expect(color).toHaveValue("#000000");
+    await expect(date).toHaveValue("2024-02-29");
+    await expect(time).toHaveValue("12:30");
+    await expect(opacity).toHaveValue("55");
+    const response = await page.request.get(endpoint, { headers: { "X-WP-Nonce": nonce } });
+    expect(response.status()).toBe(200);
+    expect((await response.json()).values.tags).toEqual(["php","react"]);
+    await enabled.uncheck();
+    await expect(tags).toHaveCount(0);
+    await form.getByRole("button", { name: "Save settings" }).click();
+    await expect(form.locator(".cc-settings-status")).toHaveText("Settings saved.");
+    await enabled.check();
+    await expect(tags.getByRole("checkbox", { name: "React" })).toBeChecked();
+  } finally {
+    expect((await page.request.put(endpoint, { headers: { "X-WP-Nonce": nonce }, data: {
+      schemaVersion: 1, settingsVersion: 2, values: { enabled: true, tags: ["php"], color: "#2563EB", date: "", time: "09:30", opacity: 50 }
+    } })).status()).toBe(200);
+  }
+});

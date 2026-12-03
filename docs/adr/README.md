@@ -26,4 +26,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 
 | [0014](0014-advanced-scalar-fields.md) | Bounded number and strict address/selection fields | Implementation candidate; review pending |
 
+| [0015](0015-extended-values.md) | Flat string-list and extended format contracts | Implementation candidate; review pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

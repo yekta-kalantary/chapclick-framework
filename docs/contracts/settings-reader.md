@@ -72,3 +72,5 @@ The caller's fallback when the filter is not installed must also be false. The d
 See ADR 0010 and the Phase 07.1 acceptance gates. WordPress references: https://developer.wordpress.org/reference/functions/get_option/ ; https://developer.wordpress.org/reference/functions/switch_to_blog/ ; https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/ .
 
 API 1.4.0 adds getNumber(string $field): int|float and getNullableNumber(string $field): int|float|null. Non-numeric types throw type_mismatch, unknown fields throw unknown_field. Integral values canonicalize to int; earlier typed getters remain strict. See [advanced fields](../phase-07-3-1.md).
+
+API 1.5.0 extends get()/all() with list<string>. getStringList(string $field): array returns the bounded flat list by value, type_mismatch for other values; existing getters unchanged. See [extended fields](../phase-07-3-2.md).

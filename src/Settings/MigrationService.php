@@ -125,8 +125,7 @@ final class MigrationService
             if (
                 ! is_string($name)
                 || preg_match('/\A[a-z][a-z0-9_]{0,63}\z/', $name) !== 1
-                || (! is_string($value) && ! is_bool($value) && $value !== null && \Chapclick\Schema\ScalarRules::scaled($value) === null)
-                || (is_string($value) && preg_match('//u', $value) !== 1)
+                || ! \Chapclick\Schema\ExtendedRules::shape($value)
             ) {
                 throw new MigrationException('invalid_document');
             }
@@ -137,7 +136,7 @@ final class MigrationService
         }
     }
 
-    /** @param array<string, string|bool|int|float|null> $values */
+    /** @param array<string, string|bool|int|float|list<string>|null> $values */
     private function validateTarget(RegisteredPage $page, array $values): void
     {
         $fields = CanonicalSettingsReader::fields($page->nodes);

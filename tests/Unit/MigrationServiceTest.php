@@ -152,7 +152,8 @@ final class MigrationServiceTest extends TestCase
         yield 'required' => [['name' => '', 'enabled' => false], 'invalid_target'];
         yield 'wrong type' => [['name' => 'Old', 'enabled' => 'false'], 'invalid_target'];
         yield 'not canonical' => [['name' => '<b>Old</b>', 'enabled' => false], 'invalid_target'];
-        yield 'nested' => [['name' => ['x'], 'enabled' => false], 'invalid_document'];
+        yield 'wrong field list' => [['name' => ['x'], 'enabled' => false], 'invalid_target'];
+        yield 'nested' => [['name' => [['x']], 'enabled' => false], 'invalid_document'];
     }
 
     public function testCallbackExceptionAndConflictLeaveSourceIntact(): void

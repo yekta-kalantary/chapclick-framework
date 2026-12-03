@@ -100,3 +100,12 @@
 .cc-radio-group { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .cc-radio-option { display: flex; align-items: center; gap: .5rem; min-block-size: 2rem; }
 .cc-native-checkbox, .cc-radio-option input { margin-inline: 0; accent-color: currentColor; }
+
+/* Extended controls: local layout, logical dimensions and keyboard focus. */
+.cc-multiselect-options { max-block-size: 15rem; overflow: auto; }
+.cc-slider, .cc-color-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.cc-slider input { flex: 1; min-inline-size: 5rem; }
+.cc-color-controls input[type=text] { flex: 1; min-inline-size: 7rem; }
+.cc-color-swatch { inline-size: 1.75rem; block-size: 1.75rem; border: 1px solid #71717a; border-radius: .25rem; cursor: pointer; }
+.cc-color-swatch[aria-pressed=true] { outline: 2px solid var(--cc-primary); outline-offset: 2px; }
+.cc-color-swatch:focus-visible { outline: 2px solid var(--cc-primary); outline-offset: 3px; }

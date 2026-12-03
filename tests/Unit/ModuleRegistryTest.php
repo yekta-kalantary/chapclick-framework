@@ -215,13 +215,14 @@ final class ModuleRegistryTest extends TestCase
 
     public function testVersionRangeIsInclusiveExclusiveAndFailClosed(): void
     {
-        self::assertSame('1.4.0', $this->runtime->apiVersion());
+        self::assertSame('1.5.0', $this->runtime->apiVersion());
         self::assertTrue($this->runtime->supportsApi('1.0.0', '2.0.0'));
         self::assertTrue($this->runtime->supportsApi('1.1.0', '2.0.0'));
         self::assertTrue($this->runtime->supportsApi('1.2.0', '2.0.0'));
         self::assertTrue($this->runtime->supportsApi('1.3.0', '2.0.0'));
         self::assertTrue($this->runtime->supportsApi('1.4.0', '2.0.0'));
-        self::assertFalse($this->runtime->supportsApi('1.4.1', '2.0.0'));
+        self::assertTrue($this->runtime->supportsApi('1.5.0', '2.0.0'));
+        self::assertFalse($this->runtime->supportsApi('1.5.1', '2.0.0'));
         self::assertFalse($this->runtime->supportsApi('0.9.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('1.0.0', '1.0.0'));
         self::assertFalse($this->runtime->supportsApi('^1.0', '2.0.0'));

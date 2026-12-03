@@ -95,3 +95,5 @@ API 1.3.0 adds optional MigrationRuntime extends SettingsRuntime, MigrationStep 
 ## Phase 07.3.1
 
 API 1.4.0 adds Number, Email, Url, Radio, Checkbox and SettingsSnapshot::getNumber/getNullableNumber. Field::visibleWhen additionally accepts int/float; existing string/bool/null conditions unchanged. Guard new consumers with supportsApi('1.4.0', '2.0.0'). No new Runtime interface, route or arbitrary writer. [Advanced fields](../phase-07-3-1.md).
+
+API 1.5.0 adds MultiSelect, ColorPicker, DatePicker, TimePicker, Slider and SettingsSnapshot::getStringList(string): array (list<string>). Negotiate 1.5.0 before new definitions. See [extended fields](../phase-07-3-2.md).

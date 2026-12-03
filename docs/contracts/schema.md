@@ -46,3 +46,5 @@ Phase 04 replaces the preview with a real REST-backed form. The browser projects
 ## Phase 07.3.1 additive scalar types
 
 See [Phase 07.3.1](../phase-07-3-1.md) and [ADR 0014](../adr/0014-advanced-scalar-fields.md). Schema v1 adds number (JSON number/null, canonical min/max/step nullable), email/url (strict string grammar + maxLength), radio (select enum) and checkbox (boolean, required means true). Numeric conditions use canonical numbers; no string coercion. New types require API 1.4.0, older unknown-type decoders fail closed. Shared advanced-fields-v1.json supplements the original fixture; required omitted defaults remain valid initial values. Address fields reject malformed values without transforming them.
+
+Phase 07.3.2 adds multiselect, color, date, time and slider to schema v1. List equality controllers are rejected; list fields can depend on scalar controllers. Canonical types and constraints in [ADR 0015](../adr/0015-extended-values.md).
