@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 06.3 live release acceptance 0.2.0-alpha.6
+
+- Add a read-only manual acceptance workflow for two exact approved public prereleases; verify tags, uploaded assets, API SHA-256 digests, full bundle checksums and install provenance before installation.
+- Exercise actual public GitHub transport through native WordPress discovery, bulk upgrade, WP-CLI, single-site scheduled auto-update and network-active multisite, with exact file/data and manual rollback checks.
+- No runtime contract or dependency change; actual public workflow execution, repository relocation and maintainer release signoff remain pending.
+
 ## Unreleased — Phase 06.3 native update hardening 0.2.0-alpha.5
 
 - Exercise real WordPress update discovery and Plugin_Upgrader bulk replacement using exact locked alpha.4 and alpha.5 install ZIPs with simulated GitHub transport.

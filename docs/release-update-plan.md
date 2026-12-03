@@ -1,6 +1,6 @@
 # GitHub release and update plan
 
-Status: approved product requirements; Phase 06.1 implementation candidate (see [workflow](phase-06-1.md)); Phase 06.2 implemented candidate ([updater contract](phase-06-2.md)); Phase 06.3 integration candidate ([native upgrade gates](phase-06-3.md)). Main baseline 3fe04253beec3ad1c7e148dbaeba05597e3f5d33, product 0.2.0-alpha.4; proposed 0.2.0-alpha.5. Earlier 0.1.0 candidate remains historical; do not silently choose or publish a stable version. The current public repository is yekta-kalantary/chapclick-framework, explicitly temporary. No new tag, release, updater or repository setting is created by this planning change.
+Status: approved product requirements; Phase 06.1 implementation candidate (see [workflow](phase-06-1.md)); Phase 06.2 implemented candidate ([updater contract](phase-06-2.md)); Phase 06.3 native integration merged ([native upgrade gates](phase-06-3.md)); [live release acceptance](live-release-acceptance.md) is the next dependency gate. Main baseline fb2b6b749039280be598e394ba920267d8d645ac, product 0.2.0-alpha.5; proposed 0.2.0-alpha.6. Earlier 0.1.0 candidate remains historical; do not silently choose or publish a stable version. The current public repository is yekta-kalantary/chapclick-framework, explicitly temporary. No new tag, release, updater or repository setting is created by this planning change.
 
 ## 06.1 — GitHub Release Automation
 
