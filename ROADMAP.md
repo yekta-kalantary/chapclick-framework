@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. As of the roadmap revision, main contains product 0.2.0-alpha.2. Phase 06 candidate packaging exists; permanent tagged releases and GitHub updates are mandatory additional release gates. Prior 0.1.0 release planning is historical; select the first stable version explicitly, without downgrading an installed version. Phase 06.1–06.3 take priority before Phase 07.3. See [release and update plan](docs/release-update-plan.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. As of the roadmap revision, main contains product 0.2.0-alpha.4; Phase 06.3 proposes 0.2.0-alpha.5. Phase 06 candidate packaging exists; permanent tagged releases and GitHub updates are mandatory additional release gates. Prior 0.1.0 release planning is historical; select the first stable version explicitly, without downgrading an installed version. Phase 06.1–06.3 take priority before Phase 07.3. See [release and update plan](docs/release-update-plan.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
@@ -20,6 +20,10 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 | 07.3.2 Extended fields | Multi Select, Color, Date, Time, Slider | Typed value contract, schema, persistence and compatibility |
 | 07.3.3 Media | Image, File, Gallery, WordPress media integration | Capability, attachment validation and asset lifecycle tests |
 | 07.4+ Expansion | Layouts, repeater, meta/field groups, tables/CRUD, renderer SDK | Each separately specified/tested; password/secrets require a separate security contract |
+
+## Agent handoff and detailed phase backlog
+
+Read [Development phases and handoff](docs/development-phases.md) before selecting work. The roadmap defines dependency order and exit gates; the handoff records evidence, exact next tasks and outstanding decisions. Update both documents when an acceptance gate or priority changes. Verify GitHub live; a historical CI result is not proof of a later commit or public release.
 
 ## Phase 01 backlog (execution order)
 

@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Read `README.md`, `ARCHITECTURE.md`, relevant `docs/contracts/`, ADRs and current milestone before changing code. Do not invent Chapclick APIs or claim an unimplemented feature works.
+Read `README.md`, `ROADMAP.md`, `docs/development-phases.md`, `ARCHITECTURE.md`, relevant `docs/contracts/`, ADRs and current milestone before changing code. Do not invent Chapclick APIs or claim an unimplemented feature works.
 
 ## Invariants
 
@@ -21,3 +21,10 @@ Read `README.md`, `ARCHITECTURE.md`, relevant `docs/contracts/`, ADRs and curren
 5. No publish, external repository mutation, release, migration or destructive action without authorization.
 
 Foundation commands: `composer validate --strict`, `composer audit --locked`, `composer lint`, `composer analyse`, `composer test`, `composer package`. Run `scripts/wordpress-smoke.sh` with an isolated empty test database. See `docs/development.md`. Frontend commands: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`. Run frontend tests against the isolated WordPress site per docs/phase-02.md. Phase 03 shares schema fixtures between PHP and TypeScript.
+
+## Cross-agent continuity
+
+- Repository documentation is the durable source of truth; do not assume access to earlier chats. Start from the live main SHA, open PRs, branch heads and the handoff ledger in `docs/development-phases.md`. Reconcile contradictions before editing.
+- Continue an existing in-scope PR instead of duplicating a branch; otherwise use one dedicated branch/PR for one milestone. Never develop directly on main. Keep dependent PRs ordered. Do not silently skip a release gate or an unresolved ADR.
+- Before handoff, update the milestone status, concrete outstanding work, test evidence (SHA, workflow/run links and actual result), blockers and next action. Distinguish implemented, merged, verified and publicly released. Never write secrets, local chat contents or user-specific data into this public repo.
+- Merge only within maintainer authorization, after technical review and all final-head/current-base gates. Verify resulting main tree. Publication requires separately approved version/commit and the release workflow; no automated stable release, tag overwrite or bypass of checks.

@@ -30,4 +30,8 @@ cp "$root/tests/Integration/migration-observer.php" "$work/wp-content/mu-plugins
 CHAPCLICK_NETWORK_MODE=primary wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test --user=chapclick-admin
 CHAPCLICK_NETWORK_MODE=secondary wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test/second/ --user=chapclick-admin
 CHAPCLICK_NETWORK_MODE=verify wp eval-file "$root/tests/Integration/multisite.php" --url=http://chapclick.test --user=chapclick-admin
+if [[ -n "${CHAPCLICK_NATIVE_PRIOR_ZIP:-}" ]]; then
+    source "$root/scripts/native-upgrade.sh"
+    cc_native_upgrade multisite
+fi
 echo "Network-active framework and site-local consumer isolation passed."

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 06.3 native update hardening 0.2.0-alpha.5
+
+- Exercise real WordPress update discovery and Plugin_Upgrader bulk replacement using exact locked alpha.4 and alpha.5 install ZIPs with simulated GitHub transport.
+- Check stable channel, stale offers, network failures, metadata, digest, redirect and malformed ZIP rejection; compare every installed member and consumer settings/activation after failure, upgrade and manual rollback on single-site and multisite.
+- Extend native integration with actual WP-CLI update command, WordPress automatic-update policy, post-install failure/rollback, no-update and repository relocation denial scenarios.
+- No new runtime dependencies, public API, schema or storage changes. Exercise scheduled core auto-update off/on with real local fatal-error HTTP loopback on disposable single-site combinations. Public tagged-package tests, live/network scheduling and maintainer release approval remain pending.
+
 ## Unreleased — Phase 06.2 GitHub update engine 0.2.0-alpha.4
 
 - Add first-party native WordPress update discovery, stable/default and explicit prerelease channel, compatibility and cache controls.

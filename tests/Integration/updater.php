@@ -24,7 +24,7 @@ $preview = getenv('CHAPCLICK_UPDATE_MODE') === 'preview';
 if ($preview) {
     define('CHAPCLICK_UPDATE_PRERELEASE', true);
 }
-$version = $preview ? '0.2.0-alpha.5' : '0.2.0';
+$version = $preview ? '0.2.0-alpha.' . ((int) substr($data['Version'], strrpos($data['Version'], '.') + 1) + 1) : '0.2.0';
 $tag = 'v' . $version;
 $commit = str_repeat('a', 40);
 $sourcePath = getenv('CHAPCLICK_UPDATE_FIXTURE');

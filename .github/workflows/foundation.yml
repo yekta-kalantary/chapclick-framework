@@ -13,6 +13,7 @@ on:
       - "feat/phase-07-2-migrations"
       - "feat/phase-06-1-github-release"
       - "feat/phase-06-2-github-updater"
+      - "feat/phase-06-3-update-hardening"
   pull_request:
     branches:
       - main

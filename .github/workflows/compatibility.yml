@@ -10,6 +10,7 @@ on:
       - "feat/phase-07-2-migrations"
       - "feat/phase-06-1-github-release"
       - "feat/phase-06-2-github-updater"
+      - "feat/phase-06-3-update-hardening"
   pull_request:
     branches:
       - main
@@ -107,6 +108,15 @@ jobs:
           npm run build
           composer package
           (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
+      - name: Build exact updater-capable alpha.4 for native upgrade
+        if: ${{ matrix.mode == 'multisite' || matrix.mode == 'single' }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/chapclick-upgrade-from" 3fe04253beec3ad1c7e148dbaeba05597e3f5d33
+          cd "$RUNNER_TEMP/chapclick-upgrade-from"
+          npm ci --no-audit --no-fund
+          npm run build
+          composer package
+          (cd build && sha256sum --check chapclick-framework-admin-ui.zip.sha256)
       - name: Verified WP-CLI
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
@@ -122,6 +132,9 @@ jobs:
           CHAPCLICK_TEST_MODE: ${{ matrix.mode }}
           CI_REDIS_PORT: ${{ job.services.redis.ports[6379] }}
         run: |
+          if [ "$CHAPCLICK_TEST_MODE" = multisite ] || [ "$CHAPCLICK_TEST_MODE" = single ]; then
+            export CHAPCLICK_NATIVE_PRIOR_ZIP="$RUNNER_TEMP/chapclick-upgrade-from/build/chapclick-framework-admin-ui.zip"
+          fi
           if [ "$CHAPCLICK_TEST_MODE" = multisite ]; then
             bash scripts/wordpress-multisite.sh
           elif [ "$CHAPCLICK_TEST_MODE" = rollback ]; then
