@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 07.3.1 Advanced fields 0.2.0-alpha.7
+
+- Add Number, Email, Url, Radio and Checkbox builders, strict schema/REST validation and native accessible React controls.
+- Add bounded numeric values and typed snapshot getters, API 1.4.0. Preserve existing scalar types, site-local option identity, REST/schema v1, and explicit migration policy.
+- Add shared PHP/TS fixtures, real WordPress REST/Options/migration regression tests and browser round trips. Record successful alpha.5 → alpha.6 live acceptance separately from this unpublished candidate.
+
 ## Unreleased — Phase 06.3 live release acceptance 0.2.0-alpha.6
 
 - Add a read-only manual acceptance workflow for two exact approved public prereleases; verify tags, uploaded assets, API SHA-256 digests, full bundle checksums and install provenance before installation.

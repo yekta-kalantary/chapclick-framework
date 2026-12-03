@@ -23,8 +23,8 @@ export function formatFits(type: "email" | "url", value: string): boolean {
   if (value === "") return true;
   if (/[^\x21-\x7e]/.test(value)) return false;
   const match = (type === "email" ? email : url).exec(value);
-  if (!match) return false;
-  if (type === "email") return value.length <= 254 && match[1].length <= 64 && match[2].length <= 253 && match[2].includes(".");
+  if (!match || match[1] === undefined) return false;
+  if (type === "email") return match[2] !== undefined && value.length <= 254 && match[1].length <= 64 && match[2].length <= 253 && match[2].includes(".");
   return match[1].length <= 253 && (match[2] === undefined || (Number(match[2]) >= 1 && Number(match[2]) <= 65535)) &&
     !/%(?![0-9a-f]{2})/i.test(value);
 }

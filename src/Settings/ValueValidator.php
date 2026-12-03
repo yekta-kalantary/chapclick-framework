@@ -39,8 +39,14 @@ final readonly class ValueValidator
             }
             $error = ScalarRules::numberError($field, $value);
             $scaled = ScalarRules::scaled($value);
+            if ($error === 'range') {
+                throw new SettingsException('range');
+            }
+            if ($error === 'step') {
+                throw new SettingsException('step');
+            }
             if ($error !== null || $scaled === null) {
-                throw new SettingsException($error ?? 'type');
+                throw new SettingsException('type');
             }
             return ScalarRules::canonical($scaled);
         }
