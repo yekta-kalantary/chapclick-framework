@@ -14,12 +14,23 @@ function cc_live_assert(bool $condition, string $message): void
 cc_live_assert(defined('WP_CLI') && WP_CLI && getenv('CHAPCLICK_LIVE_DISPOSABLE') === '1', 'Expected disposable CLI environment.');
 $action = getenv('CHAPCLICK_LIVE_ACTION');
 $target = (string) getenv('CHAPCLICK_LIVE_TARGET_VERSION');
+$targetCommit = (string) getenv('CHAPCLICK_LIVE_TARGET_COMMIT');
+$targetZip = (string) getenv('CHAPCLICK_LIVE_PAIR') . '/target/chapclick-framework-' . $target . '.zip';
 $plugin = 'chapclick-framework/chapclick-framework.php';
 $repository = 'yekta-kalantary/chapclick-framework';
 $api = 'https://api.github.com/repos/' . $repository . '/releases';
 $package = 'https://github.com/' . $repository . '/releases/download/v' . $target . '/chapclick-framework-' . $target . '.zip';
 $metadata = 'https://github.com/' . $repository . '/releases/download/v' . $target . '/update.json';
 cc_live_assert(preg_match('/\A0\.2\.0-alpha\.[1-9][0-9]{0,5}\z/', $target) === 1, 'Invalid target version.');
+cc_live_assert(preg_match('/\A[a-f0-9]{40}\z/', $targetCommit) === 1 && is_file($targetZip), 'Expected independently verified target package.');
+$targetHash = hash_file('sha256', $targetZip);
+cc_live_assert(is_string($targetHash), 'Cannot hash verified target.');
+$assertApprovedMetadata = static function () use ($target, $targetCommit, $targetHash): void {
+    // The updater must have resolved the actual API and metadata, not merely received a redirect.
+    $resolved = \Chapclick\Update\ReleaseClient::resolve(get_site_transient('chapclick_release_v1_preview'), true);
+    cc_live_assert($resolved !== null && $resolved->version === $target && $resolved->commit === $targetCommit
+        && hash_equals($targetHash, $resolved->sha256), 'Live updater metadata does not match the independently verified target.');
+};
 cc_live_assert(current_user_can('update_plugins'), 'Expected disposable administrator.');
 cc_live_assert(is_multisite() ? is_plugin_active_for_network($plugin) : is_plugin_active($plugin), 'Plugin inactive.');
 cc_live_assert(in_array($action, ['stable', 'preview', 'current', 'cli', 'bulk', 'cron-off', 'cron-on'], true), 'Invalid action.');
@@ -72,15 +83,17 @@ if (in_array($action, ['cron-off', 'cron-on'], true)) {
     update_site_option('auto_update_plugins', $enabled ? [$plugin] : []);
     $attempts = $cronRan = 0;
     add_action('wp_maybe_auto_update', static function () use (&$cronRan) { ++$cronRan; }, 1);
-    add_action('pre_auto_update', static function ($type, $item) use (&$attempts, $plugin, $target) {
+    add_action('pre_auto_update', static function ($type, $item) use (&$attempts, $plugin, $target, $assertApprovedMetadata) {
         cc_live_assert($type === 'plugin' && ($item->plugin ?? null) === $plugin && ($item->new_version ?? null) === $target, 'Unexpected automatic upgrade.');
+        $assertApprovedMetadata();
         ++$attempts;
     }, 10, 2);
-    add_action('shutdown', static function () use ($previous, $enabled, &$attempts, &$cronRan, &$events) {
+    add_action('shutdown', static function () use ($previous, $enabled, &$attempts, &$cronRan, &$events, $assertApprovedMetadata) {
         update_site_option('auto_update_plugins', $previous);
         cc_live_assert($cronRan > 0 && $events['api'] > 0 && $events['metadata'] > 0, 'Scheduled updater or real discovery did not run.');
         cc_live_assert($enabled ? $attempts === 1 && $events['package'] > 0 && $events['asset'] > 0
             : $attempts === 0 && $events['package'] === 0, 'Scheduled automatic update did not honor policy.');
+        $assertApprovedMetadata();
         echo "Real scheduled GitHub update policy verified.\n";
     });
     return;
@@ -90,6 +103,9 @@ wp_update_plugins();
 $updates = get_site_transient('update_plugins');
 $offer = $updates->response[$plugin] ?? null;
 cc_live_assert($events['api'] > 0, 'No successful real GitHub discovery request.');
+if ($action !== 'stable') {
+    $assertApprovedMetadata();
+}
 if (in_array($action, ['stable', 'current'], true)) {
     cc_live_assert($offer === null, 'Unexpected update; selected pair is not current or a newer stable release exists.');
     if ($action === 'current') {

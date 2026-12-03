@@ -29,7 +29,6 @@ concurrency:
 
 jobs:
   integration:
-    if: github.ref == 'refs/heads/main'
     name: Live GitHub / ${{ matrix.mode }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -53,6 +52,8 @@ jobs:
           --health-timeout=5s
           --health-retries=12
     steps:
+      - name: Require main dispatch
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
