@@ -48,3 +48,5 @@ not_ready, site_mismatch, not_found, forbidden, reentrant, storage_failed, downg
 References: https://developer.wordpress.org/reference/functions/add_option/ ; https://developer.wordpress.org/reference/functions/update_option/ ; https://dev.mysql.com/doc/refman/8.4/en/locking-functions.html .
 
 API 1.4.0 permits bounded canonical numbers in migration documents. Integral values must be returned as int (not 1.0); noncanonical target numbers, invalid ranges/steps/addresses and string coercion fail before writes. Consumer owns type-change migrations; earlier runtimes cannot interpret new field types. See [advanced fields](../phase-07-3-1.md).
+
+API 1.5.0 extends document shape to bounded flat lists of unique strings. Objects/nested arrays remain invalid_document; a list returned for scalar field is invalid_target. Final target order and HEX must be canonical; do not silently repair migration output. See [extended fields](../phase-07-3-2.md).

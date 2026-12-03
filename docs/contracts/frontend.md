@@ -27,3 +27,5 @@ Public renderer SDK not part of MVP. Built-in registry is internal. Future indep
 See [Phase 04](../phase-04.md). Typed fetch client uses same-origin only and denies redirects; GET and PUT have 20s abort deadline, no replay of writes. UI disables during load/save, canonical response replaces baseline, field messages are plain text. No React Hook Form or TanStack Query dependency: native controlled form state remains sufficient.
 
 Phase 07.3.1: schema decoder recognizes the five additive scalar types, checks numeric/format constraints in the shared scalar contract, renders native checkbox/radio/number/email/url controls, retains scoped CSS and accessibility. Server validation remains authoritative; nonfinite numeric drafts are never serialized as null. See [advanced fields](../phase-07-3-1.md).
+
+Phase 07.3.2 adds strict canonical list/HEX/date/time/slider decoding, native accessible checkbox groups, color/date/time/range controls, scoped CSS and native editing buffer. Do not coerce malformed temporal drafts to empty values. See [extended fields](../phase-07-3-2.md).
