@@ -1,0 +1,566 @@
+{
+  "input": [
+    {
+      "type": "number",
+      "name": "amount",
+      "label": "Amount",
+      "required": true,
+      "min": -2,
+      "max": 10,
+      "step": 0.25,
+      "default": 0
+    },
+    {
+      "type": "number",
+      "name": "optional_number",
+      "label": "Optional number"
+    },
+    {
+      "type": "checkbox",
+      "name": "enabled",
+      "label": "Enabled",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "name": "accept",
+      "label": "Accept",
+      "required": true
+    },
+    {
+      "type": "email",
+      "name": "email",
+      "label": "Email",
+      "required": true,
+      "maxLength": 254,
+      "visibleWhen": {
+        "field": "enabled",
+        "equals": true
+      }
+    },
+    {
+      "type": "url",
+      "name": "website",
+      "label": "Website",
+      "default": "https://example.test/a?x=1&y=2"
+    },
+    {
+      "type": "radio",
+      "name": "mode",
+      "label": "Mode",
+      "required": true,
+      "options": [
+        {
+          "value": "basic",
+          "label": "Basic"
+        },
+        {
+          "value": "advanced",
+          "label": "Advanced"
+        }
+      ],
+      "default": "basic"
+    },
+    {
+      "type": "text",
+      "name": "detail",
+      "label": "Detail",
+      "visibleWhen": {
+        "field": "amount",
+        "equals": 0.5
+      }
+    }
+  ],
+  "compiled": {
+    "schemaVersion": 1,
+    "settingsVersion": 1,
+    "module": "advanced-fixture",
+    "page": "settings",
+    "title": "Advanced fixture",
+    "nodes": [
+      {
+        "type": "number",
+        "name": "amount",
+        "label": "Amount",
+        "required": true,
+        "min": -2,
+        "max": 10,
+        "step": 0.25,
+        "default": 0
+      },
+      {
+        "type": "number",
+        "name": "optional_number",
+        "label": "Optional number",
+        "required": false,
+        "min": null,
+        "max": null,
+        "step": null,
+        "default": null
+      },
+      {
+        "type": "checkbox",
+        "name": "enabled",
+        "label": "Enabled",
+        "default": false,
+        "required": false
+      },
+      {
+        "type": "checkbox",
+        "name": "accept",
+        "label": "Accept",
+        "required": true,
+        "default": false
+      },
+      {
+        "type": "email",
+        "name": "email",
+        "label": "Email",
+        "required": true,
+        "maxLength": 254,
+        "visibleWhen": {
+          "field": "enabled",
+          "equals": true
+        },
+        "default": ""
+      },
+      {
+        "type": "url",
+        "name": "website",
+        "label": "Website",
+        "default": "https://example.test/a?x=1&y=2",
+        "required": false,
+        "maxLength": 4096
+      },
+      {
+        "type": "radio",
+        "name": "mode",
+        "label": "Mode",
+        "required": true,
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "advanced",
+            "label": "Advanced"
+          }
+        ],
+        "default": "basic"
+      },
+      {
+        "type": "text",
+        "name": "detail",
+        "label": "Detail",
+        "visibleWhen": {
+          "field": "amount",
+          "equals": 0.5
+        },
+        "required": false,
+        "maxLength": 4096,
+        "default": ""
+      }
+    ]
+  },
+  "cases": [
+    {
+      "field": "amount",
+      "value": 0,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "amount",
+      "value": 0.5,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "amount",
+      "value": -2,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "amount",
+      "value": 10,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "amount",
+      "value": 0.3,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "amount",
+      "value": 10.25,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "amount",
+      "value": "0",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "amount",
+      "value": true,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "amount",
+      "value": null,
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "optional_number",
+      "value": null,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "optional_number",
+      "value": 0.000001,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "optional_number",
+      "value": -0.000001,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "optional_number",
+      "value": 1000000000,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "optional_number",
+      "value": 1000000001,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "optional_number",
+      "value": 1e-7,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "enabled",
+      "value": false,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "enabled",
+      "value": "false",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "accept",
+      "value": false,
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "accept",
+      "value": true,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "accept",
+      "value": 1,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "person+tag@example.test",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "email",
+      "value": "o'neil@example.test",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "email",
+      "value": "",
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "a..b@example.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "x@-bad.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "a@b",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": " name@example.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "<x>@example.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "email",
+      "value": "a@example.test\n",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "http://localhost:8080/a%20b#x",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "website",
+      "value": "https://example.test?x=1&y=2",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "website",
+      "value": "",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "website",
+      "value": "javascript:alert(1)",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://user@example.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test:0",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test:65536",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test/%gg",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test\\@evil.test",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test/<script>",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "website",
+      "value": "https://example.test\n",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "mode",
+      "value": "advanced",
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "mode",
+      "value": "unknown",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "mode",
+      "value": null,
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "mode",
+      "value": false,
+      "canonical": false,
+      "visible": false
+    }
+  ],
+  "invalid": [
+    {
+      "reason": "invalid_number_constraint",
+      "nodes": [
+        {
+          "type": "number",
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "min": -2,
+          "max": 10,
+          "step": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "reason": "invalid_number_constraint",
+      "nodes": [
+        {
+          "type": "number",
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "min": 11,
+          "max": 10,
+          "step": 0.25,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "number",
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "min": -2,
+          "max": 10,
+          "step": 0.25,
+          "default": "0"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "number",
+          "name": "amount",
+          "label": "Amount",
+          "required": true,
+          "min": -2,
+          "max": 10,
+          "step": 0.25,
+          "default": 0.3
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "email",
+          "name": "email",
+          "label": "Email",
+          "required": true,
+          "maxLength": 254,
+          "default": "bad"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "url",
+          "name": "website",
+          "label": "Website",
+          "default": "javascript:alert(1)",
+          "required": false,
+          "maxLength": 4096
+        }
+      ]
+    },
+    {
+      "reason": "duplicate_select_option",
+      "nodes": [
+        {
+          "type": "radio",
+          "name": "mode",
+          "label": "Mode",
+          "required": true,
+          "options": [
+            {
+              "value": "basic",
+              "label": "Basic"
+            },
+            {
+              "value": "basic",
+              "label": "Basic"
+            }
+          ],
+          "default": "basic"
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "checkbox",
+          "name": "enabled",
+          "label": "Enabled",
+          "default": false,
+          "required": false
+        },
+        {
+          "type": "text",
+          "name": "detail",
+          "label": "Detail",
+          "visibleWhen": {
+            "field": "enabled",
+            "equals": 0
+          },
+          "required": false,
+          "maxLength": 4096,
+          "default": ""
+        }
+      ]
+    }
+  ]
+}

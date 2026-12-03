@@ -80,11 +80,13 @@ mkdir -p "$work/wp-content/mu-plugins"
 cp "$root/tests/Integration/observer.php" "$work/wp-content/mu-plugins/chapclick-test-observer.php"
 cp "$root/tests/Integration/reader-observer.php" "$work/wp-content/mu-plugins/chapclick-reader-observer.php"
 cp "$root/tests/Integration/migration-observer.php" "$work/wp-content/mu-plugins/chapclick-migration-observer.php"
+cp "$root/tests/Integration/advanced-fields-observer.php" "$work/wp-content/mu-plugins/chapclick-advanced-fields-observer.php"
 
 CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/settings-reader.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/migrations.php" --user=chapclick-admin
+wp eval-file "$root/tests/Integration/advanced-fields.php" --user=chapclick-admin
 CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
 CHAPCLICK_UPDATE_MODE=preview CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
