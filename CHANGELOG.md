@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 07.3.3 Media fields 0.2.0-alpha.9
+
+- Add Image, File and Gallery attachment reference fields, API 1.6.0, integer IDs and ordered unique integer lists, typed snapshot getters.
+- Native WordPress media selection only on authorized owned pages; enforce current-site read/edit and upload capability for changed selections, explicit MIME allowlist, no media deletion or remote fetch.
+- Preserve stale references for explicit recovery; add contract, real WordPress capability, migration, deletion and browser regression coverage.
+
 ## Unreleased — Phase 07.3.2 Extended fields 0.2.0-alpha.8
 
 - Add MultiSelect, ColorPicker, DatePicker, TimePicker and Slider, API 1.5.0.

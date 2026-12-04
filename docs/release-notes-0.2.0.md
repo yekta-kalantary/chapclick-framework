@@ -1,6 +1,6 @@
 # ChapClick 0.2.0 — expansion candidate
 
-0.2.0-alpha.8 prerelease candidate (API 1.5.0). Exact version and commit in BUILD-INFO.json. Initial 0.1.0 remains separate.
+0.2.0-alpha.9 prerelease candidate (API 1.6.0). Exact version and commit in BUILD-INFO.json. Initial 0.1.0 remains separate.
 
 - Add optional SettingsRuntime API 1.2.0 and immutable typed snapshots for trusted PHP.
 - Share canonical reads with administrative service; REST capability checks unchanged.
@@ -21,3 +21,5 @@
 - Add five advanced scalar field builders, numeric snapshot getters and strict PHP/TypeScript validation. Number is bounded to +/-1,000,000,000 with up to six decimal places; strings are not coerced. Consumer must negotiate API 1.4.0. Existing page types remain unchanged. Back up data before adopting new field types; older framework versions cannot interpret newly persisted numeric values or newer schemas. Explicit migration required for existing field type changes.
 
 - API 1.5.0 adds five extended fields, typed string lists and canonical dates, times and colors. New consumer definitions require API negotiation. Existing storage identifiers and REST/schema major remain; older runtimes fail closed on new definitions/list documents. Use explicit type-change migrations and matching backup/rollback. See [Phase 07.3.2](phase-07-3-2.md).
+
+- API 1.6.0 proposes Image, File, Gallery. Store references only, not binary files or URLs. Older runtimes reject new fields and integer-list values. Require matching consumer code/data backup before adoption. Alpha.8 merged and exact-main CI passed; alpha.8 and alpha.9 public publication remain separate gates at this snapshot. See [Phase 07.3.3](phase-07-3-3.md).

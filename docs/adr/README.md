@@ -28,4 +28,6 @@ Status `accepted constraint` indicates user-approved scope; `proposed` indicates
 
 | [0015](0015-extended-values.md) | Flat string-list and extended format contracts | Implementation candidate; review pending |
 
+| [0016](0016-media-references.md) | Site-local media references and native WordPress picker | Implementation candidate; review pending |
+
 New records: context, decision, alternatives, consequences, validation criteria, status/date. Supersede rather than silently rewrite accepted decisions.

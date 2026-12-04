@@ -29,3 +29,5 @@ See [Phase 04](../phase-04.md). Typed fetch client uses same-origin only and den
 Phase 07.3.1: schema decoder recognizes the five additive scalar types, checks numeric/format constraints in the shared scalar contract, renders native checkbox/radio/number/email/url controls, retains scoped CSS and accessibility. Server validation remains authoritative; nonfinite numeric drafts are never serialized as null. See [advanced fields](../phase-07-3-1.md).
 
 Phase 07.3.2 adds strict canonical list/HEX/date/time/slider decoding, native accessible checkbox groups, color/date/time/range controls, scoped CSS and native editing buffer. Do not coerce malformed temporal drafts to empty values. See [extended fields](../phase-07-3-2.md).
+
+Phase 07.3.3 uses core wp_enqueue_media on media-bearing authorized owned pages. Bootstrap supplies mediaAvailable and localized control messages. Native modal provides selection/preview; settings renderer shows IDs/order, clear and reorder. No remote thumbnail injection or custom metadata requests. See [media fields](../phase-07-3-3.md).

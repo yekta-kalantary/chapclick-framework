@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is public 0.2.0-alpha.7 / API 1.4.0; alpha.5 → alpha.6 live acceptance passed on single-site and multisite. Phase 07.3.2 proposes 0.2.0-alpha.8 / API 1.5.0. Actual alpha.6 → alpha.7 live acceptance is not yet verified. Stable release, reviewed repository relocation and actual network cron remain separate gates. See [development phases](docs/development-phases.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is merged alpha.8 / API 1.5.0, exact-main CI passed, publication pending. Latest observed public alpha.7. Phase 07.3.3 proposes alpha.9 / API 1.6.0; do not supersede unpublished alpha.8 without approval. Public alpha.6 → alpha.7 live acceptance remains unverified. Stable-only gates remain separate.
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
@@ -19,6 +19,7 @@ Milestones are ordered by dependency and acceptance gates, not calendar estimate
 | 07.3.1 Advanced fields | Number, Email, URL, Radio, Checkbox | Shared PHP/TS validation, storage and reader/migration regressions |
 | 07.3.2 Extended fields | Multi Select, Color, Date, Time, Slider | Typed value contract, schema, persistence and compatibility |
 | 07.3.3 Media | Image, File, Gallery, WordPress media integration | Capability, attachment validation and asset lifecycle tests |
+| 07.4.1 Layout extensions | Tabs, Accordion, Fieldset | Separate layout contract, keyboard/RTL, hidden value and accessibility tests |
 | 07.4+ Expansion | Layouts, repeater, meta/field groups, tables/CRUD, renderer SDK | Each separately specified/tested; password/secrets require a separate security contract |
 
 ## Agent handoff and detailed phase backlog

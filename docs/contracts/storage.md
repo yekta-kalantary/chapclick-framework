@@ -44,3 +44,5 @@ API 1.3.0 introduces explicit authorized version replacement; ordinary reads/wri
 API 1.4.0 extends scalar values with bounded finite int/float. Same option key/document/version, explicit migration for existing field type changes, no coercion of numeric strings, exact stored canonical equality. Legacy documents of string/bool/null remain valid; older runtimes fail closed on new numeric data. See [advanced fields](../phase-07-3-1.md).
 
 API 1.5.0 permits flat bounded unique string lists only, no recursive objects/arrays. Canonical schema order for selections; reject noncanonical persisted values. Existing option identity and shape unchanged. See [extended fields](../phase-07-3-2.md).
+
+API 1.6.0 permits positive bounded integer lists (unique, ordered, <=100) and single attachment IDs up to 2147483647. No mixed/nested objects/lists. Numeric field bounds unchanged. No metadata or URL persisted. Stale IDs retained for explicit recovery; read does not resolve or delete media.
