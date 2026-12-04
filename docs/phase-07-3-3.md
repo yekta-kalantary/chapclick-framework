@@ -1,6 +1,6 @@
 # Phase 07.3.3 — Media Fields Engine
 
-Product 0.2.0-alpha.9 candidate / PHP API 1.6.0. [ADR 0016](adr/0016-media-references.md) is the security and lifecycle contract. Existing REST/schema major 1, option identity, settingsVersion and capabilities unchanged. No new dependencies or endpoints.
+Product 0.2.0-alpha.10 candidate / PHP API 1.6.0. [ADR 0016](adr/0016-media-references.md) is the security and lifecycle contract. Existing REST/schema major 1, option identity, settingsVersion and capabilities unchanged. No new dependencies or endpoints.
 
 | Builder | Wire value | Constraint |
 |---|---|---|
@@ -16,4 +16,4 @@ Negotiate supportsApi('1.6.0', '2.0.0'). Image::make('hero')->mimeTypes(['image/
 
 ## Acceptance
 
-29 shared value cases, 11 malformed schemas, PHP/TS parity except lexical JSON integer distinction, typed snapshot isolation. Real disposable WP REST tests: valid current-site refs, wrong MIME/type, missing IDs, duplicate/nested/object, required permissions, hidden values, no-op, deleted attachment recovery, unlink without delete, explicit migration; both multisite sites. Native modal browser test: actual picker, saved ID/order, reload and unlink. Preserve existing compatibility and package/audit gates. No final-head pass claimed yet. Alpha.8 exact-main publication must remain possible; alpha.9 merge/release gated separately.
+29 shared value cases, 11 malformed schemas, PHP/TS parity except lexical JSON integer distinction, typed snapshot isolation. Real disposable WP REST tests: valid current-site refs, wrong MIME/type, missing IDs, duplicate/nested/object, required permissions, hidden values, no-op, deleted attachment recovery, unlink without delete, explicit migration; both multisite sites. Native modal browser test: actual picker, saved ID/order, reload and unlink. Preserve existing compatibility and package/audit gates. No final-head pass claimed yet. Alpha.8 exact-main publication must remain possible; alpha.10 merge/release gated separately.

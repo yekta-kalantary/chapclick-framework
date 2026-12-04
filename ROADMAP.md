@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is merged alpha.8 / API 1.5.0, exact-main CI passed, publication pending. Latest observed public alpha.7. Phase 07.3.3 proposes alpha.9 / API 1.6.0; do not supersede unpublished alpha.8 without approval. Public alpha.6 → alpha.7 live acceptance remains unverified. Stable-only gates remain separate.
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is merged alpha.8 / API 1.5.0, exact-main CI passed, publication pending. Latest observed public alpha.7. PR #18 hotfix targets alpha.9 / API 1.5.0; PR #17 media targets alpha.10 / API 1.6.0 on top of it. Preserve alpha.8 publication and separate acceptance gates. Do not merge out of order. Public alpha.6 → alpha.7 live acceptance remains unverified. Stable-only gates remain separate.
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|

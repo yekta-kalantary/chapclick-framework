@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { Input, Textarea, Select, Switch } from "@/components/ui/input";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FormEvent } from "react";
+import { Input, Textarea, Select, Switch, Checkbox, Radio } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { MediaControl } from "./MediaControl";
 import { fieldError, visible, project, type Field, type FieldValue, type Node, type Schema } from "@/contracts/schema";
@@ -86,7 +86,7 @@ function FieldControl({ field, values, change, messages, errors, mediaAvailable 
         <legend className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</legend>
         <div className="cc-multiselect-options">
           {field.options.map(o => <label key={o.value} className="cc-radio-option">
-            <input type="checkbox" checked={selected.includes(o.value)} onChange={e => {
+            <Checkbox aria-describedby={describedBy} aria-invalid={!!error} checked={selected.includes(o.value)} onChange={e => {
               const next = new Set(selected);
               if (e.target.checked) next.add(o.value); else next.delete(o.value);
               change(field.name, field.options.filter(option => next.has(option.value)).map(option => option.value));
@@ -103,31 +103,32 @@ function FieldControl({ field, values, change, messages, errors, mediaAvailable 
     return (
       <fieldset className="cc-field cc-radio-group" data-field={field.name} aria-describedby={describedBy} aria-invalid={!!error}>
         <legend className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</legend>
-        {!required && <label className="cc-radio-option"><input type="radio" name={id} checked={value === null} onChange={() => change(field.name, null)} />{messages.choose}</label>}
+        {!required && <label className="cc-radio-option"><Radio aria-describedby={describedBy} aria-invalid={!!error} name={id} checked={value === null} onChange={() => change(field.name, null)} />{messages.choose}</label>}
         {field.options.map((o) => <label key={o.value} className="cc-radio-option">
-          <input type="radio" name={id} checked={value === o.value} aria-required={required} onChange={() => change(field.name, o.value)} />{o.label}
+          <Radio aria-describedby={describedBy} aria-invalid={!!error} name={id} checked={value === o.value} aria-required={required} onChange={() => change(field.name, o.value)} />{o.label}
         </label>)}
         {field.description && <p id={id + "-description"} className="cc-field-help">{field.description}</p>}
         {error && <p id={id + "-error"} className="cc-field-error" aria-live="polite">{error}</p>}
       </fieldset>
     );
   }
+  const sliderValue = field.type === "slider" ? (typeof value === "number" ? value : field.min) : 0;
   return (
     <div className="cc-field" data-field={field.name}>
       <label htmlFor={id} className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</label>
       {field.type === "toggle" ? (
         <Switch {...props} checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
       ) : field.type === "checkbox" ? (
-        <input {...props} type="checkbox" className="cc-native-checkbox" checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
+        <Checkbox {...props} checked={value === true} onChange={(e) => change(field.name, e.target.checked)} />
       ) : field.type === "slider" ? (
         <div className="cc-slider">
-          <Input {...props} type="range" min={field.min} max={field.max} step={field.step}
-            value={typeof value === "number" ? value : field.min} onChange={e => change(field.name, e.target.valueAsNumber)} />
-          <output htmlFor={id}>{typeof value === "number" ? value : field.min}</output>
+          <Input {...props} type="range" className="cc-form-range" style={{ "--cc-range-fill": `${Math.max(0, Math.min(100, (sliderValue - field.min) / (field.max - field.min || 1) * 100))}%` } as CSSProperties} min={field.min} max={field.max} step={field.step}
+            value={sliderValue} onChange={e => change(field.name, e.target.valueAsNumber)} />
+          <output htmlFor={id}>{sliderValue}</output>
         </div>
       ) : field.type === "color" ? (
         <div className="cc-color-controls">
-          <input type="color" aria-label={field.label + " — " + messages.choose} value={typeof value === "string" && /^#[0-9A-F]{6}$/.test(value) ? value.toLowerCase() : "#000000"}
+          <input data-slot="color-picker" className="cc-form-color" type="color" aria-describedby={describedBy} aria-invalid={!!error} aria-label={field.label + " — " + messages.choose} value={typeof value === "string" && /^#[0-9A-F]{6}$/.test(value) ? value.toLowerCase() : "#000000"}
             onChange={e => change(field.name, e.target.value.toUpperCase())} />
           <Input {...props} type="text" placeholder="#000000" value={typeof value === "string" ? value : ""}
             onChange={e => change(field.name, e.target.value.toUpperCase())} />

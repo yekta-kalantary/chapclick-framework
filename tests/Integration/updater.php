@@ -21,8 +21,9 @@ $data = get_plugin_data($entry, false, false);
 cc_update_assert($data['UpdateURI'] === ReleaseMetadata::URI, 'External update URI missing.');
 cc_update_assert(has_filter('update_plugins_github.com') !== false, 'Native update hook missing.');
 $preview = getenv('CHAPCLICK_UPDATE_MODE') === 'preview';
-if ($preview) {
-    define('CHAPCLICK_UPDATE_PRERELEASE', true);
+// Preview exercises automatic channel selection from the installed alpha header.
+if (! $preview) {
+    define('CHAPCLICK_UPDATE_PRERELEASE', false);
 }
 $version = $preview ? '0.2.0-alpha.' . ((int) substr($data['Version'], strrpos($data['Version'], '.') + 1) + 1) : '0.2.0';
 $tag = 'v' . $version;
@@ -153,7 +154,8 @@ try {
         cc_update_assert(apply_filters('update_plugins_github.com', false, $data, $plugin, []) === $update && $calls === $count, 'Cache not used.');
         cc_update_assert(apply_filters('update_plugins_github.com', 'other', $data, 'other/main.php', []) === 'other', 'Other plugin changed.');
         $newer = $data;
-        $newer['Version'] = '9.0.0';
+        // Keep the synthetic newer installation on the channel under test.
+        $newer['Version'] = $preview ? '9.0.0-alpha.1' : '9.0.0';
         cc_update_assert(apply_filters('update_plugins_github.com', false, $newer, $plugin, []) === false, 'Downgrade offered.');
         $details = apply_filters('plugins_api', false, 'plugin_information', (object) ['slug' => 'chapclick-framework']);
         cc_update_assert(is_object($details) && $details->version === $version && ! isset($details->download_link), 'Details invalid.');

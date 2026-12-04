@@ -366,3 +366,34 @@ test("native WordPress media picker saves IDs and gallery order without deleting
     expect((await page.request.put(endpoint,{headers,data:{schemaVersion:1,settingsVersion:2,values:{enabled:true,hero:null,document:null,gallery:[],note:""}}})).status()).toBe(200);
   }
 });
+
+test("form primitives resist WordPress admin styles and follow local color scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await login(page, "chapclick-admin");
+  await goToAdmin(page, adminPath("advanced-fields-fixture"));
+  const form = page.locator("[data-chapclick-settings-form]");
+  const checkbox = form.getByRole("checkbox", { name: "Enabled", exact: true });
+  const radio = form.getByRole("radio", { name: "Basic", exact: true });
+  await expect(checkbox).toHaveAttribute("data-slot", "checkbox");
+  await expect(radio).toHaveAttribute("data-slot", "radio");
+  await expect(checkbox).toHaveCSS("width", "16px");
+  await expect(radio).toHaveCSS("width", "16px");
+  await expect(checkbox).toHaveCSS("border-radius", "4px");
+  await expect(radio).toHaveCSS("border-radius", "50%");
+  await expect(checkbox).toHaveCSS("appearance", "none");
+  await checkbox.focus();
+  await checkbox.press("Space");
+  await expect(checkbox).toBeChecked();
+  expect(await checkbox.evaluate(el => getComputedStyle(el, "::before").content)).toBe('""');
+  await radio.focus();
+  await radio.press("ArrowRight");
+  await expect(form.getByRole("radio", { name: "Advanced", exact: true })).toBeChecked();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(checkbox).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--cc-input"))).toBe("");
+  await goToAdmin(page, adminPath("extended-fields-fixture"));
+  await expect(form.getByRole("switch")).toHaveCSS("width", "36px");
+  await expect(form.getByRole("slider")).toHaveCSS("height", "24px");
+  await expect(form.locator('[data-slot="color-picker"]')).toHaveCSS("width", "36px");
+  await expect(form.getByRole("group", { name: "Technologies" }).getByRole("checkbox", { name: "React" })).toHaveCSS("width", "16px");
+});

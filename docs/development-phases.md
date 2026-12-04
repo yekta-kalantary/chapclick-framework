@@ -4,7 +4,7 @@ This is the durable cross-agent execution ledger for ChapClick Framework. Read w
 
 ## Baseline and status vocabulary
 
-Snapshot: main `c8769551b9f9133e6ef2b3cd30c4da07c2087ab1` (alpha.8 / API 1.5.0, merged and CI passed, not public). Latest observed public release alpha.7. Current branch `feat/phase-07-3-3-media-fields` proposes alpha.9 / API 1.6.0; preserve alpha.8 release opportunity. Refresh live facts at handoff.
+Snapshot: main `c8769551b9f9133e6ef2b3cd30c4da07c2087ab1` (alpha.8 / API 1.5.0, merged and CI passed, not public). Latest observed public release alpha.7. PR #18 proposes alpha.9 / API 1.5.0; PR #17 proposes alpha.10 / API 1.6.0 with the hotfix integrated. Preserve alpha.8 release opportunity. Refresh live facts at handoff.
 
 - **Merged:** changes integrated in main or a verified dependency chain reaching main. Does not mean public release or complete acceptance.
 - **Verified:** explicit tests passed on a recorded SHA; no inference for future commits.
@@ -91,6 +91,10 @@ MultiSelect, ColorPicker, DatePicker, TimePicker and Slider; strict bounded flat
 
 ## Current Phase 07.3.3 candidate
 
-Image, File, Gallery: integer attachment IDs and ordered bounded unique integer lists, exact MIME allowlists, native media modal scoped to owned authorized screens, no extra routes, external URL fetch or attachment deletion. Structural canonical read allows stale references; changed references and explicit migration target require upload_files and current-site attachment read/edit permissions and MIME checks. Shared fixture includes 29 value cases and 11 malformed schemas; real WP and browser tests added. Intermediate TS string[]/number[] conflict fixed at 22568fc6d3381a2079402de27636fcc28850d0ac. Final CI required. Alpha.9 not published or merged. Next milestone after acceptance: Phase 07.4.1 layout extensions (Tabs, Accordion, Fieldset), separate layout contract and accessibility tests.
+Image, File, Gallery: integer attachment IDs and ordered bounded unique integer lists, exact MIME allowlists, native media modal scoped to owned authorized screens, no extra routes, external URL fetch or attachment deletion. Structural canonical read allows stale references; changed references and explicit migration target require upload_files and current-site attachment read/edit permissions and MIME checks. Shared fixture includes 29 value cases and 11 malformed schemas; real WP and browser tests added. Intermediate TS string[]/number[] conflict fixed at 22568fc6d3381a2079402de27636fcc28850d0ac. Final CI required. Alpha.10 not published or merged. Next milestone after acceptance: Phase 07.4.1 layout extensions (Tabs, Accordion, Fieldset), separate layout contract and accessibility tests.
 
 Intermediate CI run [47233170558](https://github.com/yekta-kalantary/chapclick-framework/actions/runs/47233170558) found PHPStan redundant assertion, missing explicit toggle fixture default and integration expectation not sorted by the existing SettingsDocument key-order contract. Corrected the validator/fixtures without changing storage canonicalization or loosening the assertions. Repeat all final-head checks.
+
+## Open-item reconciliation (2026-12-05)
+
+PR #18 fixes prerelease discovery and native UI styles. Packaging and downgrade-channel fixture fixes are on its head `3fb0705c6f41488746a13b3553efb6bca3159`; final CI and public acceptance must be verified. PR #17 passed all four workflows on `478153818dbddbee31cc31391cfff7a72edc4729`, including native additive Gallery selection. The combined alpha.10 tree must pass fresh CI; both original test suites and hotfix safeguards are retained. The merge/release order is alpha.8 publication, alpha.9 hotfix, then alpha.10 media. No new development is authorized in this cleanup. Stable-only obligations remain in #14.
