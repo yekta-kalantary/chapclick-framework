@@ -9,7 +9,7 @@ final readonly class SettingsSnapshot
 {
     /**
      * @internal Framework creates snapshots; consumers only read them.
-     * @param array<string, string|bool|int|float|list<string>|null> $values
+     * @param array<string, string|bool|int|float|list<string>|list<int>|null> $values
      */
     public function __construct(
         public string $module,
@@ -19,7 +19,7 @@ final readonly class SettingsSnapshot
     ) {
     }
 
-    /** @return array<string, string|bool|int|float|list<string>|null> */
+    /** @return array<string, string|bool|int|float|list<string>|list<int>|null> */
     public function all(): array
     {
         return $this->values;
@@ -31,7 +31,7 @@ final readonly class SettingsSnapshot
     }
 
     /**
-     * @return string|bool|int|float|list<string>|null
+     * @return string|bool|int|float|list<string>|list<int>|null
      * @throws SettingsReadException
      */
     public function get(string $field): string|bool|int|float|array|null
@@ -70,6 +70,29 @@ final readonly class SettingsSnapshot
     {
         $value = $this->get($field);
         if (! \Chapclick\Schema\ExtendedRules::stringList($value)) {
+            throw new SettingsReadException('type_mismatch');
+        }
+        return $value;
+    }
+
+    /**
+     * @return list<int>
+     * @throws SettingsReadException
+     */
+    public function getAttachmentIds(string $field): array
+    {
+        $value = $this->get($field);
+        if (! \Chapclick\Schema\MediaRules::idList($value)) {
+            throw new SettingsReadException('type_mismatch');
+        }
+        return $value;
+    }
+
+    /** @throws SettingsReadException */
+    public function getAttachmentId(string $field): ?int
+    {
+        $value = $this->get($field);
+        if ($value !== null && ! \Chapclick\Schema\MediaRules::id($value)) {
             throw new SettingsReadException('type_mismatch');
         }
         return $value;

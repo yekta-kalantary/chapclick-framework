@@ -17,6 +17,7 @@ use Chapclick\Settings\MigrationService;
 use Chapclick\Settings\RegistrySettingsReader;
 use Chapclick\Settings\SettingsService;
 use Chapclick\Settings\ValueValidator;
+use Chapclick\Settings\AttachmentPolicy;
 use Chapclick\Storage\OptionStore;
 
 /** @internal Explicit composition root. */
@@ -53,7 +54,7 @@ final class Lifecycle
         $store = new OptionStore();
         $validator = new ValueValidator(static fn (string $value, bool $multiline): string => $multiline
             ? sanitize_textarea_field($value)
-            : sanitize_text_field($value));
+            : sanitize_text_field($value), (new AttachmentPolicy())->permits(...));
         $reader = new CanonicalSettingsReader($store, $validator);
         $authorize = static fn (RegisteredPage $page): bool => $scope() && is_user_logged_in() && current_user_can($page->capability);
         $this->runtime = new FrameworkRuntime(

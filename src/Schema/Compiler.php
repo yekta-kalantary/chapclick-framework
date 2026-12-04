@@ -49,7 +49,7 @@ final class Compiler
                 }
                 $controller = $this->fields[$target];
                 if (
-                    $controller['type'] === 'multiselect'
+                    ($controller['type'] === 'multiselect' || MediaRules::isMedia($controller['type']))
                     || ! $this->validValue($controller, $condition['equals'], false)
                     || ($controller['type'] === 'color' && $condition['equals'] !== strtoupper($condition['equals']))
                 ) {
@@ -91,7 +91,7 @@ final class Compiler
                     'children' => $this->nodes($node['children'] ?? null, $depth + 1)];
                 continue;
             }
-            if (! in_array($type, ['text', 'textarea', 'toggle', 'select', 'number', 'email', 'url', 'radio', 'checkbox', 'multiselect', 'color', 'date', 'time', 'slider'], true)) {
+            if (! in_array($type, ['text', 'textarea', 'toggle', 'select', 'number', 'email', 'url', 'radio', 'checkbox', 'multiselect', 'color', 'date', 'time', 'slider', 'image', 'file', 'gallery'], true)) {
                 throw new RegistrationException('unsupported_schema');
             }
             $result[] = $this->field($node, $type);
@@ -109,6 +109,8 @@ final class Compiler
             'number', 'slider' => ['required', 'min', 'max', 'step'],
             'multiselect' => ['required', 'options', 'minItems', 'maxItems'],
             'color' => ['required', 'palette'],
+            'image', 'file' => ['required', 'mimeTypes'],
+            'gallery' => ['required', 'mimeTypes', 'minItems', 'maxItems'],
             'date', 'time' => ['required', 'min', 'max'],
             'checkbox' => ['required'],
             default => [],
@@ -212,14 +214,35 @@ final class Compiler
             $field['maxItems'] = $max;
             $field['required'] = $field['required'] || $min > 0;
         }
+        if (MediaRules::isMedia($type)) {
+            $mimes = array_key_exists('mimeTypes', $node) ? $node['mimeTypes'] : ($type === 'file' ? MediaRules::FILES : MediaRules::IMAGES);
+            $field['mimeTypes'] = MediaRules::mimes($type, $mimes);
+            if ($field['mimeTypes'] === null) {
+                throw new RegistrationException('invalid_mime_types');
+            }
+            if ($type === 'gallery') {
+                $min = array_key_exists('minItems', $node) ? $node['minItems'] : 0;
+                $max = array_key_exists('maxItems', $node) ? $node['maxItems'] : MediaRules::MAX_ITEMS;
+                if (! is_int($min) || ! is_int($max) || $min < 0 || $max < 1 || $min > $max || $max > MediaRules::MAX_ITEMS) {
+                    throw new RegistrationException('invalid_selection_constraint');
+                }
+                $field['minItems'] = $min;
+                $field['maxItems'] = $max;
+                $field['required'] = $field['required'] || $min > 0;
+            }
+        }
         $hasDefault = array_key_exists('default', $node);
         $default = $hasDefault ? $node['default'] : match ($type) {
             'toggle', 'checkbox' => false,
             'select', 'radio', 'number' => null,
-            'multiselect' => [],
+            'multiselect', 'gallery' => [],
+            'image', 'file' => null,
             'slider' => $field['min'],
             default => '',
         };
+        if ($hasDefault && MediaRules::isMedia($type) && $default !== ($type === 'gallery' ? [] : null)) {
+            throw new RegistrationException('invalid_default');
+        }
         if ($hasDefault && ! $this->validValue($field, $default, true)) {
             throw new RegistrationException('invalid_default');
         }
@@ -259,6 +282,9 @@ final class Compiler
         }
         if ($field['type'] === 'number' || $field['type'] === 'slider') {
             return $value === null ? $field['type'] === 'number' && (! $explicit || ! $field['required']) : ScalarRules::numberError($field, $value) === null;
+        }
+        if (MediaRules::isMedia($field['type'])) {
+            return MediaRules::fits($field, $value, $explicit && $field['required']);
         }
         if ($field['type'] === 'multiselect') {
             return ExtendedRules::selection($field, $value, $explicit && $field['required']) !== null;

@@ -136,7 +136,7 @@ final class MigrationService
         }
     }
 
-    /** @param array<string, string|bool|int|float|list<string>|null> $values */
+    /** @param array<string, string|bool|int|float|list<string>|list<int>|null> $values */
     private function validateTarget(RegisteredPage $page, array $values): void
     {
         $fields = CanonicalSettingsReader::fields($page->nodes);
@@ -148,6 +148,10 @@ final class MigrationService
             $visible = $condition === null || $values[$condition['field']] === $condition['equals'];
             try {
                 $normalized = $this->validator->normalize($field, $values[$name], $visible && ($field['required'] ?? false));
+                // Explicit maintenance must authorize every nonempty attachment reference in the target.
+                if ($normalized !== null && $normalized !== []) {
+                    $this->validator->authorizeMediaChange($field, $normalized);
+                }
             } catch (SettingsException) {
                 throw new MigrationException('invalid_target');
             }

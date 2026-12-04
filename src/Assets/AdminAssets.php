@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chapclick\Assets;
 
 use Chapclick\Admin\AdminScreens;
+use Chapclick\Schema\MediaRules;
+use Chapclick\Settings\CanonicalSettingsReader;
 use RuntimeException;
 use Closure;
 
@@ -38,6 +40,14 @@ final class AdminAssets
         $bundle = $this->resolve();
         if ($bundle === null) {
             return;
+        }
+        if (current_user_can('upload_files')) {
+            foreach (CanonicalSettingsReader::fields($page->nodes) as $field) {
+                if (MediaRules::isMedia($field['type'])) {
+                    wp_enqueue_media();
+                    break;
+                }
+            }
         }
         foreach ($bundle->styles as $style) {
             wp_enqueue_style(
