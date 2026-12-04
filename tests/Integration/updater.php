@@ -154,7 +154,8 @@ try {
         cc_update_assert(apply_filters('update_plugins_github.com', false, $data, $plugin, []) === $update && $calls === $count, 'Cache not used.');
         cc_update_assert(apply_filters('update_plugins_github.com', 'other', $data, 'other/main.php', []) === 'other', 'Other plugin changed.');
         $newer = $data;
-        $newer['Version'] = '9.0.0';
+        // Keep the synthetic newer installation on the channel under test.
+        $newer['Version'] = $preview ? '9.0.0-alpha.1' : '9.0.0';
         cc_update_assert(apply_filters('update_plugins_github.com', false, $newer, $plugin, []) === false, 'Downgrade offered.');
         $details = apply_filters('plugins_api', false, 'plugin_information', (object) ['slug' => 'chapclick-framework']);
         cc_update_assert(is_object($details) && $details->version === $version && ! isset($details->download_link), 'Details invalid.');
