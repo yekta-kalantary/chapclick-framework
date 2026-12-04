@@ -51,6 +51,7 @@ final class AdminMenu
             $direction = is_rtl() ? 'rtl' : 'ltr';
             $bootstrap = wp_json_encode([
                 'version' => 1,
+                'mediaAvailable' => current_user_can('upload_files'),
                 'schema' => $page->schema(),
                 'endpoint' => SettingsController::url($page),
                 'nonce' => wp_create_nonce('wp_rest'),
@@ -81,6 +82,12 @@ final class AdminMenu
                     'length' => __('The value is too long.', 'chapclick-framework'),
                     'invalidValue' => __('Invalid field value.', 'chapclick-framework'),
                     'choose' => __('Choose an option', 'chapclick-framework'),
+                    'selectMedia' => __('Select media', 'chapclick-framework'),
+                    'removeMedia' => __('Remove reference', 'chapclick-framework'),
+                    'moveEarlier' => __('Move earlier', 'chapclick-framework'),
+                    'moveLater' => __('Move later', 'chapclick-framework'),
+                    'mediaUnavailable' => __('Media selection is unavailable or not permitted.', 'chapclick-framework'),
+                    'mediaReference' => __('Attachment ID', 'chapclick-framework'),
                 ],
             ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
             echo '<div id="' . esc_attr($page->slug()) . '" data-chapclick-root="" data-module="'

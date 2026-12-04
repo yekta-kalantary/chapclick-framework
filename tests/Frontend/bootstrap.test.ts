@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { decodeBootstrap, messageKeys } from "../../resources/admin/contracts/bootstrap";
 
 const valid = {
-  version: 1, module: "chapclick-demo-plugin", page: "settings", title: "Test <script>",
+  version: 1, mediaAvailable: false, module: "chapclick-demo-plugin", page: "settings", title: "Test <script>",
   locale: "fa_IR", dir: "rtl", endpoint: "https://example.test/?rest_route=/chapclick/v1/modules/chapclick-demo-plugin/pages/settings/settings", nonce: "testnonce123",
   schema: { schemaVersion: 1, settingsVersion: 1, module: "chapclick-demo-plugin", page: "settings", title: "Test <script>", nodes: [] },
   messages: Object.fromEntries(messageKeys.map((key) => [key, "Test " + key])),

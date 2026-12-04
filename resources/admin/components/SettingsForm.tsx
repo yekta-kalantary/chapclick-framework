@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { Input, Textarea, Select, Switch } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { MediaControl } from "./MediaControl";
 import { fieldError, visible, project, type Field, type FieldValue, type Node, type Schema } from "@/contracts/schema";
 import type { Bootstrap } from "@/contracts/bootstrap";
 import { settingsRequest, SettingsError } from "@/lib/settings-client";
 
 type Messages = Bootstrap["messages"];
 interface RenderProps {
+  mediaAvailable: boolean;
   values: ReadonlyMap<string, FieldValue>;
   change: (name: string, value: FieldValue) => void;
   messages: Messages;
@@ -59,7 +61,7 @@ function TemporalControl({ field, value, change, control }: {
     onInput={e => change(e.currentTarget.validity.badInput ? "!" : e.currentTarget.value)} />;
 }
 
-function FieldControl({ field, values, change, messages, errors }: RenderProps & { field: Field }) {
+function FieldControl({ field, values, change, messages, errors, mediaAvailable }: RenderProps & { field: Field }) {
   const id = useId();
   if (!visible(field, values)) return null;
   const value = values.get(field.name) ?? null;
@@ -68,6 +70,15 @@ function FieldControl({ field, values, change, messages, errors }: RenderProps &
   const describedBy = [field.description ? id + "-description" : "", error ? id + "-error" : ""].filter(Boolean).join(" ") || undefined;
   const required = field.type !== "toggle" && field.required;
   const props = { id, "aria-describedby": describedBy, "aria-invalid": !!error, "aria-required": required };
+  if (field.type === "image" || field.type === "file" || field.type === "gallery") {
+    return <fieldset className="cc-field cc-radio-group" data-field={field.name} aria-describedby={describedBy}>
+      <legend className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</legend>
+      <MediaControl field={field} value={value} available={mediaAvailable} messages={messages} change={next => change(field.name,next)}
+        describedBy={describedBy} error={error} />
+      {field.description && <p id={id + "-description"} className="cc-field-help">{field.description}</p>}
+      {error && <p id={id + "-error"} className="cc-field-error" aria-live="polite">{error}</p>}
+    </fieldset>;
+  }
   if (field.type === "multiselect") {
     const selected = Array.isArray(value) ? value : [];
     return (
@@ -243,7 +254,7 @@ export function SettingsForm({ config }: { config: Bootstrap }) {
     <form className="cc-form-preview" data-chapclick-settings-form="" noValidate onSubmit={(event) => void save(event)}>
       <p className="cc-preview-notice">{config.messages.preview}</p>
       <fieldset className="cc-settings-controls" disabled={saving || blocked}>
-        <RenderNodes nodes={document.schema.nodes} values={current.values} change={change} messages={config.messages} errors={errors} />
+        <RenderNodes nodes={document.schema.nodes} mediaAvailable={config.mediaAvailable} values={current.values} change={change} messages={config.messages} errors={errors} />
         <div className="cc-form-actions">
           <Button type="submit">{saving ? config.messages.saving : config.messages.save}</Button>
           <Button variant="outline" onClick={() => { setDraft(new Map(document.values)); setErrors(new Map()); setStatus(""); }}>{config.messages.reset}</Button>

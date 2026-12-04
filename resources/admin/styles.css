@@ -109,3 +109,8 @@
 .cc-color-swatch { inline-size: 1.75rem; block-size: 1.75rem; border: 1px solid #71717a; border-radius: .25rem; cursor: pointer; }
 .cc-color-swatch[aria-pressed=true] { outline: 2px solid var(--cc-primary); outline-offset: 2px; }
 .cc-color-swatch:focus-visible { outline: 2px solid var(--cc-primary); outline-offset: 3px; }
+
+.cc-media-list { display:grid; gap:.5rem; margin:0; padding-inline-start:1.5rem; }
+.cc-media-list li { padding-block:.25rem; overflow-wrap:anywhere; }
+.cc-media-actions { display:flex; flex-wrap:wrap; gap:.25rem; margin-block-start:.25rem; }
+.cc-media-control { display:grid; gap:.5rem; justify-items:start; }

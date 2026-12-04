@@ -2,12 +2,13 @@ import { decodeSchema, type Schema } from "./schema";
 
 export const messageKeys = [
   "status", "description", "module", "page", "openDialog", "dialogTitle",
-  "dialogDescription", "close", "error", "preview", "reset", "required", "length", "invalidValue", "choose", "save", "saving", "saved", "loading", "reload", "failed",
+  "dialogDescription", "close", "error", "preview", "reset", "required", "length", "invalidValue", "choose", "save", "saving", "saved", "loading", "reload", "failed", "selectMedia", "removeMedia", "moveEarlier", "moveLater", "mediaUnavailable", "mediaReference",
 ] as const;
 type MessageKey = (typeof messageKeys)[number];
 
 export interface Bootstrap {
   version: 1;
+  mediaAvailable: boolean;
   schema: Schema;
   endpoint: string;
   nonce: string;
@@ -27,7 +28,7 @@ export function decodeBootstrap(raw: string): Bootstrap | null {
   if (raw.length > 2_097_152) return null;
   let value: unknown;
   try { value = JSON.parse(raw); } catch { return null; }
-  if (!object(value) || value.version !== 1) return null;
+  if (!object(value) || value.version !== 1 || typeof value.mediaAvailable !== "boolean") return null;
   const { module, page, title, locale, dir, messages, endpoint, nonce } = value;
   const validId = (id: unknown): id is string =>
     typeof id === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(id);
@@ -50,5 +51,5 @@ export function decodeBootstrap(raw: string): Bootstrap | null {
     if (typeof message !== "string" || !message.trim() || message.length > 4096) return null;
     normalized[key] = message;
   }
-  return { version: 1, schema, module, page, title, locale, dir, endpoint, nonce, messages: normalized };
+  return { version: 1, mediaAvailable: value.mediaAvailable, schema, module, page, title, locale, dir, endpoint, nonce, messages: normalized };
 }
