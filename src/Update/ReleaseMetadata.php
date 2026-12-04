@@ -22,6 +22,15 @@ final readonly class ReleaseMetadata
     ) {
     }
 
+    /** An installed preview follows its release channel unless explicitly overridden. */
+    public static function allowsPrerelease(string $installed, mixed $override, bool $configured): bool
+    {
+        if ($configured) {
+            return $override === true;
+        }
+        return self::validVersion($installed) && str_contains($installed, '-');
+    }
+
     public static function validVersion(mixed $version): bool
     {
         return is_string($version) && preg_match('/\A(?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5})(?:-(?:alpha|beta|rc)\.[1-9][0-9]{0,5})?\z/', $version) === 1;

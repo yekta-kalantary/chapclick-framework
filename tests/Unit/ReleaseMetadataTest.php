@@ -47,7 +47,21 @@ final class ReleaseMetadataTest extends TestCase
         self::assertFalse($release->compatible('0.1.0', '8.3.0', '6.8'));
     }
 
-    public function testPrereleaseRequiresExplicitOptIn(): void
+    public function testInstalledChannelAndExplicitOverrides(): void
+    {
+        foreach (['0.2.0-alpha.8', '0.2.0-beta.2', '0.2.0-rc.1'] as $version) {
+            self::assertTrue(ReleaseMetadata::allowsPrerelease($version, null, false));
+            self::assertFalse(ReleaseMetadata::allowsPrerelease($version, false, true));
+        }
+        foreach (['0.2.0', 'invalid', ''] as $version) {
+            self::assertFalse(ReleaseMetadata::allowsPrerelease($version, null, false));
+        }
+        self::assertTrue(ReleaseMetadata::allowsPrerelease('0.2.0', true, true));
+        self::assertFalse(ReleaseMetadata::allowsPrerelease('0.2.0-alpha.8', 'true', true));
+        self::assertFalse(ReleaseMetadata::allowsPrerelease('0.2.0-alpha.8', null, true));
+    }
+
+    public function testStableResolutionRejectsPrereleases(): void
     {
         $data = $this->envelope('0.2.0-alpha.5');
         self::assertNull(ReleaseClient::resolve($data, false));

@@ -21,8 +21,9 @@ $data = get_plugin_data($entry, false, false);
 cc_update_assert($data['UpdateURI'] === ReleaseMetadata::URI, 'External update URI missing.');
 cc_update_assert(has_filter('update_plugins_github.com') !== false, 'Native update hook missing.');
 $preview = getenv('CHAPCLICK_UPDATE_MODE') === 'preview';
-if ($preview) {
-    define('CHAPCLICK_UPDATE_PRERELEASE', true);
+// Preview exercises automatic channel selection from the installed alpha header.
+if (! $preview) {
+    define('CHAPCLICK_UPDATE_PRERELEASE', false);
 }
 $version = $preview ? '0.2.0-alpha.' . ((int) substr($data['Version'], strrpos($data['Version'], '.') + 1) + 1) : '0.2.0';
 $tag = 'v' . $version;

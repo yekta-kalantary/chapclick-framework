@@ -84,3 +84,7 @@ Intermediate compatibility push [47120900883](https://github.com/yekta-kalantary
 ## Current Phase 07.3.2 candidate
 
 MultiSelect, ColorPicker, DatePicker, TimePicker and Slider; strict bounded flat string lists in values (no nested objects/arrays), canonical order, explicit migration and immutable typed getters. Shared fixture includes 49 value cases and 13 malformed schemas, plus real WordPress integration and browser tests. Native inputs, no added dependencies. All final-head CI required; no pass or alpha.8 release claimed. Public alpha.6 → alpha.7 verification is a separate manual live acceptance run; no dispatch capability used here. Stable publication, reviewed relocation and actual network cron remain separate gates.
+
+## Alpha.9 hotfix handoff
+
+Source archive base `c8769551b9f9133e6ef2b3cd30c4da07c2087ab1` (alpha.8 header). Live repository, PRs and releases unavailable; no remote changes. Local source candidate alpha.9, API 1.5.0. Channel policy amendment, shared native styles, tests and build-version mapping implemented. PHP syntax and entrypoint guard passed; full dependency/CI/browser/WordPress/package verification pending. Apply on a dedicated branch after verifying base, run all exact-head gates, obtain release authorization, then test real older-to-newer public updates on single site and multisite. Phase 07.3.3 Image/File/Gallery is blocked on this acceptance. See [hotfix notes](hotfix-alpha-9.md).
