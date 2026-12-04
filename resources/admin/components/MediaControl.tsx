@@ -14,7 +14,7 @@ interface Frame {
   close(): void;
   remove(): void;
 }
-type Factory = (options: {title: string; button: {text: string}; multiple: boolean; library: {type: string[]}}) => Frame;
+type Factory = (options: {title: string; button: {text: string}; multiple: false | "add"; library: {type: string[]}}) => Frame;
 
 // Native WP modal is the only source of selection candidates. Server checks again on save.
 // No attachment URL, HTML, thumbnail, or arbitrary post metadata enters our settings form.
@@ -60,7 +60,7 @@ export function MediaControl({field,value,change,messages,available,describedBy,
     dispose();
     setNotice("");
     try {
-      const frame = factory({title: field.label, button:{text:messages.selectMedia}, multiple:field.type === "gallery", library:{type:field.mimeTypes}});
+      const frame = factory({title: field.label, button:{text:messages.selectMedia}, multiple:field.type === "gallery" ? "add" : false, library:{type:field.mimeTypes}});
       const select = () => {
         try {
           const selected = frame.state().get("selection").toJSON();

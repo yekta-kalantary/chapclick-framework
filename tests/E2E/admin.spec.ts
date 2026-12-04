@@ -336,6 +336,7 @@ test("native WordPress media picker saves IDs and gallery order without deleting
       await expect(tile).toBeVisible();
       await tile.click();
     }
+    await expect(modal.locator(".attachments .attachment.selected")).toHaveCount(titles.length);
     await modal.getByRole("button",{name:"Select media",exact:true}).click();
     await expect(modal).toHaveCount(0);
   };
