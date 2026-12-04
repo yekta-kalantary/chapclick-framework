@@ -47,7 +47,10 @@ final class MediaRules
         return $value;
     }
 
-    /** @param array<string, mixed> $field */
+    /**
+     * @param array<string, mixed> $field
+     * @phpstan-assert-if-true int|list<int>|null $value
+     */
     public static function fits(array $field, mixed $value, bool $required): bool
     {
         if ($field['type'] !== 'gallery') {

@@ -82,6 +82,7 @@ cp "$root/tests/Integration/reader-observer.php" "$work/wp-content/mu-plugins/ch
 cp "$root/tests/Integration/migration-observer.php" "$work/wp-content/mu-plugins/chapclick-migration-observer.php"
 cp "$root/tests/Integration/advanced-fields-observer.php" "$work/wp-content/mu-plugins/chapclick-advanced-fields-observer.php"
 cp "$root/tests/Integration/extended-fields-observer.php" "$work/wp-content/mu-plugins/chapclick-extended-fields-observer.php"
+cp "$root/tests/Integration/media-fields-observer.php" "$work/wp-content/mu-plugins/chapclick-media-fields-observer.php"
 
 CHAPCLICK_SMOKE_MODE=active wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/settings.php" --user=chapclick-admin
@@ -89,6 +90,7 @@ wp eval-file "$root/tests/Integration/settings-reader.php" --user=chapclick-admi
 wp eval-file "$root/tests/Integration/migrations.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/advanced-fields.php" --user=chapclick-admin
 wp eval-file "$root/tests/Integration/extended-fields.php" --user=chapclick-admin
+wp eval-file "$root/tests/Integration/media-fields.php" --user=chapclick-admin
 CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
 CHAPCLICK_UPDATE_MODE=preview CHAPCLICK_UPDATE_FIXTURE="$root/build/chapclick-framework-admin-ui.zip" wp eval-file "$root/tests/Integration/updater.php" --user=chapclick-admin
 CHAPCLICK_SMOKE_MODE=unauthorized wp eval-file "$root/tests/Integration/wordpress.php" --user=chapclick-reader
@@ -136,5 +138,6 @@ if [[ -n "${CHAPCLICK_WP_PATH:-}" ]]; then
     wp language core install fa_IR
     wp user create chapclick-rtl rtl@example.test --role=administrator --user_pass="$CHAPCLICK_TEST_PASSWORD" --porcelain
     wp user meta update chapclick-rtl locale fa_IR
+    CHAPCLICK_MEDIA_BROWSER=1 wp eval-file "$root/tests/Integration/media-fixtures.php" --user=chapclick-admin
     cp "$root/scripts/browser-observer.php" "$work/wp-content/mu-plugins/chapclick-browser-observer.php"
 fi

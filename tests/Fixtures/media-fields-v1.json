@@ -1,0 +1,862 @@
+{
+  "input": [
+    {
+      "type": "image",
+      "name": "hero",
+      "label": "Hero",
+      "required": true,
+      "mimeTypes": [
+        "image/png"
+      ]
+    },
+    {
+      "type": "file",
+      "name": "document",
+      "label": "Document",
+      "required": false,
+      "mimeTypes": [
+        "application/pdf"
+      ]
+    },
+    {
+      "type": "gallery",
+      "name": "gallery",
+      "label": "Gallery",
+      "required": true,
+      "mimeTypes": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/avif"
+      ],
+      "minItems": 2,
+      "maxItems": 3
+    },
+    {
+      "type": "toggle",
+      "name": "enabled",
+      "label": "Enabled"
+    },
+    {
+      "type": "image",
+      "name": "hidden",
+      "label": "Hidden",
+      "required": false,
+      "mimeTypes": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/avif"
+      ],
+      "visibleWhen": {
+        "field": "enabled",
+        "equals": true
+      }
+    }
+  ],
+  "compiled": {
+    "schemaVersion": 1,
+    "settingsVersion": 1,
+    "module": "media-fixture",
+    "page": "settings",
+    "title": "Media fixture",
+    "nodes": [
+      {
+        "type": "image",
+        "name": "hero",
+        "label": "Hero",
+        "required": true,
+        "mimeTypes": [
+          "image/png"
+        ],
+        "default": null
+      },
+      {
+        "type": "file",
+        "name": "document",
+        "label": "Document",
+        "required": false,
+        "mimeTypes": [
+          "application/pdf"
+        ],
+        "default": null
+      },
+      {
+        "type": "gallery",
+        "name": "gallery",
+        "label": "Gallery",
+        "required": true,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+          "image/avif"
+        ],
+        "minItems": 2,
+        "maxItems": 3,
+        "default": []
+      },
+      {
+        "type": "toggle",
+        "name": "enabled",
+        "label": "Enabled",
+        "default": true
+      },
+      {
+        "type": "image",
+        "name": "hidden",
+        "label": "Hidden",
+        "required": false,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+          "image/avif"
+        ],
+        "default": null,
+        "visibleWhen": {
+          "field": "enabled",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "values": [
+    {
+      "field": "hero",
+      "value": null,
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": 1,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "hero",
+      "value": 2147483647,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "hero",
+      "value": 2147483648,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": 0,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": -1,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": 1.25,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": "1",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": true,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": [
+        1
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "hero",
+      "value": "https://example.test/x.png",
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "document",
+      "value": null,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "document",
+      "value": 33,
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "document",
+      "value": {},
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [],
+      "canonical": true,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        2,
+        1
+      ],
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "gallery",
+      "value": [
+        3,
+        2,
+        1
+      ],
+      "canonical": true,
+      "visible": true
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        1
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        "1",
+        2
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        2.5
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        true
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        0,
+        2
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        2147483648
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": {
+        "0": 1,
+        "1": 2
+      },
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": null,
+      "canonical": false,
+      "visible": false
+    },
+    {
+      "field": "gallery",
+      "value": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101
+      ],
+      "canonical": false,
+      "visible": false
+    }
+  ],
+  "invalid": [
+    {
+      "reason": "invalid_mime_types",
+      "nodes": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": []
+        }
+      ],
+      "compiled": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [],
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_mime_types",
+      "nodes": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/svg+xml"
+          ]
+        }
+      ],
+      "compiled": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/svg+xml"
+          ],
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_mime_types",
+      "nodes": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png",
+            "image/png"
+          ]
+        }
+      ],
+      "compiled": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png",
+            "image/png"
+          ],
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_mime_types",
+      "nodes": [
+        {
+          "type": "file",
+          "name": "document",
+          "label": "Document",
+          "required": false,
+          "mimeTypes": [
+            "application/javascript"
+          ]
+        }
+      ],
+      "compiled": [
+        {
+          "type": "file",
+          "name": "document",
+          "label": "Document",
+          "required": false,
+          "mimeTypes": [
+            "application/javascript"
+          ],
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_mime_types",
+      "nodes": [
+        {
+          "type": "file",
+          "name": "document",
+          "label": "Document",
+          "required": false,
+          "mimeTypes": [
+            "image/*"
+          ]
+        }
+      ],
+      "compiled": [
+        {
+          "type": "file",
+          "name": "document",
+          "label": "Document",
+          "required": false,
+          "mimeTypes": [
+            "image/*"
+          ],
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_selection_constraint",
+      "nodes": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 101
+        }
+      ],
+      "compiled": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 101,
+          "default": []
+        }
+      ]
+    },
+    {
+      "reason": "invalid_selection_constraint",
+      "nodes": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 4,
+          "maxItems": 3
+        }
+      ],
+      "compiled": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 4,
+          "maxItems": 3,
+          "default": []
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png"
+          ],
+          "default": 12
+        }
+      ],
+      "compiled": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png"
+          ],
+          "default": 12
+        }
+      ]
+    },
+    {
+      "reason": "invalid_default",
+      "nodes": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 3,
+          "default": [
+            1,
+            2
+          ]
+        }
+      ],
+      "compiled": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 3,
+          "default": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png"
+          ]
+        },
+        {
+          "type": "image",
+          "name": "hidden",
+          "label": "Hidden",
+          "required": false,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "visibleWhen": {
+            "field": "hero",
+            "equals": 1
+          }
+        }
+      ],
+      "compiled": [
+        {
+          "type": "image",
+          "name": "hero",
+          "label": "Hero",
+          "required": true,
+          "mimeTypes": [
+            "image/png"
+          ],
+          "default": null
+        },
+        {
+          "type": "image",
+          "name": "hidden",
+          "label": "Hidden",
+          "required": false,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "visibleWhen": {
+            "field": "hero",
+            "equals": 1
+          },
+          "default": null
+        }
+      ]
+    },
+    {
+      "reason": "invalid_condition_value",
+      "nodes": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 3
+        },
+        {
+          "type": "image",
+          "name": "hidden",
+          "label": "Hidden",
+          "required": false,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "visibleWhen": {
+            "field": "gallery",
+            "equals": null
+          }
+        }
+      ],
+      "compiled": [
+        {
+          "type": "gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "required": true,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "minItems": 2,
+          "maxItems": 3,
+          "default": []
+        },
+        {
+          "type": "image",
+          "name": "hidden",
+          "label": "Hidden",
+          "required": false,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/avif"
+          ],
+          "visibleWhen": {
+            "field": "gallery",
+            "equals": null
+          },
+          "default": null
+        }
+      ]
+    }
+  ]
+}

@@ -316,3 +316,52 @@ test("extended fields preserve canonical lists and use native keyboard-accessibl
     } })).status()).toBe(200);
   }
 });
+
+
+test("native WordPress media picker saves IDs and gallery order without deleting attachments", async ({page}) => {
+  await login(page,"chapclick-admin");
+  await goToAdmin(page,adminPath("media-fields-fixture"));
+  const form = page.locator("[data-chapclick-settings-form]");
+  const hero = form.getByRole("group",{name:"Hero image"});
+  const gallery = form.getByRole("group",{name:"Gallery",exact:true});
+  const modal = page.locator(".media-modal:visible");
+  const {endpoint,nonce} = await credentials(page);
+  const headers = {"X-WP-Nonce":nonce};
+  const choose = async (group: ReturnType<Page["locator"]>, titles: string[]) => {
+    await group.getByRole("button",{name:"Select media"}).click();
+    await expect(modal).toBeVisible();
+    await modal.getByRole("button",{name:"Media Library",exact:true}).click();
+    for (const title of titles) {
+      const tile = modal.locator(".attachment[aria-label="+JSON.stringify(title)+"]");
+      await expect(tile).toBeVisible();
+      await tile.click();
+    }
+    await modal.getByRole("button",{name:"Select media",exact:true}).click();
+    await expect(modal).toHaveCount(0);
+  };
+  try {
+    await choose(hero,["ChapClick Browser Image A"]);
+    await expect(hero.getByText(/Attachment ID:/)).toHaveCount(1);
+    await choose(gallery,["ChapClick Browser Image A","ChapClick Browser Image B"]);
+    await expect(gallery.getByText(/Attachment ID:/)).toHaveCount(2);
+    const before = await gallery.locator("li span").allTextContents();
+    await gallery.getByRole("button",{name:/Move later/}).first().click();
+    expect(await gallery.locator("li span").allTextContents()).toEqual([...before].reverse());
+    await form.getByRole("button",{name:"Save settings"}).click();
+    await expect(form.locator(".cc-settings-status")).toHaveText("Settings saved.");
+    const response = await page.request.get(endpoint,{headers});
+    expect(response.status()).toBe(200);
+    const saved = (await response.json()).values;
+    expect(typeof saved.hero).toBe("number");
+    expect(saved.gallery).toEqual([...before].reverse().map(t=>Number(t.split(":").at(-1)?.trim())));
+    await goToAdmin(page,adminPath("media-fields-fixture"));
+    await expect(hero.getByText("Attachment ID: "+saved.hero)).toBeVisible();
+    await hero.getByRole("button",{name:/Remove reference/}).click();
+    await form.getByRole("button",{name:"Save settings"}).click();
+    await expect(form.locator(".cc-settings-status")).toHaveText("Settings saved.");
+    await choose(hero,["ChapClick Browser Image A"]);
+    await expect(hero.getByText("Attachment ID: "+saved.hero)).toBeVisible();
+  } finally {
+    expect((await page.request.put(endpoint,{headers,data:{schemaVersion:1,settingsVersion:2,values:{enabled:true,hero:null,document:null,gallery:[],note:""}}})).status()).toBe(200);
+  }
+});
