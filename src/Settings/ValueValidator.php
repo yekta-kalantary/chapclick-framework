@@ -71,11 +71,11 @@ final readonly class ValueValidator
             return ScalarRules::canonical($scaled);
         }
         if (MediaRules::isMedia($field['type'])) {
+            if ($required && ($value === null || $value === [])) {
+                throw new SettingsException('required');
+            }
             if (! MediaRules::fits($field, $value, false)) {
                 throw new SettingsException('type');
-            }
-            if (! MediaRules::fits($field, $value, $required)) {
-                throw new SettingsException('required');
             }
             return $value;
         }

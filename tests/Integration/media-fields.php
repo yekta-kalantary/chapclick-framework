@@ -43,7 +43,10 @@ try {
     $valid = ['enabled' => true, 'hero' => $a, 'document' => $document, 'gallery' => [$b, $a], 'note' => 'Keep'];
     cc_media_assert($call('PUT', $valid)->get_status() === 200, 'Valid attachment selection failed.');
     $stored = get_option($key);
-    cc_media_assert($stored['values'] === $valid && ! array_key_exists($key, wp_load_alloptions()), 'Canonical ID storage failed.');
+    $expected = $valid;
+    ksort($expected, SORT_STRING);
+    cc_media_assert($stored['values'] === $expected, 'Canonical ID storage failed.');
+    cc_media_assert(! array_key_exists($key, wp_load_alloptions()), 'Media settings unexpectedly autoloaded.');
     $snapshot = $runtime->settings($module, 'settings');
     cc_media_assert($snapshot->getAttachmentId('hero') === $a && $snapshot->getAttachmentIds('gallery') === [$b, $a], 'Reader lost IDs/order.');
     foreach (['hero' => [$document, $postId, 2147483647, (string) $a, 0, ['id' => $a]], 'document' => [$a],

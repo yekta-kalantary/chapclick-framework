@@ -36,7 +36,8 @@
     {
       "type": "toggle",
       "name": "enabled",
-      "label": "Enabled"
+      "label": "Enabled",
+      "default": true
     },
     {
       "type": "image",
