@@ -70,7 +70,7 @@ def validate(contents):
     if not any(n.startswith("src/") for n in contents):
         raise ValueError("Missing PHP source")
     build = json.loads(contents["BUILD-INFO.json"])
-    if not re.fullmatch(r"(?:0\.1\.0(?:-rc\.[1-9][0-9]*)?|0\.2\.0-alpha\.[12345678])", build["version"]):
+    if not re.fullmatch(r"(?:0\.1\.0(?:-rc\.[1-9][0-9]*)?|0\.2\.0-alpha\.[123456789])", build["version"]):
         raise ValueError("Unexpected release version")
     expected_api = {"0.2.0-alpha.1": "1.2.0", "0.2.0-alpha.2": "1.3.0", "0.2.0-alpha.3": "1.3.0", "0.2.0-alpha.4": "1.3.0", "0.2.0-alpha.5": "1.3.0", "0.2.0-alpha.6": "1.3.0", "0.2.0-alpha.7": "1.4.0", "0.2.0-alpha.8": "1.5.0", "0.2.0-alpha.9": "1.5.0"}.get(build["version"], "1.1.0")
     if build.get("phpApi") != expected_api:
