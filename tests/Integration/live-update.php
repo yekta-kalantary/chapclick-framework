@@ -57,10 +57,8 @@ add_action('http_api_debug', static function ($response, $context, $class, $args
     }
 }, 10, 5);
 
-if ($action !== 'stable') {
-    cc_live_assert(! defined('CHAPCLICK_UPDATE_PRERELEASE'), 'Preview must be explicitly opted in by this test process.');
-    define('CHAPCLICK_UPDATE_PRERELEASE', true);
-}
+cc_live_assert(! defined('CHAPCLICK_UPDATE_PRERELEASE'), 'Channel must be controlled by this test process.');
+define('CHAPCLICK_UPDATE_PRERELEASE', $action !== 'stable');
 foreach (['chapclick_release_v1_stable', 'chapclick_release_v1_preview', 'update_plugins'] as $transient) {
     delete_site_transient($transient);
 }

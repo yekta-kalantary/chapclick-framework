@@ -93,6 +93,23 @@ class PackageArchiveTest(unittest.TestCase):
         info.write_text(json.dumps(build))
         pack.create(self.stage, self.archive, 1700000000)
 
+    def test_alpha_9_hotfix_requires_exact_api_and_header(self):
+        header = self.stage / "chapclick-framework.php"
+        header.write_text(header.read_text().replace("0.1.0-rc.1", "0.2.0-alpha.9").replace("Update URI: false", "Update URI: https://github.com/yekta-kalantary/chapclick-framework"))
+        info = self.stage / "BUILD-INFO.json"
+        build = json.loads(info.read_text())
+        build.update(version="0.2.0-alpha.9", phpApi="1.5.0")
+        info.write_text(json.dumps(build))
+        pack.create(self.stage, self.archive, 1700000000)
+        build["phpApi"] = "1.6.0"
+        info.write_text(json.dumps(build))
+        with self.assertRaisesRegex(ValueError, "Unexpected PHP API"):
+            pack.create(self.stage, self.archive, 1700000000)
+        build.update(version="0.2.0-alpha.10", phpApi="1.5.0")
+        info.write_text(json.dumps(build))
+        with self.assertRaisesRegex(ValueError, "Unexpected release version"):
+            pack.create(self.stage, self.archive, 1700000000)
+
     def test_tampering_rejected(self):
         pack.create(self.stage, self.archive, 1700000000)
         altered = self.root / "altered.zip"

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Hotfix 0.2.0-alpha.9
+
+- Installed prereleases follow the preview channel unless explicitly overridden; stable installations remain stable by default. Existing integrity and WordPress installation guards are unchanged.
+- Normalize all 14 built-in field types with scoped shadcn-inspired native control styling, shared tokens, local dark mode, RTL and error/focus states. Retain schema and API 1.5.0.
+- Add channel and browser regression cases; full CI and live release acceptance are pending.
+
 ## Unreleased — Phase 07.3.2 Extended fields 0.2.0-alpha.8
 
 - Add MultiSelect, ColorPicker, DatePicker, TimePicker and Slider, API 1.5.0.

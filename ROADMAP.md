@@ -1,6 +1,6 @@
 # Development roadmap
 
-Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is public 0.2.0-alpha.7 / API 1.4.0; alpha.5 → alpha.6 live acceptance passed on single-site and multisite. Phase 07.3.2 proposes 0.2.0-alpha.8 / API 1.5.0. Actual alpha.6 → alpha.7 live acceptance is not yet verified. Stable release, reviewed repository relocation and actual network cron remain separate gates. See [development phases](docs/development-phases.md).
+Milestones are ordered by dependency and acceptance gates, not calendar estimates. Main baseline is public 0.2.0-alpha.7 / API 1.4.0; alpha.5 → alpha.6 live acceptance passed on single-site and multisite. Phase 07.3.2 proposed 0.2.0-alpha.8 / API 1.5.0; the source-only alpha.9 hotfix candidate must pass CI and live acceptance before 07.3.3. Snapshot facts are historical, not live verification. Actual alpha.6 → alpha.7 live acceptance is not yet verified. Stable release, reviewed repository relocation and actual network cron remain separate gates. See [development phases](docs/development-phases.md).
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|

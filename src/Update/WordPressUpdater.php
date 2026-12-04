@@ -31,14 +31,18 @@ final readonly class WordPressUpdater
         add_filter('upgrader_pre_download', [$this, 'download'], PHP_INT_MAX, 4);
     }
 
-    private function prerelease(): bool
+    private function prerelease(string $installed): bool
     {
-        return defined('CHAPCLICK_UPDATE_PRERELEASE') && constant('CHAPCLICK_UPDATE_PRERELEASE') === true;
+        return ReleaseMetadata::allowsPrerelease(
+            $installed,
+            defined('CHAPCLICK_UPDATE_PRERELEASE') ? constant('CHAPCLICK_UPDATE_PRERELEASE') : null,
+            defined('CHAPCLICK_UPDATE_PRERELEASE'),
+        );
     }
 
     private function available(string $installed, bool $fresh = false): ?ReleaseMetadata
     {
-        $prerelease = $this->prerelease();
+        $prerelease = $this->prerelease($installed);
         $key = 'chapclick_release_v1_' . ($prerelease ? 'preview' : 'stable');
         $result = $fresh ? false : get_site_transient($key);
         if ($result === false) {

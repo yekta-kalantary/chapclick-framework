@@ -70,9 +70,9 @@ def validate(contents):
     if not any(n.startswith("src/") for n in contents):
         raise ValueError("Missing PHP source")
     build = json.loads(contents["BUILD-INFO.json"])
-    if not re.fullmatch(r"(?:0\.1\.0(?:-rc\.[1-9][0-9]*)?|0\.2\.0-alpha\.[12345678])", build["version"]):
+    if not re.fullmatch(r"(?:0\.1\.0(?:-rc\.[1-9][0-9]*)?|0\.2\.0-alpha\.[123456789])", build["version"]):
         raise ValueError("Unexpected release version")
-    expected_api = {"0.2.0-alpha.1": "1.2.0", "0.2.0-alpha.2": "1.3.0", "0.2.0-alpha.3": "1.3.0", "0.2.0-alpha.4": "1.3.0", "0.2.0-alpha.5": "1.3.0", "0.2.0-alpha.6": "1.3.0", "0.2.0-alpha.7": "1.4.0", "0.2.0-alpha.8": "1.5.0"}.get(build["version"], "1.1.0")
+    expected_api = {"0.2.0-alpha.1": "1.2.0", "0.2.0-alpha.2": "1.3.0", "0.2.0-alpha.3": "1.3.0", "0.2.0-alpha.4": "1.3.0", "0.2.0-alpha.5": "1.3.0", "0.2.0-alpha.6": "1.3.0", "0.2.0-alpha.7": "1.4.0", "0.2.0-alpha.8": "1.5.0", "0.2.0-alpha.9": "1.5.0"}.get(build["version"], "1.1.0")
     if build.get("phpApi") != expected_api:
         raise ValueError("Unexpected PHP API version in provenance")
     if not re.fullmatch(r"[a-f0-9]{40}", build["commit"]):
@@ -81,7 +81,7 @@ def validate(contents):
     for field, value in {
         "Version": build["version"], "Requires PHP": "8.3", "Requires at least": "6.9",
         "License": "GPL-2.0-or-later",
-        "Update URI": "https://github.com/yekta-kalantary/chapclick-framework" if build["version"] in {"0.2.0-alpha.4", "0.2.0-alpha.5", "0.2.0-alpha.6", "0.2.0-alpha.7", "0.2.0-alpha.8"} else "false",
+        "Update URI": "https://github.com/yekta-kalantary/chapclick-framework" if build["version"] in {"0.2.0-alpha.4", "0.2.0-alpha.5", "0.2.0-alpha.6", "0.2.0-alpha.7", "0.2.0-alpha.8", "0.2.0-alpha.9"} else "false",
         "Text Domain": ROOT,
     }.items():
         if not re.search(r"(?m)^\s*\*\s*" + re.escape(field) + r":\s*" + re.escape(value) + r"\s*$", header):
