@@ -330,7 +330,7 @@ test("native WordPress media picker saves IDs and gallery order without deleting
   const choose = async (group: ReturnType<Page["locator"]>, titles: string[]) => {
     await group.getByRole("button",{name:"Select media"}).click();
     await expect(modal).toBeVisible();
-    await modal.getByRole("button",{name:"Media Library",exact:true}).click();
+    await modal.locator(".media-router").getByText("Media Library",{exact:true}).click();
     for (const title of titles) {
       const tile = modal.locator(".attachment[aria-label="+JSON.stringify(title)+"]");
       await expect(tile).toBeVisible();

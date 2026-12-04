@@ -12,10 +12,10 @@ final class AttachmentPolicy
     /** @param list<string> $mimes @param list<int> $ids */
     public function permits(array $mimes, array $ids): bool
     {
-        if (! current_user_can('upload_files')) {
+        $site = get_current_blog_id();
+        if (! current_user_can('upload_files') || get_current_blog_id() !== $site) {
             return false;
         }
-        $site = get_current_blog_id();
         foreach ($ids as $id) {
             if (! MediaRules::id($id)) {
                 return false;

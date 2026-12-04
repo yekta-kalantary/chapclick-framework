@@ -80,7 +80,7 @@ function FieldControl({ field, values, change, messages, errors, mediaAvailable 
     </fieldset>;
   }
   if (field.type === "multiselect") {
-    const selected = Array.isArray(value) ? value : [];
+    const selected: string[] = Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
     return (
       <fieldset className="cc-field cc-radio-group" data-field={field.name} aria-describedby={describedBy} aria-invalid={!!error}>
         <legend className="cc-field-label">{field.label}{required && <span aria-hidden="true"> *</span>}</legend>

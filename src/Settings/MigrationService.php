@@ -148,10 +148,8 @@ final class MigrationService
             $visible = $condition === null || $values[$condition['field']] === $condition['equals'];
             try {
                 $normalized = $this->validator->normalize($field, $values[$name], $visible && ($field['required'] ?? false));
-                // Explicit maintenance must authorize every nonempty attachment reference in the target.
-                if ($normalized !== null && $normalized !== []) {
-                    $this->validator->authorizeMediaChange($field, $normalized);
-                }
+                // Explicit maintenance must authorize media fields, including clearing references.
+                $this->validator->authorizeMediaChange($field, $normalized);
             } catch (SettingsException) {
                 throw new MigrationException('invalid_target');
             }
