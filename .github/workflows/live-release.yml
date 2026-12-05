@@ -64,11 +64,14 @@ jobs:
           coverage: none
       - name: Verify the two actual public releases
         env:
+          CHAPCLICK_LIVE_API_TOKEN: ${{ github.token }}
           PRIOR_VERSION: ${{ inputs.prior_version }}
           PRIOR_COMMIT: ${{ inputs.prior_commit }}
           TARGET_VERSION: ${{ inputs.target_version }}
           TARGET_COMMIT: ${{ inputs.target_commit }}
-        run: python3 scripts/live_release.py "$PRIOR_VERSION" "$PRIOR_COMMIT" "$TARGET_VERSION" "$TARGET_COMMIT" "$RUNNER_TEMP/chapclick-release-pair"
+        run: |
+          test -n "$CHAPCLICK_LIVE_API_TOKEN"
+          python3 scripts/live_release.py "$PRIOR_VERSION" "$PRIOR_COMMIT" "$TARGET_VERSION" "$TARGET_COMMIT" "$RUNNER_TEMP/chapclick-release-pair"
       - name: Verified WP-CLI
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"

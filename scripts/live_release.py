@@ -3,8 +3,11 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -16,6 +19,9 @@ DOWNLOAD = f"https://github.com/{REPO}/releases/download/"
 CDN_HOSTS = {"release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 MAX_ASSET = 32 * 1024 * 1024
 MAX_BUNDLE = 64 * 1024 * 1024
+API_ATTEMPTS = 3
+MAX_API_RETRY_WAIT = 30
+API_TOKEN_ENV = "CHAPCLICK_LIVE_API_TOKEN"
 
 
 def allowed(url, api=False):
@@ -44,15 +50,55 @@ class Redirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def rate_limit_delay(error, attempt):
+    """Retry only explicit API throttling; never shorten a server-mandated wait."""
+    if error.code not in (403, 429):
+        return None
+    headers = error.headers or {}
+    retry_after = headers.get("Retry-After")
+    exhausted = headers.get("X-RateLimit-Remaining") == "0"
+    if error.code == 403 and retry_after is None and not exhausted:
+        return None
+    delays = [2 ** (attempt + 1)]
+    if retry_after is not None:
+        if not re.fullmatch(r"[0-9]{1,10}", retry_after):
+            return None
+        delays.append(int(retry_after))
+    if exhausted:
+        reset = headers.get("X-RateLimit-Reset", "")
+        if not re.fullmatch(r"[0-9]{1,10}", reset):
+            return None
+        delays.append(max(0, int(reset) - int(time.time()) + 1))
+    delay = max(delays)
+    return delay if delay <= MAX_API_RETRY_WAIT else None
+
+
 def fetch(url, limit, api=False):
     require(allowed(url, api), "Unexpected release URL")
-    request = Request(url, headers={"User-Agent": "ChapClick-Live-Acceptance",
-                                    "Accept": "application/vnd.github+json" if api else "application/octet-stream"})
-    with build_opener(Redirects(api)).open(request, timeout=20) as response:
-        require(response.status == 200 and allowed(response.geturl(), api), "Unexpected HTTP response")
-        body = response.read(limit + 1)
-    require(len(body) <= limit, "Release response exceeds bound")
-    return body
+    attempts = API_ATTEMPTS if api else 1
+    for attempt in range(attempts):
+        request = Request(url, headers={"User-Agent": "ChapClick-Live-Acceptance",
+                                        "Accept": "application/vnd.github+json" if api else "application/octet-stream"})
+        # A step-scoped, read-only credential is for metadata only. Do not forward
+        # it on redirects or attach it to public asset/CDN requests.
+        token = os.environ.get(API_TOKEN_ENV) if api else None
+        if token:
+            request.add_unredirected_header("Authorization", "Bearer " + token)
+        try:
+            with build_opener(Redirects(api)).open(request, timeout=20) as response:
+                require(response.status == 200 and allowed(response.geturl(), api), "Unexpected HTTP response")
+                body = response.read(limit + 1)
+        except HTTPError as error:
+            delay = rate_limit_delay(error, attempt) if api and attempt + 1 < attempts else None
+            if delay is None:
+                raise
+            error.close()
+            print(f"GitHub metadata API throttled; retrying in {delay}s ({attempt + 2}/{attempts}).")
+            time.sleep(delay)
+            continue
+        require(len(body) <= limit, "Release response exceeds bound")
+        return body
+    raise RuntimeError("GitHub metadata retry budget exhausted")
 
 
 def json_api(path):
