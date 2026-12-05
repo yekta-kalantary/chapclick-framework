@@ -81,7 +81,7 @@ class LiveReleaseTest(unittest.TestCase):
         asset = live.DOWNLOAD + "v" + TARGET + "/update.json"
         cdn = "https://release-assets.githubusercontent.com/file"
         for url, is_api in ((api, True), (asset, False), (cdn, False)):
-            with self.subTest(url=url), patch.dict(os.environ, {live.API_TOKEN_ENV: "fixture-token"}), \\
+            with self.subTest(url=url), patch.dict(os.environ, {live.API_TOKEN_ENV: "fixture-token"}), \
                     patch.object(live, "build_opener") as opener:
                 response = opener.return_value.open.return_value.__enter__.return_value
                 response.status = 200
@@ -156,7 +156,7 @@ class LiveReleaseTest(unittest.TestCase):
             (live.DOWNLOAD + "v" + TARGET + "/update.json", False, 429, {"Retry-After": "1"}),
             (live.API + "/releases", True, 429, {"Retry-After": "31"}),
         ):
-            with self.subTest(url=url, code=code), patch.object(live, "build_opener") as opener, \\
+            with self.subTest(url=url, code=code), patch.object(live, "build_opener") as opener, \
                     patch.object(live.time, "sleep") as sleep:
                 opener.return_value.open.side_effect = HTTPError(url, code, "fixture", headers, BytesIO())
                 with self.assertRaises(HTTPError):
