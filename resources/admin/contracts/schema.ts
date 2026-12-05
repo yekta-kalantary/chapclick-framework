@@ -3,7 +3,9 @@ import { scaled, numberFits, formatFits } from "./scalar-rules";
 import { formattedFits, formatValid, selectionFits } from "./extended-rules";
 
 export type ScalarValue = string | boolean | number | null;
-export type FieldValue = ScalarValue | string[];
+import { attachmentId, galleryFits, isMediaType, mimeTypes } from "./media-rules";
+
+export type FieldValue = ScalarValue | string[] | number[];
 export interface Condition { field: string; equals: ScalarValue }
 interface FieldBase { name: string; label: string; description?: string; visibleWhen?: Condition }
 export type Field =
@@ -11,6 +13,8 @@ export type Field =
   | (FieldBase & { type: "toggle"; default: boolean })
   | (FieldBase & { type: "checkbox"; required: boolean; default: boolean })
   | (FieldBase & { type: "number"; required: boolean; min: number | null; max: number | null; step: number | null; default: number | null })
+  | (FieldBase & { type: "image" | "file"; required: boolean; mimeTypes: string[]; default: null })
+  | (FieldBase & { type: "gallery"; required: boolean; mimeTypes: string[]; minItems: number; maxItems: number; default: number[] })
   | (FieldBase & { type: "slider"; required: boolean; min: number; max: number; step: number; default: number })
   | (FieldBase & { type: "multiselect"; required: boolean; options: { value: string; label: string }[]; minItems: number; maxItems: number; default: string[] })
   | (FieldBase & { type: "color"; required: boolean; palette: string[]; default: string })
@@ -35,6 +39,8 @@ export function valueFits(field: Field, value: unknown): value is FieldValue {
   if (field.type === "number") return value === null || numberFits(field, value);
   if (field.type === "slider") return numberFits(field, value);
   if (field.type === "multiselect") return selectionFits(field, value);
+  if (field.type === "image" || field.type === "file") return value === null || attachmentId(value);
+  if (field.type === "gallery") return galleryFits(field, value);
   if (field.type === "color" || field.type === "date" || field.type === "time") return formattedFits(field, value);
   if (field.type === "select" || field.type === "radio") return value === null || (typeof value === "string" && field.options.some((o) => o.value === value));
   return "maxLength" in field && typeof value === "string" && length(value) <= field.maxLength &&
@@ -91,6 +97,19 @@ export function decodeSchema(raw: unknown): Schema | null {
             if (min === null || max === null || step === null || min >= max || !numberFits({min,max,step}, max) || typeof node.default !== "number") return invalid();
             field = { ...base, type, required: node.required, min, max, step, default: node.default };
           } else field = { ...base, type, required: node.required, min, max, step, default: node.default };
+        } else if (isMediaType(type)) {
+          if (!keys(node, [...common, "required", "mimeTypes", ...(type === "gallery" ? ["minItems","maxItems"] : [])]) ||
+              typeof node.required !== "boolean" || !mimeTypes(type, node.mimeTypes)) return invalid();
+          if (type === "gallery") {
+            const {minItems,maxItems} = node;
+            if (typeof minItems !== "number" || typeof maxItems !== "number" || !Number.isInteger(minItems) || !Number.isInteger(maxItems) ||
+                minItems < 0 || maxItems < 1 || minItems > maxItems || maxItems > 100 || (minItems > 0 && !node.required) ||
+                !Array.isArray(node.default) || node.default.length !== 0) return invalid();
+            field = {...base,type,required:node.required,mimeTypes:node.mimeTypes,minItems,maxItems,default:[]};
+          } else {
+            if (node.default !== null) return invalid();
+            field = {...base,type,required:node.required,mimeTypes:node.mimeTypes,default:null};
+          }
         } else if (type === "color") {
           if (!keys(node, [...common, "required", "palette"]) || typeof node.required !== "boolean" ||
               !Array.isArray(node.palette) || node.palette.length > 32 || !node.palette.every((v: unknown) => formatValid("color", v)) ||
@@ -140,7 +159,7 @@ export function decodeSchema(raw: unknown): Schema | null {
         if (seen.has(current.name)) return null;
         seen.add(current.name);
         const target = fields.get(current.visibleWhen.field);
-        if (!target || target.type === "multiselect" || !valueFits(target, current.visibleWhen.equals)) return null;
+        if (!target || (target.type === "multiselect" || isMediaType(target.type)) || !valueFits(target, current.visibleWhen.equals)) return null;
         current = target;
       }
     }
@@ -167,7 +186,7 @@ export function visible(field: Field, values: ReadonlyMap<string, FieldValue>): 
 
 export function fieldError(field: Field, value: FieldValue): "required" | "length" | "invalidValue" | null {
   if (field.type === "toggle") return typeof value === "boolean" ? null : "invalidValue";
-  if (field.required && (value === null || (field.type === "checkbox" && value === false) || (field.type === "multiselect" && Array.isArray(value) && value.length === 0) || (typeof value === "string" && blank(value)))) return "required";
+  if (field.required && (value === null || (field.type === "checkbox" && value === false) || ((field.type === "multiselect" || field.type === "gallery") && Array.isArray(value) && value.length === 0) || (typeof value === "string" && blank(value)))) return "required";
   if ("maxLength" in field && typeof value === "string" && length(value) > field.maxLength) return "length";
   return valueFits(field, value) ? null : "invalidValue";
 }

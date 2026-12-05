@@ -21,3 +21,5 @@ The 0.1 candidates do not have a general migration runner, automatic updater, at
 API 1.4.0 adds numeric values and advanced field types. Upgrade the framework before enabling consumer definitions that require this API. A framework downgrade alone cannot reverse a consumer migration or numeric document. Back up the database, negotiate the API and use explicit consumer migrations; restore matching consumer code and data if rolling back. See [advanced fields](../phase-07-3-1.md).
 
 API 1.5.0 list documents/new schemas are not readable by earlier runtimes. Upgrade framework before activating negotiated consumers, and back up matching data/code before type changes. File rollback alone does not reverse consumer migration; restore matching data or perform explicitly reviewed maintenance. See [extended fields](../phase-07-3-2.md).
+
+API 1.6.0 requires compatible media consumer code and data. A file rollback does not revert consumer migrations, and old runtimes cannot decode new media schemas/list data. Back up, negotiate API, restore matching data/code if needed. No cascading media deletion.

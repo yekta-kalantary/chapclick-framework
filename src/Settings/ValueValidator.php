@@ -7,18 +7,37 @@ namespace Chapclick\Settings;
 use Closure;
 use Chapclick\Schema\ScalarRules;
 use Chapclick\Schema\ExtendedRules;
+use Chapclick\Schema\MediaRules;
 
 /** @internal The normalizer is supplied by the WordPress composition root. */
 final readonly class ValueValidator
 {
-    /** @param Closure(string, bool): string $sanitize */
-    public function __construct(private Closure $sanitize)
+    /**
+     * @param Closure(string, bool): string $sanitize
+     * @param (Closure(list<string>, list<int>): bool)|null $attachmentAccess
+     */
+    public function __construct(private Closure $sanitize, private ?Closure $attachmentAccess = null)
     {
+    }
+
+    /** @param array<string, mixed> $field */
+    public function authorizeMediaChange(array $field, mixed $value): void
+    {
+        if (! MediaRules::isMedia($field['type'])) {
+            return;
+        }
+        if (! MediaRules::fits($field, $value, false)) {
+            throw new SettingsException('type');
+        }
+        $ids = $value === null ? [] : (is_array($value) ? $value : [$value]);
+        if ($this->attachmentAccess === null || ! ($this->attachmentAccess)($field['mimeTypes'], $ids)) {
+            throw new SettingsException('attachment');
+        }
     }
 
     /**
      * @param array<string, mixed> $field
-     * @return string|bool|int|float|list<string>|null
+     * @return string|bool|int|float|list<string>|list<int>|null
      */
     public function normalize(array $field, mixed $value, bool $required): string|bool|int|float|array|null
     {
@@ -50,6 +69,15 @@ final readonly class ValueValidator
                 throw new SettingsException('type');
             }
             return ScalarRules::canonical($scaled);
+        }
+        if (MediaRules::isMedia($field['type'])) {
+            if ($required && ($value === null || $value === [])) {
+                throw new SettingsException('required');
+            }
+            if (! MediaRules::fits($field, $value, false)) {
+                throw new SettingsException('type');
+            }
+            return $value;
         }
         if ($field['type'] === 'multiselect') {
             if (! ExtendedRules::stringList($value)) {

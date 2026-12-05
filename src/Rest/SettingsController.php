@@ -135,7 +135,7 @@ final readonly class SettingsController
         return $this->registry->findPage((string) ($url['module'] ?? ''), (string) ($url['page'] ?? ''));
     }
 
-    /** @param array<string, string|bool|int|float|list<string>|null> $values */
+    /** @param array<string, string|bool|int|float|list<string>|list<int>|null> $values */
     private function response(RegisteredPage $page, array $values, bool $includeSchema): WP_REST_Response
     {
         $data = ['schemaVersion' => 1, 'settingsVersion' => $page->settingsVersion, 'values' => (object) $values];
@@ -182,6 +182,7 @@ final readonly class SettingsController
                         'selection' => __('Choose valid options within the allowed selection count.', 'chapclick-framework'),
                         'selection_count' => __('Choose the required number of options.', 'chapclick-framework'),
                         'field_format' => __('Enter a valid value within the allowed range.', 'chapclick-framework'),
+                        'attachment' => __('The media selection is unavailable or not permitted.', 'chapclick-framework'),
                         default => __('Invalid field value.', 'chapclick-framework'),
                     }];
                 }

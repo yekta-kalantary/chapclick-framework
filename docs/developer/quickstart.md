@@ -89,3 +89,15 @@ Inside an API-negotiated registration callback (supportsApi('1.5.0', '2.0.0')):
 ```
 
 Read selections with getStringList(), dates/times/colors with getString(), sliders with getNumber(). See [extended fields](../phase-07-3-2.md) for canonical semantics and migration rules.
+
+## API 1.6.0 media fields
+
+Inside an API-negotiated registration callback:
+
+```php
+\Chapclick\Fields\Image::make('hero')->mimeTypes(['image/png', 'image/jpeg']),
+\Chapclick\Fields\File::make('document')->mimeTypes(['application/pdf']),
+\Chapclick\Fields\Gallery::make('gallery')->minItems(1)->maxItems(5),
+```
+
+Read with getAttachmentId()/getAttachmentIds(). Validate actual attachment/access at use; snapshot stores references only. See [media fields](../phase-07-3-3.md) for precise policy and lifecycle limitations.

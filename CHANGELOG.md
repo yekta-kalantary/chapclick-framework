@@ -1,10 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 07.3.3 Media fields 0.2.0-alpha.10
+
+- Add Image, File and Gallery attachment reference fields, API 1.6.0, integer IDs and ordered unique integer lists, typed snapshot getters.
+- Native WordPress media selection only on authorized owned pages; enforce current-site read/edit and upload capability for changed selections, explicit MIME allowlist, no media deletion or remote fetch.
+- Preserve stale references for explicit recovery; add contract, real WordPress capability, migration, deletion and browser regression coverage.
+
 ## Unreleased — Hotfix 0.2.0-alpha.9
 
 - Installed prereleases follow the preview channel unless explicitly overridden; stable installations remain stable by default. Existing integrity and WordPress installation guards are unchanged.
-- Normalize all 14 built-in field types with scoped shadcn-inspired native control styling, shared tokens, local dark mode, RTL and error/focus states. Retain schema and API 1.5.0.
-- Add channel and browser regression cases; full CI and live release acceptance are pending.
+- Normalize all 14 previously built-in field types with scoped shadcn-inspired native control styling, shared tokens, local dark mode, RTL and error/focus states. Retain schema and API 1.5.0.
+- Add channel, packaging and browser regression coverage; public live release acceptance remains a separate gate.
 
 ## Unreleased — Phase 07.3.2 Extended fields 0.2.0-alpha.8
 

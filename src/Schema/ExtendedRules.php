@@ -47,7 +47,7 @@ final class ExtendedRules
     {
         return $value === null || is_bool($value)
             || (is_string($value) && preg_match('//u', $value) === 1)
-            || ScalarRules::scaled($value) !== null || self::stringList($value);
+            || ScalarRules::scaled($value) !== null || MediaRules::id($value) || self::stringList($value) || MediaRules::idList($value);
     }
 
     public static function format(string $type, mixed $value): bool

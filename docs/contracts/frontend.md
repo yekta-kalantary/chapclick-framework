@@ -30,4 +30,6 @@ Phase 07.3.1: schema decoder recognizes the five additive scalar types, checks n
 
 Phase 07.3.2 adds strict canonical list/HEX/date/time/slider decoding, native accessible checkbox groups, color/date/time/range controls, scoped CSS and native editing buffer. Do not coerce malformed temporal drafts to empty values. See [extended fields](../phase-07-3-2.md).
 
-Alpha.9 candidate: all built-in controls retain native semantic elements and shared CSS tokens (including root-local system dark mode). Checkbox/radio indicators explicitly replace WP admin pseudo-elements. Native select menus and date/time/color popups remain browser-rendered; this is shadcn-inspired styling, not a Radix port or exact screenshot parity. No new dependency or schema change. See [hotfix notes](../hotfix-alpha-9.md).
+Phase 07.3.3 uses core wp_enqueue_media on media-bearing authorized owned pages. Bootstrap supplies mediaAvailable and localized control messages. Native modal provides selection/preview; settings renderer shows IDs/order, clear and reorder. No remote thumbnail injection or custom metadata requests. See [media fields](../phase-07-3-3.md).
+
+Alpha.9 hotfix: existing native controls retain native semantics and shared CSS tokens (including root-local system dark mode). Checkbox/radio indicators explicitly replace WP admin pseudo-elements. Native select menus and date/time/color popups remain browser-rendered; this is shadcn-inspired styling, not a Radix port or exact screenshot parity. Alpha.10 retains these styles. See [hotfix notes](../hotfix-alpha-9.md).

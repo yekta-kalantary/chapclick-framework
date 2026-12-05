@@ -1,6 +1,6 @@
 # ADR 0015 — Bounded flat lists and extended value formats
 
-Status: implementation candidate, 2026-12-04.
+Status: implemented and merged in PR #16, final-head and exact-main CI passed, public release pending at 2026-12-04.
 
 Context: MultiSelect needs typed collection persistence; media and repeaters will need separately reviewed contracts. Do not introduce arbitrary recursive JSON or a generic renderer SDK.
 
