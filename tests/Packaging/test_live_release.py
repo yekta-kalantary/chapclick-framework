@@ -1,10 +1,13 @@
 import copy
 import hashlib
+from io import BytesIO
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import live_release as live
@@ -71,6 +74,95 @@ class LiveReleaseTest(unittest.TestCase):
         self.assertFalse(live.allowed("https://release-assets.githubusercontent.com/file", api=True))
         with self.assertRaises(ValueError):
             live.Redirects(True).redirect_request(None, None, 302, "", {}, good)
+
+
+    def test_metadata_token_is_unredirected_and_never_sent_to_assets(self):
+        api = live.API + "/releases"
+        asset = live.DOWNLOAD + "v" + TARGET + "/update.json"
+        cdn = "https://release-assets.githubusercontent.com/file"
+        for url, is_api in ((api, True), (asset, False), (cdn, False)):
+            with self.subTest(url=url), patch.dict(os.environ, {live.API_TOKEN_ENV: "fixture-token"}), \\
+                    patch.object(live, "build_opener") as opener:
+                response = opener.return_value.open.return_value.__enter__.return_value
+                response.status = 200
+                response.geturl.return_value = url
+                response.read.return_value = b"{}"
+                self.assertEqual(live.fetch(url, 2, api=is_api), b"{}")
+                request = opener.return_value.open.call_args.args[0]
+                self.assertNotIn("Authorization", request.headers)
+                self.assertEqual(request.unredirected_hdrs.get("Authorization"),
+                                 "Bearer fixture-token" if is_api else None)
+                if is_api:
+                    with self.assertRaises(ValueError):
+                        live.Redirects(True).redirect_request(request, None, 302, "", {}, cdn)
+        with patch.dict(os.environ, {live.API_TOKEN_ENV: "fixture-token"}), patch.object(live, "build_opener") as opener:
+            with self.assertRaises(ValueError):
+                live.fetch("https://api.github.com/repos/other/repo/releases", 2, api=True)
+            opener.assert_not_called()
+
+    def test_metadata_fetch_without_token_remains_supported(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(live, "build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.geturl.return_value = live.API + "/releases"
+            response.read.return_value = b"{}"
+            self.assertEqual(live.fetch(live.API + "/releases", 2, api=True), b"{}")
+            self.assertIsNone(opener.return_value.open.call_args.args[0].get_header("Authorization"))
+
+    def test_rate_limit_delay_honors_reset_and_retry_after(self):
+        url = live.API + "/releases"
+        with patch.object(live.time, "time", return_value=100):
+            for code, headers, expected in (
+                (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "105"}, 6),
+                (403, {"Retry-After": "7"}, 7),
+                (429, {}, 2),
+                (429, {"Retry-After": "8", "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "105"}, 8),
+                (403, {}, None),
+                (401, {"Retry-After": "2"}, None),
+                (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "200"}, None),
+                (429, {"Retry-After": "31"}, None),
+                (429, {"Retry-After": "invalid"}, None),
+                (403, {"X-RateLimit-Remaining": "0"}, None),
+            ):
+                with self.subTest(code=code, headers=headers):
+                    error = HTTPError(url, code, "fixture", headers, None)
+                    self.assertEqual(live.rate_limit_delay(error, 0), expected)
+
+    def test_metadata_retry_is_bounded_and_preserves_response_checks(self):
+        url = live.API + "/releases"
+        with patch.object(live, "build_opener") as opener, patch.object(live.time, "sleep") as sleep:
+            response = MagicMock()
+            body = response.__enter__.return_value
+            body.status = 200
+            body.geturl.return_value = url
+            body.read.return_value = b"{}"
+            error = HTTPError(url, 429, "fixture", {"Retry-After": "3"}, BytesIO())
+            opener.return_value.open.side_effect = [error, response]
+            self.assertEqual(live.fetch(url, 2, api=True), b"{}")
+            self.assertEqual(opener.call_count, 2)
+            sleep.assert_called_once_with(3)
+        with patch.object(live, "build_opener") as opener, patch.object(live.time, "sleep") as sleep:
+            opener.return_value.open.side_effect = [
+                HTTPError(url, 429, "fixture", {}, BytesIO()) for _ in range(live.API_ATTEMPTS)]
+            with self.assertRaises(HTTPError):
+                live.fetch(url, 2, api=True)
+            self.assertEqual(opener.call_count, live.API_ATTEMPTS)
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+
+    def test_no_retry_for_permission_errors_or_public_asset_downloads(self):
+        for url, api, code, headers in (
+            (live.API + "/releases", True, 403, {}),
+            (live.API + "/releases", True, 401, {"Retry-After": "1"}),
+            (live.DOWNLOAD + "v" + TARGET + "/update.json", False, 429, {"Retry-After": "1"}),
+            (live.API + "/releases", True, 429, {"Retry-After": "31"}),
+        ):
+            with self.subTest(url=url, code=code), patch.object(live, "build_opener") as opener, \\
+                    patch.object(live.time, "sleep") as sleep:
+                opener.return_value.open.side_effect = HTTPError(url, code, "fixture", headers, BytesIO())
+                with self.assertRaises(HTTPError):
+                    live.fetch(url, 2, api=api)
+                opener.assert_called_once()
+                sleep.assert_not_called()
 
     def test_retrieve_fails_before_bundle_verifier_on_corrupt_bytes(self):
         ref = {"ref": "refs/tags/v" + TARGET, "object": {"type": "commit", "sha": COMMIT}}
